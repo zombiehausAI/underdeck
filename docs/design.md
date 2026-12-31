@@ -13,14 +13,15 @@ three styles, the Customise panel with move and resize, saved looks, first-run s
 and touch), tray and autostart, install from source, Steam recognition and launching, plugins
 with Python backends, the application launcher (which opens programs on the main screen),
 quick actions (microphone, stay awake, do not disturb, lock, screenshot), OBS controls, a full-screen OBS view (preview, scenes, sources, audio mixer, studio mode, profiles, statistics), weather, night dimming, device batteries, notifications (opt-in), top programs, calendar (from .ics addresses), audio visualiser, swipeable tile pages, updates from GitHub, and the tar package that carries Qt.
-Also built: world clocks, a to-do list and a photo frame.
+Also built: world clocks, a to-do list, a photo frame, system update counts, fan names and the
+choice of graphics card, a sound board, GameMode status, Intel graphics clock and an offer to
+add missing packages.
 
 Not built yet:
 - No update has been installed from GitHub yet: `v0.1.0` is released, so the next release is
   the first that can be offered to an installed copy.
-- Offering to add missing system packages. Installing by clicking has not been tried by hand.
-- Renaming fans and choosing the GPU.
-- GameMode and hand-added games, Steam friends and achievements.
+- Installing by clicking, and its offer to add packages, have not been tried by hand.
+- Steam friends and achievements.
 - Everything under "Later" other than the above.
 
 ## Choices

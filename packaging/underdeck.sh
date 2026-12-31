@@ -8,6 +8,8 @@ entry="$prefix/share/applications/underdeck.desktop"
 autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/underdeck.desktop"
 
 keep=10
+# shellcheck source=packaging/extras.sh
+source "$root/extras.sh"
 
 # Oldest first.
 installed_versions() {
@@ -43,6 +45,10 @@ install_package() {
   done
   "$target/bin/underdeck" --setup-touch || true
   echo "Underdeck $version is installed. It is in your application menu."
+  local manager wanted
+  manager="$(package_manager)"
+  wanted="$(missing_packages "$manager" | tr '\n' ' ')"
+  [[ -z "$wanted" ]] || echo "Some parts also need these from your system: $wanted"
 }
 
 # Installing by clicking: say how it went, and start the program when it worked.
@@ -50,6 +56,7 @@ click_install() {
   local log
   log="$(mktemp)"
   if install_package >"$log" 2>&1; then
+    offer_packages >>"$log" 2>&1
     rm -f "$log"
     setsid "$prefix/bin/underdeck" >/dev/null 2>&1 &
   else

@@ -67,7 +67,7 @@ QList<Fan> LibChips::fans() const {
         each(SENSORS_FEATURE_FAN, SENSORS_SUBFEATURE_FAN_INPUT,
              [&](const QString &chip, const QString &label, double value) {
                  if (chip != QLatin1String("amdgpu") && value > 0) {
-                     result.append({label, value});
+                     result.append({label, value, chip + "/" + label});
                  }
              });
     }

@@ -11,6 +11,7 @@ ColumnLayout {
     signal picked(string path, bool video)
     signal cancelled()
 
+    property var nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.mp4", "*.webm", "*.mkv", "*.mov"]
     readonly property var videoTypes: ["mp4", "webm", "mkv", "mov"]
 
     spacing: 12
@@ -59,7 +60,7 @@ ColumnLayout {
         model: FolderListModel {
             folder: "file://" + encodeURI(browser.folder).replace(/#/g, "%23")
             showDirsFirst: true
-            nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.mp4", "*.webm", "*.mkv", "*.mov"]
+            nameFilters: browser.nameFilters
             caseSensitive: false
         }
 
@@ -85,7 +86,7 @@ ColumnLayout {
                 Image {
                     anchors.fill: parent
                     anchors.bottomMargin: 36
-                    source: !entry.fileIsDir && !entry.video ? entry.fileUrl : ""
+                    source: !entry.fileIsDir && !entry.video && /\.(png|jpe?g|gif|webp)$/i.test(entry.fileName) ? entry.fileUrl : ""
                     sourceSize: Qt.size(256, 256)
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true

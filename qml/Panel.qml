@@ -22,16 +22,16 @@ Rectangle {
 
         Flow {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 7
 
             Repeater {
-                model: ["Style", "Background", "Colours", "Transparency", "Fonts", "Panels", "Looks", "Plugins", "Extras", "App"]
+                model: ["Style", "Background", "Colours", "Transparency", "Fonts", "Panels", "Looks", "Plugins", "Extras", "Sensors", "App"]
 
                 Choice {
                     required property string modelData
 
                     theme: panel.theme
-                    implicitWidth: contentWidth + 44 // narrower, so the tabs fit one row
+                    implicitWidth: contentWidth + 41 // narrower, so the tabs fit one row
                     label: modelData
                     on: panel.page === modelData
                     onTapped: panel.page = modelData
@@ -52,7 +52,8 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             sourceComponent: ({ Style: style, Background: background, Colours: colours, Transparency: transparency,
-                                Fonts: fonts, Panels: panels, Looks: looks, Plugins: pluginPage, Extras: extras, App: application })[panel.page]
+                                Fonts: fonts, Panels: panels, Looks: looks, Plugins: pluginPage, Extras: extras,
+                                Sensors: sensorPage, App: application })[panel.page]
         }
     }
 
@@ -64,6 +65,7 @@ Rectangle {
     Component { id: panels; PagePanels { theme: panel.theme; prefix: panel.prefix; onArrange: panel.arrange() } }
     Component { id: looks; PageLooks { theme: panel.theme } }
     Component { id: extras; PageExtras { theme: panel.theme } }
+    Component { id: sensorPage; PageSensors { theme: panel.theme } }
     Component { id: application; PageApp { theme: panel.theme } }
     Component { id: pluginPage; PagePlugins { theme: panel.theme } }
 }

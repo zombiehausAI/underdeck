@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sensors/chips.h"
+#include "sensors/gpu.h"
 #include "sensors/system.h"
 
 #include <QElapsedTimer>
@@ -13,12 +14,19 @@ class Monitor : public QObject {
     Q_OBJECT
     Q_PROPERTY(QStringList ids READ ids NOTIFY idsChanged)
     Q_PROPERTY(QVariantMap readings READ readings NOTIFY sampled)
+    Q_PROPERTY(QVariantList fans READ fans NOTIFY sampled)   // key, name, rpm
+    Q_PROPERTY(QVariantList cards READ cards NOTIFY sampled) // key, label, current: graphics cards
 
 public:
     Monitor(const Chips &chips, QString root = {}, QObject *parent = nullptr);
 
     QStringList ids() const { return m_ids; }          // only what can be read
     QVariantMap readings() const { return m_readings; } // id: name, value, unit, detail, history, ceiling
+    QVariantList fans() const { return m_fans; }
+    QVariantList cards() const { return m_cards; }
+    // The user's own name for a fan; empty gives it back its old one.
+    Q_INVOKABLE void renameFan(const QString &key, const QString &name);
+    Q_INVOKABLE void chooseCard(const QString &key);
     void sample();
     void setFahrenheit(bool on) { m_fahrenheit = on; }
 
@@ -31,6 +39,8 @@ private:
              bool percent);
 
     QString degrees(double celsius) const;
+    std::optional<Gpu> graphics();
+    void sampleFans();
 
     const Chips &m_chips;
     bool m_fahrenheit = false;
@@ -39,6 +49,7 @@ private:
     QElapsedTimer m_since;
     QStringList m_ids, m_next;
     QVariantMap m_readings;
+    QVariantList m_fans, m_cards;
     QHash<QString, QVariantList> m_history;
     std::optional<CpuTimes> m_cpu;
     std::optional<Traffic> m_network, m_disks;

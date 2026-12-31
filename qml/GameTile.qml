@@ -28,7 +28,7 @@ Rectangle {
 
         Label {
             theme: tile.theme
-            text: "PLAYING"
+            text: games.gameMode ? "PLAYING · GAMEMODE" : "PLAYING"
             color: tile.theme.accent
             font.pixelSize: 22
             font.weight: Font.DemiBold

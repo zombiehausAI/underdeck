@@ -3,10 +3,15 @@
 #include "sensors/gpu.h"
 #include "sensors/nvidia.h"
 
+#include <QSettings>
 #include <QStorageInfo>
 
 namespace {
 constexpr int kHistory = 180; // three minutes
+
+QSettings settings() {
+    return QSettings(QStringLiteral("underdeck"), QStringLiteral("underdeck"));
+}
 
 QString gigabytes(double bytes) {
     return QString::number(bytes / (1024.0 * 1024 * 1024), 'f', bytes < 100.0 * 1024 * 1024 * 1024 ? 1 : 0);
@@ -47,11 +52,7 @@ void Monitor::sample() {
     }
     m_cpu = cpu;
 
-    auto gpu = readGpu(m_root);
-    if (!gpu && m_root.isEmpty()) {
-        gpu = readNvidia();
-    }
-    if (gpu) {
+    if (const auto gpu = graphics()) {
         QStringList detail;
         if (gpu->temperature) {
             detail << degrees(*gpu->temperature);
@@ -69,6 +70,11 @@ void Monitor::sample() {
             add("vram", "Video memory", 100.0 * *gpu->vramUsed / *gpu->vramTotal, "%",
                 QStringLiteral("%1 of %2 GB").arg(gigabytes(*gpu->vramUsed), gigabytes(*gpu->vramTotal)), true);
         }
+    }
+
+    // Only where there is no card that says more.
+    if (const auto intel = m_next.contains("gpu") ? std::nullopt : readIntel(m_root)) {
+        add("gpu", "GPU clock", intel->now, "MHz", QStringLiteral("of %1 MHz").arg(qRound(intel->most)), false);
     }
 
     if (const auto memory = readMemory(m_root)) {
@@ -99,20 +105,64 @@ void Monitor::sample() {
     }
     m_disks = disks;
 
-    const QList<Fan> fans = m_chips.fans();
-    if (!fans.isEmpty()) {
-        QStringList others;
-        for (const Fan &fan : fans.mid(1, 3)) {
-            others << QStringLiteral("%1 %2").arg(fan.name).arg(qRound(fan.rpm));
-        }
-        add("fans", fans.first().name, fans.first().rpm, "rpm", others.join(" · "), false);
-    }
+    sampleFans();
 
     if (m_next != m_ids) {
         m_ids = m_next;
         emit idsChanged();
     }
     emit sampled();
+}
+
+std::optional<Gpu> Monitor::graphics() {
+    const QList<GpuCard> amd = gpuCards(m_root);
+    // NVIDIA's library speaks for the real machine only, never for a test's.
+    const auto nvidia = m_root.isEmpty() ? readNvidia() : std::nullopt;
+    const quint64 theirs = nvidia ? nvidia->vramTotal.value_or(1) : 0;
+    const QString chosen = chooseGpu(amd, theirs, settings().value("sensors/gpu").toString());
+    m_cards.clear();
+    const auto offer = [&](const QString &key, const QString &maker, quint64 vram) {
+        m_cards << QVariantMap{{"key", key}, {"label", maker + " · " + gigabytes(vram) + " GB"},
+                               {"current", key == chosen}};
+    };
+    for (const GpuCard &card : amd) {
+        offer(card.key, "AMD", card.vram);
+    }
+    if (nvidia) {
+        offer("nvidia", "NVIDIA", theirs);
+    }
+    return chosen == QLatin1String("nvidia") ? nvidia : readGpu(m_root, chosen);
+}
+
+void Monitor::sampleFans() {
+    const QVariantMap names = settings().value("sensors/fanNames").toMap();
+    m_fans.clear();
+    for (const Fan &fan : m_chips.fans()) {
+        m_fans << QVariantMap{{"key", fan.key}, {"name", names.value(fan.key, fan.name)}, {"rpm", fan.rpm}};
+    }
+    if (m_fans.isEmpty()) {
+        return;
+    }
+    QStringList others;
+    for (const QVariant &value : m_fans.mid(1, 3)) {
+        const QVariantMap fan = value.toMap();
+        others << QStringLiteral("%1 %2").arg(fan.value("name").toString()).arg(qRound(fan.value("rpm").toDouble()));
+    }
+    const QVariantMap first = m_fans.first().toMap();
+    add("fans", first.value("name").toString(), first.value("rpm").toDouble(), "rpm", others.join(" · "), false);
+}
+
+void Monitor::renameFan(const QString &key, const QString &name) {
+    QVariantMap names = settings().value("sensors/fanNames").toMap();
+    const QString words = name.simplified().left(40);
+    words.isEmpty() ? void(names.remove(key)) : void(names.insert(key, words));
+    settings().setValue("sensors/fanNames", names);
+    sample();
+}
+
+void Monitor::chooseCard(const QString &key) {
+    settings().setValue("sensors/gpu", key);
+    sample();
 }
 
 void Monitor::add(const QString &id, const QString &name, double value, const QString &unit, const QString &detail,

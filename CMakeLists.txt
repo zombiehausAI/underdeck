@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.2 LANGUAGES CXX)
+project(underdeck VERSION 0.1.3 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,6 +31,9 @@ add_library(underdeck_core STATIC
     src/calendar/ics.cpp
     src/extras/clocks.cpp
     src/extras/photos.cpp
+    src/extras/sounds.cpp
+    src/extras/sysupdates.cpp
+    src/games/gamemode.cpp
     src/extras/todos.cpp
     src/sensors/processes.cpp
     src/audio/streams.cpp
@@ -115,6 +118,10 @@ set_tests_properties(swipe PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 add_test(NAME dashboard COMMAND underdeck --preview 2560x720 --self-check)
 set_tests_properties(dashboard PROPERTIES ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/check/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/check/data")
+add_test(NAME packages COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_extras.sh ${CMAKE_CURRENT_SOURCE_DIR})
+add_executable(test_gamemode tests/test_gamemode.cpp)
+target_link_libraries(test_gamemode PRIVATE underdeck_core Qt6::Test)
+add_test(NAME gamemode COMMAND dbus-run-session -- $<TARGET_FILE:test_gamemode>)
 add_executable(test_players tests/test_players.cpp)
 target_link_libraries(test_players PRIVATE underdeck_core Qt6::Test)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)

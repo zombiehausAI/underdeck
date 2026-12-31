@@ -114,7 +114,8 @@ Item {
                         : ({ game: gameTile, actions: actionsTile, obs: obsTile, batteries: batteryTile,
                             notifications: notificationTile,
                             processes: processTile, calendar: calendarTile, spectrum: spectrumTile,
-                            clocks: clockTile, todo: todoTile, photos: photoTile })[modelData]
+                            clocks: clockTile, todo: todoTile, photos: photoTile,
+                            updates: updatesTile, sounds: soundTile })[modelData]
                         ?? statTile
                 }
 
@@ -192,6 +193,19 @@ Item {
                     PhotoTile {
                         theme: skin
                         onOpen: photoView.open()
+                    }
+                }
+                Component {
+                    id: updatesTile
+
+                    UpdatesTile { theme: skin }
+                }
+                Component {
+                    id: soundTile
+
+                    SoundTile {
+                        theme: skin
+                        onOpen: soundView.open()
                     }
                 }
                 Component {
@@ -366,6 +380,13 @@ Item {
 
         TodoList {
             id: todoList
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        SoundView {
+            id: soundView
 
             theme: skin
             anchors.fill: parent

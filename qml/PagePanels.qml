@@ -29,7 +29,8 @@ ColumnLayout {
                 readonly property string name: ({ actions: "Quick actions", obs: "OBS", batteries: "Batteries",
                     notifications: "Notifications",
                     processes: "Top programs", calendar: "Calendar", spectrum: "Visualiser",
-                    clocks: "World clocks", todo: "To-do list", photos: "Photo frame" })[modelData]
+                    clocks: "World clocks", todo: "To-do list", photos: "Photo frame",
+                    updates: "System updates", sounds: "Sound board" })[modelData]
                     ?? (modelData.startsWith("plugin-") ? modelData.slice(7) : monitor.readings[modelData].name)
 
                 theme: page.theme

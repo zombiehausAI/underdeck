@@ -17,6 +17,8 @@
 #include "calendar/calendar.h"
 #include "extras/clocks.h"
 #include "extras/photos.h"
+#include "extras/sounds.h"
+#include "extras/sysupdates.h"
 #include "extras/todos.h"
 #include "sensors/processes.h"
 #include "games/games.h"
@@ -87,6 +89,8 @@ int main(int argc, char *argv[]) {
     Calendar calendar;
     Clocks clocks;
     Photos photos;
+    Sounds sounds;
+    SystemUpdates sysUpdates;
     const LibChips chips;
     Monitor monitor(chips);
     Games games(QDir::homePath() + "/.local/share/Steam");
@@ -147,6 +151,8 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("calendar"), &calendar);
         context->setContextProperty(QStringLiteral("clocks"), &clocks);
         context->setContextProperty(QStringLiteral("photos"), &photos);
+        context->setContextProperty(QStringLiteral("sounds"), &sounds);
+        context->setContextProperty(QStringLiteral("sysUpdates"), &sysUpdates);
         context->setContextProperty(QStringLiteral("todos"), &todos);
         context->setContextProperty(QStringLiteral("look"), &look);
         context->setContextProperty(QStringLiteral("app"), &control);

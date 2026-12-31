@@ -53,6 +53,26 @@ private slots:
         QVERIFY(!gpu->watts); // not there, so not zero
     }
 
+    void doesNotLetBuiltInGraphicsHideTheCard() {
+        const QList<GpuCard> builtIn{{"card0", 512}};
+        QCOMPARE(chooseGpu(builtIn, 8192, {}), "nvidia");
+        QCOMPARE(chooseGpu(builtIn, 8192, "card0"), "card0"); // unless the user wants it
+        QCOMPARE(chooseGpu({{"card0", 512}, {"card1", 4096}}, 0, "gone"), "card1");
+        QCOMPARE(chooseGpu({{"card1", 16384}}, 8192, {}), "card1");
+        QCOMPARE(chooseGpu({{"card1", 16384}}, 8192, "nvidia"), "nvidia");
+    }
+
+    void showsIntelsClock() {
+        QTemporaryDir dir;
+        write(dir.path(), "/sys/class/drm/card0/device/vendor", "0x8086\n");
+        write(dir.path(), "/sys/class/drm/card0/gt_cur_freq_mhz", "900\n");
+        write(dir.path(), "/sys/class/drm/card0/gt_max_freq_mhz", "2000\n");
+        QCOMPARE(readIntel(dir.path())->now, 900.0);
+        const NoChips chips;
+        Monitor monitor(chips, dir.path());
+        QCOMPARE(monitor.readings()["gpu"].toMap()["unit"].toString(), "MHz");
+    }
+
     void leavesOutWhatCannotBeRead() {
         QTemporaryDir dir;
         const NoChips chips;

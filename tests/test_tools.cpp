@@ -1,5 +1,7 @@
 #include "extras/clocks.h"
 #include "extras/photos.h"
+#include "extras/sounds.h"
+#include "extras/sysupdates.h"
 #include "extras/todos.h"
 
 #include <QFile>
@@ -42,6 +44,31 @@ private slots:
         QCOMPARE(clocks.chosen().first().toMap()["city"].toString(), "Tokyo");
         clocks.toggle("Asia/Tokyo");
         QVERIFY(clocks.chosen().isEmpty());
+    }
+
+    void playsAFolderOfSounds() {
+        QTemporaryDir dir;
+        for (const char *name : {"b.ogg", "A.wav", "cover.jpg"}) {
+            QFile file(dir.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+        }
+        Sounds sounds("sleep"); // a player that cannot make a noise
+        sounds.showFolderOf(dir.filePath("A.wav"));
+        QCOMPARE(sounds.all(), (QVariantList{"A", "b"}));
+        sounds.play(5);
+        QVERIFY(!sounds.playing());
+        sounds.play(0);
+        sounds.stop();
+        QVERIFY(!sounds.playing());
+    }
+
+    void countsUpdates() {
+        QCOMPARE(countUpdates("checkupdates", "a 1-1 -> 1-2\nb 2-1 -> 3-1\n"), 2);
+        QCOMPARE(countUpdates("dnf", "\nkernel.x86_64  6.1-1  updates\nObsoleting Packages\nold.noarch 1 fedora\n"), 1);
+        QCOMPARE(countUpdates("zypper", "S | Repository | Name\n--+----+----\nv | oss | bash\nv | oss | vim\n"), 2);
+        QCOMPARE(countUpdates("apt", "Listing...\nbash/stable 5 amd64 [upgradable from: 4]\n"), 1);
+        QCOMPARE(countUpdates("flatpak", "org.example.One\norg.example.Two\n"), 2);
+        QCOMPARE(countUpdates("checkupdates", ""), 0);
     }
 
     void showsAFolderOfPictures() {

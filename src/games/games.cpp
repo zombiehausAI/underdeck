@@ -1,5 +1,7 @@
 #include "games/games.h"
 
+#include "games/gamemode.h"
+
 #include <QProcess>
 #include <QRegularExpression>
 
@@ -35,6 +37,18 @@ void Games::look() {
     if (running != m_running) {
         m_running = running;
         emit runningChanged();
+    }
+    if (m_running.isEmpty()) {
+        setGameMode(false);
+    } else {
+        askGameMode(QDBusConnection::sessionBus(), this, [this](int clients) { setGameMode(clients > 0); });
+    }
+}
+
+void Games::setGameMode(bool on) {
+    if (on != m_gameMode) {
+        m_gameMode = on;
+        emit gameModeChanged();
     }
 }
 

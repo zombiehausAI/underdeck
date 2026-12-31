@@ -7,6 +7,7 @@
 struct Fan {
     QString name;
     double rpm = 0;
+    QString key; // tells it apart from the others, for the user's own name
 };
 
 // Temperatures and fans from the machine's sensor chips. Tests supply their own.

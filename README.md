@@ -75,6 +75,12 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   Also **World clocks** (tap the tile to choose places), a **To-do list** (tap to tick things
   off; adding opens a small window on your main screen) and a **Photo frame** (tap, then tap
   any picture to show its whole folder).
+  **System updates** counts the packages and Flatpaks waiting (tap to check again); it never
+  installs anything.
+  A **Sound board** plays the sounds in a folder you choose, through your speakers or headset
+  (not into your microphone). While a game uses GameMode, the game tile says so.
+- **Sensors:** under Customise, Sensors, choose which graphics card to show and give your
+  fans names.
 - **Notifications:** turn them on under Customise, Extras, to see the latest on a tile and tap
   for the rest. Your desktop still handles them as before; Underdeck keeps them only while it
   runs and writes none to disk. Needs `busctl`, which comes with systemd.
