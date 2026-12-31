@@ -94,6 +94,9 @@ void ShellWindow::setHidden(bool hidden) {
 void ShellWindow::open(QScreen *screen) {
     m_view = std::make_unique<QQuickView>();
     m_view->setScreen(screen);
+    // Older LayerShellQt takes the screen from the window, and Qt moves a window to whichever
+    // screen its position lies on, so it has to be there before the surface is made.
+    m_view->setGeometry(screen->geometry());
     m_view->setFlags(Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
     m_view->setResizeMode(QQuickView::SizeRootObjectToView);
     // An alpha channel, so a see-through background shows the desktop wallpaper.

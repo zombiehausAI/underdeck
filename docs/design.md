@@ -30,9 +30,9 @@ put off until one needs to draw what QML cannot.
 Plugins can be added from a GitHub release on the Plugins page (2026-12-31). A real download of
 the Star Citizen plugin installed correctly; the taps on the page have not been tried by touch.
 First-party plugins are listed in the README, each in its own repository.
-Packages up to 0.1.4 lacked LayerShellQt's Wayland plugin, so the installed dashboard was an
-ordinary window that landed on the wrong screen; fixed 2026-12-31. First run now asks which screen
-to use, with the Edge marked.
+Packages up to 0.1.5 put the dashboard on the screen at position 0,0: the LayerShellQt they are
+built with takes the screen from the window, which had no position yet. Fixed in 0.1.6
+(2026-12-31). First run now asks which screen to use, with the Edge marked.
 
 Typing and pasting happen in panels on the dashboard itself (2026-12-31), since separate windows
 opened underneath it. The dashboard accepts the keyboard (layer-shell "on demand") only while
