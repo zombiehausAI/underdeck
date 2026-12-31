@@ -130,7 +130,7 @@ private slots:
         QVERIFY(web.asked.isEmpty());
         QCOMPARE(home.connectTo(web.address(), "token"), QString());
         QTRY_COMPARE(home.choices().size(), 1); // the sensor cannot be pressed
-        QVERIFY(web.asked.first().contains("Authorization: Bearer token"));
+        QVERIFY(web.asked.first().toLower().contains("authorization: bearer token")); // Qt versions differ in case
         home.toggle("light.desk");
         QCOMPARE(home.chosen().size(), 1);
         QVERIFY(home.chosen().first().toMap().value("on").toBool());
