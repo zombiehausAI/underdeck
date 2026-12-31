@@ -18,6 +18,8 @@ rm -rf "$out"
 mkdir -p "$stage"/{bin,lib,plugins,qml/QtQuick,qml/Qt/labs,share/underdeck/python,licences}
 cp "$build/underdeck" "$stage/bin/"
 cp "$root/python/underdeck.py" "$stage/share/underdeck/python/"
+mkdir -p "$stage/share/icons/hicolor/scalable/apps"
+cp "$root/icons/underdeck.svg" "$stage/share/icons/hicolor/scalable/apps/"
 cp "$root/packaging/underdeck.sh" "$root/LICENSE" "$stage/"
 cp -r "$root/examples" "$root/docs/plugins.md" "$stage/"
 echo "$version" >"$stage/VERSION"

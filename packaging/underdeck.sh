@@ -33,8 +33,8 @@ install_package() {
   mv "$target.new" "$target"
   ln -sfn "$version" "$base/current"
   ln -sfn "$base/current/bin/underdeck" "$prefix/bin/underdeck"
-  printf '[Desktop Entry]\nType=Application\nName=Underdeck\nComment=Touch dashboard\nExec="%s"\nIcon=utilities-system-monitor\nCategories=Utility;\n' \
-    "$base/current/bin/underdeck" >"$entry"
+  printf '[Desktop Entry]\nType=Application\nName=Underdeck\nComment=Touch dashboard\nExec="%s"\nIcon=%s\nCategories=Utility;\n' \
+    "$base/current/bin/underdeck" "$base/current/share/icons/hicolor/scalable/apps/underdeck.svg" >"$entry"
 
   # Keep the newest ten versions, and always the one just installed.
   local old

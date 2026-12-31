@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Underdeck: the main screen above, dim, and the lit strip below it. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262a3a"/>
+      <stop offset="1" stop-color="#0d0e14"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="1" y2="0.45">
+      <stop offset="0" stop-color="#35e0d0"/>
+      <stop offset="0.5" stop-color="#5b7cff"/>
+      <stop offset="1" stop-color="#d45bff"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6c78ff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#6c78ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#tile)"/>
+  <rect x="50" y="40" width="156" height="86" rx="14" fill="none" stroke="#4a5068" stroke-width="10"/>
+  <ellipse cx="128" cy="176" rx="118" ry="66" fill="url(#glow)"/>
+  <rect x="24" y="142" width="208" height="72" rx="20" fill="url(#deck)"/>
+  <path d="M50 160 L50 196 L80 178 Z" fill="#ffffff" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/>
+  <g fill="#ffffff">
+    <rect x="104" y="174" width="16" height="24" rx="8"/>
+    <rect x="130" y="156" width="16" height="42" rx="8"/>
+    <rect x="156" y="166" width="16" height="32" rx="8"/>
+    <rect x="182" y="180" width="16" height="18" rx="8"/>
+  </g>
+</svg>

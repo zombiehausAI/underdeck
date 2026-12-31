@@ -37,6 +37,7 @@ add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/contro
 target_compile_definitions(underdeck PRIVATE UNDERDECK_VERSION="${PROJECT_VERSION}")
 file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js)
 qt_add_resources(underdeck qml PREFIX / FILES ${qml_files})
+qt_add_resources(underdeck icons PREFIX / FILES icons/underdeck.svg)
 # A package must not look for files in the directory it was built in.
 option(UNDERDECK_PACKAGE "Build for the tar package" OFF)
 if(UNDERDECK_PACKAGE)
@@ -77,3 +78,4 @@ add_test(NAME players COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:test_players>
 include(GNUInstallDirs)
 install(TARGETS underdeck RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES python/underdeck.py DESTINATION ${CMAKE_INSTALL_DATADIR}/underdeck/python)
+install(FILES icons/underdeck.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)

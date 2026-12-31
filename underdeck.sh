@@ -42,8 +42,8 @@ install_app() {
   build
   cmake --install "$root/build" --prefix "$prefix" >/dev/null
   mkdir -p "$(dirname "$entry")"
-  printf '[Desktop Entry]\nType=Application\nName=Underdeck\nComment=Touch dashboard\nExec="%s"\nIcon=utilities-system-monitor\nCategories=Utility;\n' \
-    "$prefix/bin/underdeck" >"$entry"
+  printf '[Desktop Entry]\nType=Application\nName=Underdeck\nComment=Touch dashboard\nExec="%s"\nIcon=%s\nCategories=Utility;\n' \
+    "$prefix/bin/underdeck" "$prefix/share/icons/hicolor/scalable/apps/underdeck.svg" >"$entry"
   echo "Installed to $prefix. Underdeck is in your application menu."
   # Does nothing without an Edge. A failure here does not undo the install.
   QT_FORCE_STDERR_LOGGING=1 "$prefix/bin/underdeck" --setup-touch || true
@@ -57,7 +57,8 @@ update() {
 }
 
 uninstall() {
-  rm -f "$prefix/bin/underdeck" "$entry" "$autostart"
+  rm -f "$prefix/bin/underdeck" "$entry" "$autostart" \
+    "$prefix/share/icons/hicolor/scalable/apps/underdeck.svg"
   if [[ "${1:-}" == --purge ]]; then
     rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/underdeck"
     echo "Removed Underdeck and its settings."

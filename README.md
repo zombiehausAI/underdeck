@@ -1,3 +1,5 @@
+<img src="icons/underdeck.svg" width="96" alt="">
+
 # Underdeck
 
 A touch dashboard for Linux on a second screen, made for the Corsair Xeneon Edge: media

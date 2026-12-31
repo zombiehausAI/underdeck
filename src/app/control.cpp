@@ -56,7 +56,7 @@ void Control::manage(std::function<void(bool)> setHidden) {
     connect(m_menu->addAction(QStringLiteral("Show")), &QAction::triggered, this, [this] { apply(false); });
     connect(m_menu->addAction(QStringLiteral("Hide")), &QAction::triggered, this, [this] { apply(true); });
     connect(m_menu->addAction(QStringLiteral("Quit")), &QAction::triggered, this, &Control::quit);
-    m_tray = std::make_unique<QSystemTrayIcon>(QIcon::fromTheme(QStringLiteral("utilities-system-monitor")));
+    m_tray = std::make_unique<QSystemTrayIcon>(QIcon(QStringLiteral(":/icons/underdeck.svg")));
     m_tray->setToolTip(QStringLiteral("Underdeck"));
     m_tray->setContextMenu(m_menu.get());
     connect(m_tray.get(), &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) {
