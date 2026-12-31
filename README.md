@@ -22,7 +22,7 @@
 A touch dashboard for Linux on a second screen, made for the Corsair Xeneon Edge: media
 controls, system stats, your Steam games, and plugins. Built with C++ and Qt 6.
 
-![The Underdeck dashboard on a Xeneon Edge: CPU and GPU dials, media controls with cover art, and tiles for memory, network, disk, a visualiser and quick actions](docs/screenshot.png)
+![The Underdeck dashboard on a Xeneon Edge in the Cockpit style: CPU and GPU dials, media controls with cover art, and cards for video memory, memory, network, storage, notifications, a visualiser, updates, notes, shortcuts, audio devices and screen brightness](docs/screenshot.png)
 
 > [!NOTE]
 > **Project Context & Disclaimer**:
