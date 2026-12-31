@@ -19,6 +19,7 @@
 #include <QFile>
 #include <QProcess>
 #include <QQmlComponent>
+#include <QSslSocket>
 #include <QTimer>
 
 int main(int argc, char *argv[]) {
@@ -127,6 +128,10 @@ int main(int argc, char *argv[]) {
                 if (!player) {
                     qWarning("Video backgrounds will not work here: %s", qPrintable(video.errorString()));
                 }
+            }
+            if (!QSslSocket::supportsSsl()) {
+                qWarning("No secure connections, so no updates: OpenSSL could not be loaded.");
+                return 1;
             }
             return plain->status() == QQuickView::Ready && plain->rootObject() ? 0 : 1;
         }
