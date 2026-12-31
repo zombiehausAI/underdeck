@@ -43,6 +43,7 @@ Rectangle {
         anchors.centerIn: parent
         width: Math.min(implicitWidth, parent.width - Math.min(40, parent.width * 0.2))
         text: button.label
+        textFormat: Text.PlainText // names can come from other people
         elide: Text.ElideRight
         color: button.ink
         font.family: button.theme.font

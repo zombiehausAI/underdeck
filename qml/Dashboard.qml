@@ -110,7 +110,8 @@ Item {
                 name: modelData
                 Loader {
                     anchors.fill: parent
-                    sourceComponent: modelData.startsWith("plugin-") ? pluginTile
+                    sourceComponent: Layouts.connected.indexOf(modelData) >= 0 ? connectedTile
+                        : modelData.startsWith("plugin-") ? pluginTile
                         : ({ game: gameTile, actions: actionsTile, obs: obsTile, batteries: batteryTile,
                             notifications: notificationTile,
                             processes: processTile, calendar: calendarTile, spectrum: spectrumTile,
@@ -119,6 +120,15 @@ Item {
                         ?? statTile
                 }
 
+                Component {
+                    id: connectedTile
+
+                    ConnectedTile {
+                        theme: skin
+                        kind: modelData
+                        onOpen: kind => connectedViews.open(kind)
+                    }
+                }
                 Component {
                     id: statTile
 
@@ -413,6 +423,13 @@ Item {
 
             theme: skin
             wide: dashboard.wide
+            anchors.fill: parent
+        }
+
+        ConnectedViews {
+            id: connectedViews
+
+            theme: skin
             anchors.fill: parent
         }
 

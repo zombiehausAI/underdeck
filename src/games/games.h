@@ -20,6 +20,7 @@ public:
     QVariantMap running() const { return m_running; }
     QVariantList recent() const { return m_recent; }
     bool gameMode() const { return m_gameMode; }
+    QString runningApp() const { return m_id; } // Steam's app id, or empty
     Q_INVOKABLE void refresh(); // reads the library again
     Q_INVOKABLE void launch(const QString &id);
 

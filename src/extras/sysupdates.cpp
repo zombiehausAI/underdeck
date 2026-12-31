@@ -1,6 +1,10 @@
 #include "extras/sysupdates.h"
 
 #include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QRegularExpression>
 #include <QStandardPaths>
 
 #include <algorithm>
@@ -35,7 +39,38 @@ int countUpdates(const QString &tool, const QByteArray &output) {
     return count;
 }
 
+QStringList pendingNotes(const QString &file, const QString &pacmanLog) {
+    QFile pending(file);
+    if (!pending.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    QFile log(pacmanLog);
+    if (log.open(QIODevice::ReadOnly)) {
+        log.seek(std::max<qint64>(0, log.size() - 512 * 1024)); // a recent upgrade is near the end
+        static const QRegularExpression upgrade("\\[([^\\]]+)\\] \\[PACMAN\\] starting full system upgrade");
+        QDateTime last;
+        for (auto found = upgrade.globalMatch(QString::fromUtf8(log.readAll())); found.hasNext();) {
+            last = QDateTime::fromString(found.next().captured(1), Qt::ISODate);
+        }
+        if (last.isValid() && last > QFileInfo(file).lastModified()) {
+            return {};
+        }
+    }
+    QStringList notes;
+    for (const QString &line : QString::fromUtf8(pending.read(4096)).split(u'\n', Qt::SkipEmptyParts)) {
+        const QString note = line.section(u':', 0, 0).trimmed();
+        // Packages are counted live; "not checked" is advice, not something waiting.
+        if (!note.isEmpty() && !note.contains(u"package update") && !note.contains(u"not checked")) {
+            notes << note;
+        }
+    }
+    return notes;
+}
+
 SystemUpdates::SystemUpdates(QObject *parent) : QObject(parent) {
+    // Its timer can write at any time, and reading it costs next to nothing.
+    m_reread.setInterval(60 * 1000);
+    connect(&m_reread, &QTimer::timeout, this, &SystemUpdates::readNotes);
     m_timer.setInterval(kEvery);
     connect(&m_timer, &QTimer::timeout, this, &SystemUpdates::check);
 }
@@ -52,16 +87,32 @@ void SystemUpdates::watch(bool on) {
     m_watchers = std::max(0, m_watchers + (on ? 1 : -1));
     if (!m_watchers) {
         m_timer.stop();
+        m_reread.stop();
         return;
     }
     m_timer.start();
+    m_reread.start();
+    readNotes();
     // Tiles come and go as pages turn; asking again each time would be wasteful.
     if (QDateTime::currentMSecsSinceEpoch() - m_checked > kEvery) {
         check();
     }
 }
 
+void SystemUpdates::readNotes() {
+    QString state = qEnvironmentVariable("XDG_STATE_HOME");
+    if (state.isEmpty()) {
+        state = QDir::homePath() + "/.local/state";
+    }
+    const QStringList notes = pendingNotes(state + "/arch-updates/pending", "/var/log/pacman.log");
+    if (notes != m_notes) {
+        m_notes = notes;
+        emit changed();
+    }
+}
+
 void SystemUpdates::check() {
+    readNotes();
     if (m_running) {
         return;
     }

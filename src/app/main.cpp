@@ -16,6 +16,10 @@
 #include "audio/volume.h"
 #include "calendar/calendar.h"
 #include "extras/clocks.h"
+#include "extras/notes.h"
+#include "games/friends.h"
+#include "home/assistant.h"
+#include "rgb/openrgb.h"
 #include "extras/photos.h"
 #include "extras/sounds.h"
 #include "extras/sysupdates.h"
@@ -94,6 +98,10 @@ int main(int argc, char *argv[]) {
     const LibChips chips;
     Monitor monitor(chips);
     Games games(QDir::homePath() + "/.local/share/Steam");
+    Friends friends(QDir::homePath() + "/.local/share/Steam", QUrl(QStringLiteral("https://api.steampowered.com")));
+    QObject::connect(&games, &Games::runningChanged, &friends, [&] { friends.setGame(games.runningApp()); });
+    HomeAssistant homeAssistant;
+    OpenRgb rgb;
     Look look(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/underdeck");
     QObject::connect(&players, &Players::trackChanged, &cover,
                      [&] { cover.load(players.current() ? players.current()->artUrl() : QString()); });
@@ -106,6 +114,7 @@ int main(int argc, char *argv[]) {
     }
     const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/underdeck";
     Todos todos(data + "/todo.json");
+    Notes notes(data + "/notes.txt");
     Plugins plugins(data + "/plugins", data, python);
 
     monitor.setFahrenheit(control.fahrenheit());
@@ -154,6 +163,10 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("sounds"), &sounds);
         context->setContextProperty(QStringLiteral("sysUpdates"), &sysUpdates);
         context->setContextProperty(QStringLiteral("todos"), &todos);
+        context->setContextProperty(QStringLiteral("notes"), &notes);
+        context->setContextProperty(QStringLiteral("friends"), &friends);
+        context->setContextProperty(QStringLiteral("homeAssistant"), &homeAssistant);
+        context->setContextProperty(QStringLiteral("rgb"), &rgb);
         context->setContextProperty(QStringLiteral("look"), &look);
         context->setContextProperty(QStringLiteral("app"), &control);
         context->setContextProperty(QStringLiteral("games"), &games);

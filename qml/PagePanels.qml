@@ -30,7 +30,8 @@ ColumnLayout {
                     notifications: "Notifications",
                     processes: "Top programs", calendar: "Calendar", spectrum: "Visualiser",
                     clocks: "World clocks", todo: "To-do list", photos: "Photo frame",
-                    updates: "System updates", sounds: "Sound board" })[modelData]
+                    updates: "System updates", sounds: "Sound board",
+                    notes: "Notes", home: "Home Assistant", friends: "Steam friends", rgb: "RGB lights" })[modelData]
                     ?? (modelData.startsWith("plugin-") ? modelData.slice(7) : monitor.readings[modelData].name)
 
                 theme: page.theme

@@ -16,12 +16,16 @@ quick actions (microphone, stay awake, do not disturb, lock, screenshot), OBS co
 Also built: world clocks, a to-do list, a photo frame, system update counts, fan names and the
 choice of graphics card, a sound board, GameMode status, Intel graphics clock and an offer to
 add missing packages.
+Also built: notes, Home Assistant lights, switches and scenes, Steam friends and achievement
+counts, and one colour for all lights through OpenRGB. These have only been tried against
+stand-in servers, not a real Home Assistant, Steam account or OpenRGB.
 
 Not built yet:
 - No update has been installed from GitHub yet: `v0.1.0` is released, so the next release is
   the first that can be offered to an installed copy.
 - Installing by clicking, and its offer to add packages, have not been tried by hand.
-- Steam friends and achievements.
+- OpenRGB profiles and effects.
+- The gasp controller, put off by the owner; see [its plan](gasp-controller.md).
 - Everything under "Later" other than the above.
 
 ## Choices
@@ -190,6 +194,9 @@ turned off, costs nothing while off, and ships only when it is finished.
   processes, controller and mouse batteries, frame rate of the running game.
 - **Tools:** notes, to-do list. The owner does not want a timer.
 - **Devices:** brightness of the Edge, RGB lights (OpenRGB), Home Assistant.
+- **Broadcasting:** a page that runs a show on `gaspd`, the gasp streaming daemon. It needs
+  changes in gasp first. Not to be started until the owner asks; see
+  [the plan](gasp-controller.md).
 - **Screen:** photo frame, dimming by schedule.
 - **More hardware:** Intel GPUs.
 

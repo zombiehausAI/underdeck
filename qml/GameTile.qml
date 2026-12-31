@@ -48,7 +48,8 @@ Rectangle {
         Label {
             theme: tile.theme
             readonly property int minutes: tile.game.minutes ?? 0
-            text: minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + minutes % 60 + " min"
+            text: (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + minutes % 60 + " min")
+                + (friends.achievements ? " · " + friends.achievements + " achievements" : "")
             color: tile.theme.dim
             font.pixelSize: 23
         }

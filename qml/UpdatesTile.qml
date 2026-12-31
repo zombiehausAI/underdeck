@@ -22,7 +22,7 @@ Rectangle {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: sysUpdates.system > 0 ? sysUpdates.system + (sysUpdates.system === 1 ? " update" : " updates")
-                : sysUpdates.system === 0 ? "Up to date" : sysUpdates.checking ? "Checking…" : "Could not check"
+                : sysUpdates.system === 0 ? (sysUpdates.notes.length ? "No packages" : "Up to date") : sysUpdates.checking ? "Checking…" : "Could not check"
             font.pixelSize: Math.min(40, tile.height * 0.3)
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 16
@@ -36,6 +36,22 @@ Rectangle {
             text: "and " + sysUpdates.flatpak + " Flatpak"
             color: tile.theme.dim
             font.pixelSize: 20
+        }
+
+        // What arch-check-updates found: AUR updates, news, newer helper commands.
+        Repeater {
+            model: sysUpdates.notes.slice(0, Math.max(0, Math.floor((tile.height - 80) / 26)))
+
+            Label {
+                required property string modelData
+
+                theme: tile.theme
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                text: modelData.replace("(s)", modelData.startsWith("1 ") ? "" : "s")
+                color: tile.theme.accent
+                font.pixelSize: 20
+            }
         }
     }
 

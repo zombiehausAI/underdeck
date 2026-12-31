@@ -76,9 +76,23 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   off; adding opens a small window on your main screen) and a **Photo frame** (tap, then tap
   any picture to show its whole folder).
   **System updates** counts the packages and Flatpaks waiting (tap to check again); it never
-  installs anything.
+  installs anything. With the update checker from
+  [arch-installer](https://github.com/zombiehausAI/arch-installer), the tile also shows the
+  AUR updates, Arch news and helper command updates it last found.
   A **Sound board** plays the sounds in a folder you choose, through your speakers or headset
   (not into your microphone). While a game uses GameMode, the game tile says so.
+- **Notes:** a tile of your own notes; tap to write in a window on your main screen.
+- **Home Assistant:** turn the tile on, tap it, and paste your server's address and a
+  long-lived access token (from your Home Assistant profile). Then choose which lights,
+  switches and scenes to show. Over plain `http`, the token can be read by others on your
+  network.
+- **Steam friends:** the tile asks for your own
+  [Steam Web API key](https://steamcommunity.com/dev/apikey), then shows who is online and
+  what they play. The game tile also gets your achievement count.
+- **RGB lights:** one colour, or off, for every light [OpenRGB](https://openrgb.org) knows.
+  OpenRGB has to be running with its SDK server turned on.
+- Keys and tokens are kept in `~/.config/underdeck/accounts.conf`, which only you can read.
+  They are never part of a saved look.
 - **Sensors:** under Customise, Sensors, choose which graphics card to show and give your
   fans names.
 - **Notifications:** turn them on under Customise, Extras, to see the latest on a tile and tap
