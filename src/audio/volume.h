@@ -36,6 +36,7 @@ public:
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void setOutput(const QString &name);
 
+    QString sinkName() const { return m_current; }
     pa_context *context() const { return m_context; } // for the other parts of the audio support
 
 signals:

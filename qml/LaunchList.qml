@@ -6,10 +6,13 @@ Rectangle {
 
     required property Theme theme
     property string page: "Games"
-    property bool choosing: false // tapping marks favourites instead of starting
+    property string choosing: "" // "favourite" or "game": tapping marks instead of starting
+    // Steam's library first, then the other programs that are games.
+    readonly property var played: games.recent.concat(apps.all.filter(app => app.game)
+        .map(app => ({ id: app.id, name: app.name, icon: app.icon, art: "", other: true })))
 
     function open() {
-        choosing = false;
+        choosing = "";
         games.refresh();
         apps.refresh();
         visible = true;
@@ -36,7 +39,7 @@ Rectangle {
                 on: list.page === modelData
                 onTapped: {
                     list.page = modelData;
-                    list.choosing = false;
+                    list.choosing = "";
                 }
             }
         }
@@ -50,10 +53,19 @@ Rectangle {
 
         Choice {
             theme: list.theme
-            visible: list.page === "Apps"
+            visible: list.page === "Apps" && list.choosing !== "game"
             label: list.choosing ? "Tap your favourites, then here" : "Favourites"
-            on: list.choosing
-            onTapped: list.choosing = !list.choosing
+            on: list.choosing === "favourite"
+            onTapped: list.choosing = list.choosing ? "" : "favourite"
+        }
+
+        // For games from elsewhere that are not filed as such.
+        Choice {
+            theme: list.theme
+            visible: list.page === "Apps" && list.choosing !== "favourite"
+            label: list.choosing ? "Tap your games, then here" : "Mark games"
+            on: list.choosing === "game"
+            onTapped: list.choosing = list.choosing ? "" : "game"
         }
 
         Choice {
@@ -65,9 +77,9 @@ Rectangle {
 
     Label {
         theme: list.theme
-        visible: list.page === "Games" && games.recent.length === 0
+        visible: list.page === "Games" && list.played.length === 0
         anchors.centerIn: parent
-        text: "No Steam games were found on this computer."
+        text: "No games were found. Add one under Apps, Mark games."
         color: "#f4f4f6"
         opacity: 1
         font.pixelSize: 36
@@ -82,13 +94,16 @@ Rectangle {
         cellWidth: Math.floor(width / Math.max(1, Math.floor(width / 280)))
         cellHeight: Math.min(height, 440)
         boundsBehavior: Flickable.StopAtBounds
-        model: games.recent
+        model: list.played
 
         delegate: GameEntry {
             width: GridView.view.cellWidth
             height: GridView.view.cellHeight
             onTapped: {
-                games.launch(modelData.id);
+                if (modelData.other)
+                    apps.launch(modelData.id);
+                else
+                    games.launch(modelData.id);
                 list.visible = false;
             }
         }
@@ -114,10 +129,14 @@ Rectangle {
         delegate: AppButton {
             width: GridView.view.cellWidth
             height: GridView.view.cellHeight
+            marked: list.choosing === "game" ? modelData.game : modelData.favourite
             onTapped: {
                 if (list.choosing) {
                     appGrid.keptY = appGrid.contentY;
-                    apps.toggleFavourite(modelData.id);
+                    if (list.choosing === "game")
+                        apps.toggleGame(modelData.id);
+                    else
+                        apps.toggleFavourite(modelData.id);
                 } else {
                     apps.launch(modelData.id);
                     list.visible = false;

@@ -1,6 +1,6 @@
 import QtQuick
 
-// One game in the launch list: its artwork, or its name without any.
+// One game in the launch list: its artwork, or else its name and, where it has one, its icon.
 Item {
     id: entry
 
@@ -23,8 +23,19 @@ Item {
             asynchronous: true
         }
 
+        Image {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: parent.height / 2 - height - 8
+            width: 128
+            height: 128
+            visible: entry.modelData.icon !== undefined
+            source: visible ? "image://icon/" + entry.modelData.icon : ""
+            sourceSize: Qt.size(128, 128)
+        }
+
         Text {
             anchors.fill: parent
+            anchors.topMargin: entry.modelData.icon !== undefined ? parent.height / 2 : 16
             anchors.margins: 16
             visible: !entry.modelData.art
             text: entry.modelData.name

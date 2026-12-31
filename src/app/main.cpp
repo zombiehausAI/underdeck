@@ -4,13 +4,21 @@
 #include "app/setup.h"
 #include "app/updater.h"
 #include "apps/apps.h"
+#include "notify/notifications.h"
 #include "obs/mixer.h"
 #include "obs/obs.h"
 #include "obs/studio.h"
+#include "power/batteries.h"
 #include "weather/weather.h"
 #include "app/shellwindow.h"
 #include "audio/appvolumes.h"
+#include "audio/spectrum.h"
 #include "audio/volume.h"
+#include "calendar/calendar.h"
+#include "extras/clocks.h"
+#include "extras/photos.h"
+#include "extras/todos.h"
+#include "sensors/processes.h"
 #include "games/games.h"
 #include "media/cover.h"
 #include "media/players.h"
@@ -74,6 +82,11 @@ int main(int argc, char *argv[]) {
     Players players;
     Volume volume;
     AppVolumes appVolumes(volume);
+    Spectrum spectrum(volume);
+    Processes processes;
+    Calendar calendar;
+    Clocks clocks;
+    Photos photos;
     const LibChips chips;
     Monitor monitor(chips);
     Games games(QDir::homePath() + "/.local/share/Steam");
@@ -88,6 +101,7 @@ int main(int argc, char *argv[]) {
         python = QStringLiteral(SOURCE_PYTHON);
     }
     const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/underdeck";
+    Todos todos(data + "/todo.json");
     Plugins plugins(data + "/plugins", data, python);
 
     monitor.setFahrenheit(control.fahrenheit());
@@ -95,6 +109,8 @@ int main(int argc, char *argv[]) {
                      [&] { monitor.setFahrenheit(control.fahrenheit()); });
 
     Actions actions;
+    Batteries batteries;
+    Notifications notifications;
     Weather weather;
     const QString obsSettings = "/obs-studio/plugin_config/obs-websocket/config.json";
     Obs obs({QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + obsSettings,
@@ -115,6 +131,8 @@ int main(int argc, char *argv[]) {
         view->rootContext()->setContextProperty(QStringLiteral("apps"), &apps);
         view->rootContext()->setContextProperty(QStringLiteral("desktop"), &actions);
         view->rootContext()->setContextProperty(QStringLiteral("obs"), &obs);
+        view->rootContext()->setContextProperty(QStringLiteral("notifications"), &notifications);
+        view->rootContext()->setContextProperty(QStringLiteral("batteries"), &batteries);
         view->rootContext()->setContextProperty(QStringLiteral("obsStudio"), &obsStudio);
         view->rootContext()->setContextProperty(QStringLiteral("obsMixer"), &obsMixer);
         view->rootContext()->setContextProperty(QStringLiteral("weather"), &weather);
@@ -124,6 +142,12 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("volume"), &volume);
         context->setContextProperty(QStringLiteral("appVolumes"), &appVolumes);
         context->setContextProperty(QStringLiteral("monitor"), &monitor);
+        context->setContextProperty(QStringLiteral("spectrum"), &spectrum);
+        context->setContextProperty(QStringLiteral("processes"), &processes);
+        context->setContextProperty(QStringLiteral("calendar"), &calendar);
+        context->setContextProperty(QStringLiteral("clocks"), &clocks);
+        context->setContextProperty(QStringLiteral("photos"), &photos);
+        context->setContextProperty(QStringLiteral("todos"), &todos);
         context->setContextProperty(QStringLiteral("look"), &look);
         context->setContextProperty(QStringLiteral("app"), &control);
         context->setContextProperty(QStringLiteral("games"), &games);
@@ -192,6 +216,7 @@ int main(int argc, char *argv[]) {
     Placer placer([&] { return window ? window->screen() : nullptr; });
     QObject::connect(&apps, &Apps::launching, &placer, &Placer::prepare);
     QObject::connect(&games, &Games::launching, &placer, &Placer::prepare);
+    QObject::connect(&calendar, &Calendar::opening, &placer, &Placer::prepare);
 
     if (single) {
         updater.start();

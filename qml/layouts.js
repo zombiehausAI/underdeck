@@ -3,6 +3,9 @@
 // Where each part sits, per style and orientation, as [x, y, width, height] in design units:
 // 2560x720 wide, 720x2560 tall. The user's own moves and sizes are applied on top.
 
+// Tiles that only show once they are asked for, under Customise, Panels.
+var optional = ["processes", "calendar", "clocks", "todo", "photos", "spectrum"];
+
 // paged leaves room under the tiles for the page dots.
 function column(out, ids, x, y, w, h, columns, gap, paged) {
     out.swipe = [x, y, w, h];

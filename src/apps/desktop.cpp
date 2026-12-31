@@ -3,6 +3,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QFileInfo>
 #include <QHash>
 #include <QSet>
 #include <QStandardPaths>
@@ -70,7 +71,12 @@ std::optional<AppEntry> readEntry(const QString &path, const QString &desktop, c
     if (name.isEmpty() || command.isEmpty()) {
         return std::nullopt;
     }
-    return AppEntry{{}, name, icon, keys.value("Path"), command};
+    // Steam itself and the shortcuts it makes would only repeat what the Steam library shows.
+    const bool steam = command.join(u' ').contains(QLatin1String("steam://"))
+        || QFileInfo(command.first()).fileName() == QLatin1String("steam")
+        || command.contains(QLatin1String("com.valvesoftware.Steam"));
+    const bool game = !steam && keys.value("Categories").split(u';').contains(QLatin1String("Game"));
+    return AppEntry{{}, name, icon, keys.value("Path"), command, game};
 }
 }
 
@@ -112,6 +118,10 @@ QStringList execCommand(const QString &exec, const QString &name, const QString 
         words << word;
     }
     return quoted ? QStringList() : words;
+}
+
+bool countsAsGame(const AppEntry &app, const QStringList &added, const QStringList &removed) {
+    return added.contains(app.id) || (app.game && !removed.contains(app.id));
 }
 
 QList<AppEntry> installedApps(const QStringList &dataDirectories, const QString &desktop, const QString &locale) {

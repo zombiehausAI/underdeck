@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.1 LANGUAGES CXX)
+project(underdeck VERSION 0.1.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,13 +16,23 @@ add_library(underdeck_core STATIC
     src/app/release.cpp
     src/app/placement.cpp
     src/apps/desktop.cpp
+    src/notify/notifications.cpp
     src/obs/obs.cpp
+    src/power/batteries.cpp
     src/obs/mixer.cpp
     src/obs/studio.cpp
     src/weather/forecast.cpp
     src/weather/weather.cpp
     src/app/screens.cpp
     src/audio/appvolumes.cpp
+    src/audio/bands.cpp
+    src/audio/spectrum.cpp
+    src/calendar/calendar.cpp
+    src/calendar/ics.cpp
+    src/extras/clocks.cpp
+    src/extras/photos.cpp
+    src/extras/todos.cpp
+    src/sensors/processes.cpp
     src/audio/streams.cpp
     src/audio/volume.cpp
     src/games/games.cpp
@@ -88,16 +98,23 @@ add_test(NAME placement COMMAND test_placement)
 add_executable(test_actions tests/test_actions.cpp src/app/actions.cpp)
 target_link_libraries(test_actions PRIVATE underdeck_core Qt6::Test)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
-foreach(name obs obsstudio streams weather)
+foreach(name extras notifications obs obsstudio streams tools weather)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
     add_test(NAME ${name} COMMAND test_${name})
 endforeach()
+add_executable(test_batteries tests/test_batteries.cpp)
+target_link_libraries(test_batteries PRIVATE underdeck_core Qt6::Test)
+add_test(NAME batteries COMMAND dbus-run-session -- $<TARGET_FILE:test_batteries>)
 add_executable(test_swipe tests/test_swipe.cpp)
 target_compile_definitions(test_swipe PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
 target_link_libraries(test_swipe PRIVATE Qt6::Quick Qt6::Test)
 add_test(NAME swipe COMMAND test_swipe)
 set_tests_properties(swipe PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
+# The whole dashboard must load: a mistake in one file of it stops all of it.
+add_test(NAME dashboard COMMAND underdeck --preview 2560x720 --self-check)
+set_tests_properties(dashboard PROPERTIES ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/check/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/check/data")
 add_executable(test_players tests/test_players.cpp)
 target_link_libraries(test_players PRIVATE underdeck_core Qt6::Test)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)

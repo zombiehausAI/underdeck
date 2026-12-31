@@ -1,10 +1,11 @@
 import QtQuick
 
-// One application in the launch list; favourites have an accent border.
+// One application in the launch list; favourites, or games while marking, have a border.
 Item {
     id: entry
 
     required property var modelData
+    property bool marked: modelData.favourite
     signal tapped()
 
     Rectangle {
@@ -12,7 +13,7 @@ Item {
         anchors.margins: 10
         radius: 20
         color: "#2a2d37"
-        border.width: entry.modelData.favourite ? 3 : 0
+        border.width: entry.marked ? 3 : 0
         border.color: "#4a6fd6"
         scale: tap.pressed ? 0.96 : 1
 

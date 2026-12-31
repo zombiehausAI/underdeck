@@ -42,6 +42,25 @@ private slots:
         QCOMPARE(apps[1].name, "Betan");
         QCOMPARE(apps[1].id, "b.desktop");
     }
+
+    void knowsWhichAreGames() {
+        QTemporaryDir data;
+        entry(data.path(), "a.desktop", "Name=Game\nExec=heroic --launch x\nCategories=Game;\n");
+        entry(data.path(), "b.desktop", "Name=Office\nExec=write\nCategories=Office;\n");
+        entry(data.path(), "c.desktop", "Name=Steam\nExec=/usr/bin/steam %U\nCategories=Network;Game;\n");
+        entry(data.path(), "d.desktop", "Name=Shortcut\nExec=steam steam://rungameid/1\nCategories=Game;\n");
+        const QList<AppEntry> apps = installedApps({data.path()}, "", "en_GB");
+        QStringList games;
+        for (const AppEntry &app : apps) {
+            if (app.game) {
+                games << app.name;
+            }
+        }
+        QCOMPARE(games, QStringList{"Game"});
+        // The user's word wins, either way.
+        QVERIFY(countsAsGame(apps[1], {"b.desktop"}, {}));
+        QVERIFY(!countsAsGame(apps[0], {}, {"a.desktop"}));
+    }
 };
 
 QTEST_GUILESS_MAIN(AppsTest)

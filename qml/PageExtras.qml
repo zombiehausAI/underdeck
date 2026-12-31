@@ -55,6 +55,28 @@ ColumnLayout {
     Setting {
         visible: !page.searching
         theme: page.theme
+        title: "Notifications"
+
+        Choice {
+            theme: page.theme
+            label: notifications.enabled ? "Shown on the dashboard" : "Off"
+            on: notifications.enabled
+            onTapped: notifications.enabled = !notifications.enabled
+        }
+
+        Label {
+            theme: page.theme
+            Layout.fillWidth: true
+            text: "Anyone who can see this screen can read them."
+            color: "#a9abb6"
+            opacity: 1
+            font.pixelSize: 24
+        }
+    }
+
+    Setting {
+        visible: !page.searching
+        theme: page.theme
         title: "Night dimming"
 
         Repeater {

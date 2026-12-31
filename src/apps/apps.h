@@ -9,7 +9,7 @@
 // The applications that can be started, the user's favourites first.
 class Apps : public QObject {
     Q_OBJECT
-    Q_PROPERTY(QVariantList all READ all NOTIFY changed) // id, name, icon, favourite
+    Q_PROPERTY(QVariantList all READ all NOTIFY changed) // id, name, icon, favourite, game
 
 public:
     explicit Apps(QObject *parent = nullptr);
@@ -18,6 +18,7 @@ public:
     Q_INVOKABLE void refresh(); // reads the entries again
     Q_INVOKABLE void launch(const QString &id);
     Q_INVOKABLE void toggleFavourite(const QString &id);
+    Q_INVOKABLE void toggleGame(const QString &id); // whether it is listed with the games
 
 signals:
     void launching(); // just before a program is started

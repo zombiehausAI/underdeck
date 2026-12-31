@@ -12,7 +12,8 @@ Built: the focus-free window, media with system, per-player and per-program volu
 three styles, the Customise panel with move and resize, saved looks, first-run setup (screen
 and touch), tray and autostart, install from source, Steam recognition and launching, plugins
 with Python backends, the application launcher (which opens programs on the main screen),
-quick actions (microphone, stay awake, do not disturb, lock, screenshot), OBS controls, a full-screen OBS view (preview, scenes, sources, audio mixer, studio mode, profiles, statistics), weather, night dimming, swipeable tile pages, updates from GitHub, and the tar package that carries Qt.
+quick actions (microphone, stay awake, do not disturb, lock, screenshot), OBS controls, a full-screen OBS view (preview, scenes, sources, audio mixer, studio mode, profiles, statistics), weather, night dimming, device batteries, notifications (opt-in), top programs, calendar (from .ics addresses), audio visualiser, swipeable tile pages, updates from GitHub, and the tar package that carries Qt.
+Also built: world clocks, a to-do list and a photo frame.
 
 Not built yet:
 - No update has been installed from GitHub yet: `v0.1.0` is released, so the next release is

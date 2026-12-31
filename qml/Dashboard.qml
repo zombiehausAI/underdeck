@@ -11,8 +11,10 @@ Item {
     // Through a string, so that the tiles are rebuilt only when the list really changes.
     readonly property string shownKey: (games.running.name ? ["game"] : [])
         .concat(monitor.ids, plugins.active.map(id => "plugin-" + id),
-                obs.connected ? "obs" : [], "actions")
-        .filter(id => look.values["hide." + id] !== true).join(" ")
+                notifications.enabled ? "notifications" : [],
+                batteries.devices.length ? "batteries" : [], obs.connected ? "obs" : [], Layouts.optional, "actions")
+        .filter(id => Layouts.optional.indexOf(id) >= 0 ? look.values["hide." + id] === false
+                : look.values["hide." + id] !== true).join(" ")
     readonly property var shown: shownKey ? shownKey.split(" ") : []
     // Only pages with something on them exist.
     readonly property var pages: [1, 2, 3].filter(n => shown.some(id => pageOf(id) === n))
@@ -109,7 +111,10 @@ Item {
                 Loader {
                     anchors.fill: parent
                     sourceComponent: modelData.startsWith("plugin-") ? pluginTile
-                        : ({ game: gameTile, actions: actionsTile, obs: obsTile })[modelData]
+                        : ({ game: gameTile, actions: actionsTile, obs: obsTile, batteries: batteryTile,
+                            notifications: notificationTile,
+                            processes: processTile, calendar: calendarTile, spectrum: spectrumTile,
+                            clocks: clockTile, todo: todoTile, photos: photoTile })[modelData]
                         ?? statTile
                 }
 
@@ -138,6 +143,61 @@ Item {
                         onPickScene: scenes.visible = true
                         onPickReplay: replays.visible = true
                     }
+                }
+                Component {
+                    id: notificationTile
+
+                    NotificationTile {
+                        theme: skin
+                        onOpen: notificationList.visible = true
+                    }
+                }
+                Component {
+                    id: processTile
+
+                    ProcessTile { theme: skin }
+                }
+                Component {
+                    id: spectrumTile
+
+                    SpectrumTile { theme: skin }
+                }
+                Component {
+                    id: calendarTile
+
+                    CalendarTile {
+                        theme: skin
+                        onOpen: calendarView.open()
+                    }
+                }
+                Component {
+                    id: clockTile
+
+                    ClockTile {
+                        theme: skin
+                        onChoose: places.visible = true
+                    }
+                }
+                Component {
+                    id: todoTile
+
+                    TodoTile {
+                        theme: skin
+                        onOpen: todoList.visible = true
+                    }
+                }
+                Component {
+                    id: photoTile
+
+                    PhotoTile {
+                        theme: skin
+                        onOpen: photoView.open()
+                    }
+                }
+                Component {
+                    id: batteryTile
+
+                    BatteryTile { theme: skin }
                 }
                 Component {
                     id: actionsTile
@@ -302,6 +362,44 @@ Item {
             anchors.fill: parent
             wide: dashboard.wide
             onPickReplay: replays.visible = true
+        }
+
+        TodoList {
+            id: todoList
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        PhotoView {
+            id: photoView
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        PickList {
+            id: places
+
+            theme: skin
+            anchors.fill: parent
+            model: clocks.choices
+            onPicked: name => clocks.toggle(name)
+        }
+
+        CalendarView {
+            id: calendarView
+
+            theme: skin
+            wide: dashboard.wide
+            anchors.fill: parent
+        }
+
+        NotificationList {
+            id: notificationList
+
+            theme: skin
+            anchors.fill: parent
         }
 
         AppMixer {

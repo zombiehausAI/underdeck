@@ -63,9 +63,23 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   fonts, and moving or resizing every part.
 - **Volume for every program:** the mixer button beside the system volume opens a fader and a
   mute button for each program that is making sound.
-- **Launch:** your recently played Steam games and your installed applications, with
-  favourites first. What you start opens on your main screen, not the Edge (KDE, Sway and
+- **Launch:** your games and your installed applications, with favourites first. The games
+  are your recently played Steam games, then other programs filed as games (Heroic and Lutris
+  shortcuts, for example); **Mark games** under Apps adds or removes any program. What you start opens on your main screen, not the Edge (KDE, Sway and
   Hyprland). A running game appears among the stats.
+- **More tiles**, off until you turn them on under Customise, Panels: **Top programs** (what
+  is working the processor), **Visualiser** (the music as bars, taken from your speakers'
+  output, not the microphone) and **Calendar**. For the calendar, tap the tile, **Add
+  calendar**, and paste the private .ics address from Google, Outlook or another service; it is
+  kept in your Underdeck settings file and fetched every 15 minutes.
+  Also **World clocks** (tap the tile to choose places), a **To-do list** (tap to tick things
+  off; adding opens a small window on your main screen) and a **Photo frame** (tap, then tap
+  any picture to show its whole folder).
+- **Notifications:** turn them on under Customise, Extras, to see the latest on a tile and tap
+  for the rest. Your desktop still handles them as before; Underdeck keeps them only while it
+  runs and writes none to disk. Needs `busctl`, which comes with systemd.
+- **Batteries:** the charge left in wireless controllers, mice, keyboards and headsets, red
+  when low. The tile appears when a device reports one.
 - **Quick actions:** mute the microphone, keep the screen awake, do not disturb, lock, and
   take a screenshot.
 - **OBS:** record, stream and change scene while OBS is running, and save clips: OBS

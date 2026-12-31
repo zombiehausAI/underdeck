@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "layouts.js" as Layouts
 
 // Which parts show, and arranging them.
 ColumnLayout {
@@ -17,13 +18,18 @@ ColumnLayout {
         spacing: 12
 
         Repeater {
-            model: monitor.ids.concat(plugins.active.map(id => "plugin-" + id), "obs", "actions")
+            model: monitor.ids.concat(plugins.active.map(id => "plugin-" + id), "batteries", "notifications", Layouts.optional, "obs", "actions")
 
             Choice {
                 required property string modelData
-                readonly property bool gone: look.values["hide." + modelData] === true
+                // Some tiles stay off until asked for.
+                readonly property bool gone: Layouts.optional.indexOf(modelData) >= 0
+                    ? look.values["hide." + modelData] !== false : look.values["hide." + modelData] === true
                 readonly property int number: look.values["page." + modelData] ?? 1
-                readonly property string name: ({ actions: "Quick actions", obs: "OBS" })[modelData]
+                readonly property string name: ({ actions: "Quick actions", obs: "OBS", batteries: "Batteries",
+                    notifications: "Notifications",
+                    processes: "Top programs", calendar: "Calendar", spectrum: "Visualiser",
+                    clocks: "World clocks", todo: "To-do list", photos: "Photo frame" })[modelData]
                     ?? (modelData.startsWith("plugin-") ? modelData.slice(7) : monitor.readings[modelData].name)
 
                 theme: page.theme

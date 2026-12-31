@@ -8,8 +8,11 @@
 struct AppEntry {
     QString id, name, icon, directory;
     QStringList command; // program first, then its arguments
+    bool game = false;   // filed under games, and not one of Steam's, which are listed apart
 };
 
+// Whether it belongs with the games: its own category, unless the user said otherwise.
+bool countsAsGame(const AppEntry &app, const QStringList &added, const QStringList &removed);
 // An Exec line split into program and arguments, with the field codes filled in or removed.
 QStringList execCommand(const QString &exec, const QString &name, const QString &icon);
 
