@@ -87,6 +87,8 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   what Steam writes down, which lags the Steam window.
 - **Storage:** every drive's filesystems, how full each is and the drive's temperature. Tap
   one to put it on the Disk card instead of `/` (also under Customise, Sensors).
+- **More OBS controls:** filters, media, on-screen text, browser source reload, any OBS hotkey,
+  sound monitoring and delay, screenshots, and a scene for each game.
 - **Typing by touch:** a keyboard appears under any panel that asks you to type.
 - **Twitch:** your chat with moderation, follows, subs and raids as they happen, clips, stream
   markers, raids, polls, predictions, channel point rewards, AutoMod and bans, ads, chat rules,
@@ -128,7 +130,8 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   [Steam Web API key](https://steamcommunity.com/dev/apikey), then shows who is online and
   what they play. The game tile also gets your achievement count.
 - **RGB lights:** one colour, or off, for every light [OpenRGB](https://openrgb.org) knows.
-  OpenRGB has to be running with its SDK server turned on.
+  **More** lists your saved OpenRGB profiles and the effects your devices have. OpenRGB has to be
+  running with its SDK server turned on.
 - Keys and tokens are kept in `~/.config/underdeck/accounts.conf`, which only you can read.
   They are never part of a saved look.
 - **Sensors:** under Customise, Sensors, choose which graphics card to show and give your
@@ -162,6 +165,10 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
 - **Weather** beside the date, for a town you choose (Open-Meteo), and **night dimming**
   between hours you set.
 - **First run:** a window asks which screen to use, with a connected Edge marked.
+- **Other screen shapes:** wide strips like the Edge, tall ones, and ordinary landscape
+  screens each get their own layout. That includes a Steam Deck's 1280x800, for keeping the
+  controls on the Deck while the game is on another monitor. This is for Desktop Mode, and has
+  not yet been tried on a Deck.
 - **Hide:** frees the screen. Use the tray icon, or start Underdeck again, to bring it back.
 
 [Writing a plugin](docs/plugins.md) · [Design](docs/design.md)

@@ -22,6 +22,8 @@ add_library(underdeck_core STATIC
     src/power/batteries.cpp
     src/obs/mixer.cpp
     src/obs/studio.cpp
+    src/obs/shortcuts.cpp
+    src/obs/tools.cpp
     src/weather/forecast.cpp
     src/weather/weather.cpp
     src/app/screens.cpp
@@ -55,6 +57,7 @@ add_library(underdeck_core STATIC
     src/games/friends.cpp
     src/home/assistant.cpp
     src/rgb/openrgb.cpp
+    src/rgb/protocol.cpp
     src/settings/accounts.cpp
     src/sensors/processes.cpp
     src/audio/streams.cpp
@@ -132,7 +135,7 @@ target_link_libraries(test_remote PRIVATE underdeck_core Qt6::Test)
 add_test(NAME remote COMMAND dbus-run-session -- $<TARGET_FILE:test_remote>)
 set_tests_properties(remote PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
-foreach(name connected extras notifications obs obsstudio package pads streams tools twitch weather)
+foreach(name connected extras notifications obs obsstudio obstools package pads streams tools twitch weather)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
     add_test(NAME ${name} COMMAND test_${name})
@@ -153,6 +156,10 @@ set_tests_properties(dashboard PROPERTIES ENVIRONMENT
 configure_file(tests/all-tiles.json check-all/config/underdeck/look.json COPYONLY)
 add_test(NAME tiles COMMAND underdeck --preview 2560x720 --self-check)
 set_tests_properties(tiles PROPERTIES FAIL_REGULAR_EXPRESSION "qrc:/qml/"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-all/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-all/data")
+# And on a squarer screen, such as a Steam Deck's, which has a layout of its own.
+add_test(NAME deck COMMAND underdeck --preview 1280x800 --self-check)
+set_tests_properties(deck PROPERTIES FAIL_REGULAR_EXPRESSION "qrc:/qml/"
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-all/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-all/data")
 # A plugin's pages with the screen: the kit and the views around them must load.
 file(COPY examples/plugins/demo-ship DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/check-pages/data/underdeck/plugins)

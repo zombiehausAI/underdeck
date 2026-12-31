@@ -6,6 +6,7 @@ Rectangle {
 
     required property Theme theme
     readonly property bool wide: width >= height
+    readonly property bool roomy: width >= 2000 // for the tabs beside the name
     property double now: Date.now()
     property string tab: "Live"
 
@@ -44,7 +45,7 @@ Rectangle {
     Column {
         x: 24
         y: 14
-        width: (view.wide ? tabs.x : buttons.x) - 48
+        width: (view.roomy ? tabs.x : buttons.x) - 48
 
         Label {
             theme: view.theme
@@ -100,7 +101,7 @@ Rectangle {
         id: tabs
 
         x: (view.width - width) / 2
-        y: view.wide ? 16 : 104
+        y: view.roomy ? 16 : 104
         spacing: 8
         visible: twitch.state === "in"
 
@@ -130,7 +131,7 @@ Rectangle {
 
         anchors.fill: parent
         anchors.margins: 18
-        anchors.topMargin: view.wide ? 104 : 192
+        anchors.topMargin: view.roomy ? 104 : 192
         visible: twitch.state === "in" && view.tab === "Live"
 
         TwitchLines {
@@ -229,7 +230,7 @@ Rectangle {
         form: asking
     }
 
-    TwitchForm {
+    FormSheet {
         id: asking
 
         theme: view.theme

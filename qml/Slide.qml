@@ -10,6 +10,7 @@ Item {
     readonly property real shown: area.pressed ? area.at : value
     property bool onSheet: false // on a dark panel, whatever the style
     signal moved(real value)
+    signal released()
 
     implicitHeight: 80
     opacity: (enabled ? 1 : 0.35) * (onSheet ? 1 : theme.alpha("sliders"))
@@ -58,6 +59,7 @@ Item {
         onReleased: {
             if (!slide.live)
                 slide.moved(at);
+            slide.released();
         }
     }
 }

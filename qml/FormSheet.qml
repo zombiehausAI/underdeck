@@ -11,7 +11,7 @@ Sheet {
     property var done: null // takes the lines and the choice; false when they will not do
     property bool wrong: false
 
-    function open(heading, fields, options, word, then) {
+    function open(heading, fields, options, word, then, first) {
         title = heading;
         labels = fields;
         choices = options;
@@ -20,7 +20,7 @@ Sheet {
         done = then;
         wrong = false;
         show();
-        lines.itemAt(0).text = "";
+        lines.itemAt(0).text = first ?? "";
         lines.itemAt(0).focusInput();
     }
 

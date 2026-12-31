@@ -6,8 +6,11 @@ Item {
     id: dashboard
 
     readonly property bool wide: width >= height
-    // Designed for the Edge; other sizes scale from these two layouts.
-    readonly property real zoom: wide ? Math.min(width / 2560, height / 720) : Math.min(width / 720, height / 2560)
+    // "wide" is the Edge's strip, "deck" an ordinary landscape screen such as a Steam Deck's,
+    // and "tall" the Edge stood upright. Other sizes scale from these three layouts.
+    readonly property string shape: !wide ? "tall" : width / height < 2.4 ? "deck" : "wide"
+    readonly property var canvas: ({ wide: [2560, 720], deck: [1600, 1000], tall: [720, 2560] })[shape]
+    readonly property real zoom: Math.min(width / canvas[0], height / canvas[1])
     // Through a string, so that the tiles are rebuilt only when the list really changes.
     readonly property string shownKey: (games.running.name ? ["game"] : [])
         .concat(monitor.ids, plugins.active.map(id => "plugin-" + id),
@@ -30,9 +33,9 @@ Item {
         turned = Math.max(0, Math.min(to, pages.length - 1));
     }
     readonly property var tiles: tileKey ? tileKey.split(" ") : []
-    readonly property var rects: Layouts.rects(skin.style, wide, stage.width,
+    readonly property var rects: Layouts.rects(skin.style, shape, stage.width,
         stage.height, tiles, pages.length > 1)
-    readonly property string prefix: "place." + skin.style + "." + (wide ? "wide" : "tall") + "."
+    readonly property string prefix: "place." + skin.style + "." + shape + "."
     property bool arranging: false
     property string chosen: ""
 
@@ -91,7 +94,7 @@ Item {
 
         // Paper's dark column behind the clock.
         Rectangle {
-            visible: skin.style === "paper" && dashboard.wide
+            visible: skin.style === "paper" && dashboard.shape === "wide"
             width: 500
             height: parent.height
             color: skin.ink
@@ -111,7 +114,7 @@ Item {
             Clock {
                 anchors.fill: parent
                 theme: skin
-                ink: skin.style === "paper" && dashboard.wide ? skin.background : skin.ink
+                ink: skin.style === "paper" && dashboard.shape === "wide" ? skin.background : skin.ink
             }
         }
         Piece {
@@ -259,7 +262,7 @@ Item {
 
             theme: skin
             prefix: dashboard.prefix
-            width: dashboard.wide ? 1720 : parent.width
+            width: dashboard.wide ? Math.min(1720, parent.width) : parent.width
             height: dashboard.wide ? parent.height : 1500
             anchors.right: parent.right
             anchors.bottom: parent.bottom

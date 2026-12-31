@@ -1,12 +1,13 @@
 import QtQuick
 
-// One colour for every light OpenRGB knows, or off.
+// One colour for every light OpenRGB knows, or off; "More" lists its effects and profiles.
 Rectangle {
     id: tile
 
     required property Theme theme
-    readonly property var colours: [String(theme.accent), "#ffffff", "#ff9a3c", "#ff2d2d", "#2dff6a",
-                                    "#2d6bff", "#b02dff", "#000000"]
+    signal open()
+    readonly property var colours: [String(theme.accent), "#ffffff", "#ff2d2d", "#2dff6a",
+                                    "#2d6bff", "#b02dff", "#000000", "more"]
     readonly property int columns: width / Math.max(1, height) > 3 ? 8 : 4
 
     radius: theme.corner * 0.75
@@ -35,7 +36,7 @@ Rectangle {
                 width: grid.size
                 height: grid.size
                 radius: width / 2
-                color: modelData
+                color: modelData === "more" ? tile.theme.rail : modelData
                 border.width: 2
                 border.color: tile.theme.rail
                 scale: tap.pressed ? 0.9 : 1
@@ -43,8 +44,8 @@ Rectangle {
                 Label {
                     theme: tile.theme
                     anchors.centerIn: parent
-                    visible: dot.modelData === "#000000"
-                    text: "Off"
+                    visible: dot.modelData === "#000000" || dot.modelData === "more"
+                    text: dot.modelData === "more" ? "More" : "Off"
                     color: "#f4f4f6"
                     font.pixelSize: (Math.max(12, dot.width * 0.3)) * look.textScale
                 }
@@ -53,7 +54,7 @@ Rectangle {
                     id: tap
 
                     anchors.fill: parent
-                    onClicked: rgb.set(dot.modelData)
+                    onClicked: dot.modelData === "more" ? tile.open() : rgb.set(dot.modelData)
                 }
             }
         }

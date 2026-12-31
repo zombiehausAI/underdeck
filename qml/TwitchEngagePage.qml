@@ -1,7 +1,7 @@
 import QtQuick
 
 // Polls, predictions, rewards and the queue of what viewers have redeemed.
-TwitchColumns {
+Columns {
     id: page
 
     required property Theme theme
@@ -20,7 +20,7 @@ TwitchColumns {
         return values[0] !== "" && values.slice(1).filter(v => v !== "").length >= 2;
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight
@@ -44,7 +44,7 @@ TwitchColumns {
         }
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight
@@ -74,7 +74,7 @@ TwitchColumns {
         }
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight
@@ -107,7 +107,7 @@ TwitchColumns {
         })
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight

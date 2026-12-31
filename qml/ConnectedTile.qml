@@ -13,5 +13,5 @@ Loader {
     Component { id: noteTile; NotesTile { theme: tile.theme; onOpen: tile.open("notes") } }
     Component { id: homeTile; HomeTile { theme: tile.theme; onOpen: tile.open("home") } }
     Component { id: friendTile; FriendsTile { theme: tile.theme; onOpen: tile.open("friends") } }
-    Component { id: rgbTile; RgbTile { theme: tile.theme } }
+    Component { id: rgbTile; RgbTile { theme: tile.theme; onOpen: tile.open("rgb") } }
 }

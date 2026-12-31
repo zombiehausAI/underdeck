@@ -81,9 +81,23 @@ function paper(W, H, ids, paged) {
     return out;
 }
 
-function rects(style, wide, W, H, ids, paged) {
-    if (!wide)
+// Music on the left, tiles on the right. The styles keep their colours but share this shape.
+function deck(W, H, ids, paged) {
+    const media = Math.round(W * 0.47), x = 32, side = media + 64;
+    const art = 360;
+    const out = { clock: [x, 24, 420, 96], menu: [W - 832, 32, 800, 72], art: [x, 140, art, art],
+                  players: [x + art + 24, 140, media - art - 24, 72],
+                  title: [x + art + 24, 232, media - art - 24, 200], seek: [x, H - 444, media, 90],
+                  transport: [x, H - 322, media, 150], sound: [x, H - 142, media, 110] };
+    column(out, ids, side, 140, W - side - 32, H - 172, ids.length > 10 ? 3 : 2, 16, paged);
+    return out;
+}
+
+function rects(style, shape, W, H, ids, paged) {
+    if (shape === "tall")
         return tall(style, W, H, ids, paged);
+    if (shape === "deck")
+        return deck(W, H, ids, paged);
     return ({ aurora: aurora, cockpit: cockpit, paper: paper })[style](W, H, ids, paged);
 }
 

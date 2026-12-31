@@ -1,7 +1,7 @@
 import QtQuick
 
 // Held messages, unban requests, bans, blocked words and who is who.
-TwitchColumns {
+Columns {
     id: page
 
     required property Theme theme
@@ -16,7 +16,7 @@ TwitchColumns {
 
     count: twitch.own ? 5 : 4
 
-    component Panel_: TwitchList {
+    component Panel_: ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight

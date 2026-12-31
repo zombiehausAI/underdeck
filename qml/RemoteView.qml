@@ -6,7 +6,7 @@ Rectangle {
     id: view
 
     required property Theme theme
-    readonly property bool wide: width >= height
+    readonly property bool wide: width >= height * 2 // the touchpad beside the keys
     readonly property real side: wide ? 680 : width - 24
 
     function open() {
@@ -35,7 +35,7 @@ Rectangle {
         x: 12
         y: view.wide ? 12 : view.height - height - 12
         width: view.wide ? view.width - view.side - 36 : view.side
-        height: view.wide ? view.height - 24 : 840
+        height: view.wide ? view.height - 24 : Math.min(840, view.height * 0.52)
     }
 
     Item {

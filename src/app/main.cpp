@@ -2,6 +2,8 @@
 #include "app/brightness.h"
 #include "input/keylabels.h"
 #include "input/remote.h"
+#include "obs/shortcuts.h"
+#include "obs/tools.h"
 #include "twitch/twitch.h"
 #include "app/control.h"
 #include "app/placer.h"
@@ -149,6 +151,10 @@ int main(int argc, char *argv[]) {
              QDir::homePath() + "/.var/app/com.obsproject.Studio/config" + obsSettings});
     ObsStudio obsStudio(obs);
     ObsMixer obsMixer(obs);
+    ObsTools obsTools(obs);
+    ObsShortcuts obsShortcuts(obs);
+    QObject::connect(&games, &Games::runningChanged, &obsShortcuts,
+                     [&] { obsShortcuts.gameRunning(games.running().value("name").toString()); });
     Apps apps;
     Setup setup;
     Updater updater;
@@ -182,6 +188,8 @@ int main(int argc, char *argv[]) {
         view->rootContext()->setContextProperty(QStringLiteral("batteries"), &batteries);
         view->rootContext()->setContextProperty(QStringLiteral("obsStudio"), &obsStudio);
         view->rootContext()->setContextProperty(QStringLiteral("obsMixer"), &obsMixer);
+        view->rootContext()->setContextProperty(QStringLiteral("obsTools"), &obsTools);
+        view->rootContext()->setContextProperty(QStringLiteral("obsShortcuts"), &obsShortcuts);
         view->rootContext()->setContextProperty(QStringLiteral("weather"), &weather);
         QQmlContext *context = view->rootContext();
         context->setContextProperty(QStringLiteral("media"), &players);

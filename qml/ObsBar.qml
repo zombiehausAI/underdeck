@@ -10,6 +10,8 @@ GridLayout {
     property bool sure: false // ending or starting a stream takes a second tap
     signal pickReplay()
     signal close()
+    property bool tools: false // the second page, with the finer controls
+    signal toggleTools()
 
     columns: wide ? 3 : 1
     columnSpacing: 12
@@ -73,6 +75,14 @@ GridLayout {
         Choice {
             theme: bar.theme
             enabled: obs.connected
+            label: "Tools"
+            on: bar.tools
+            onTapped: bar.toggleTools()
+        }
+
+        Choice {
+            theme: bar.theme
+            enabled: obs.connected
             label: "Virtual camera"
             on: obs.virtualCam
             onTapped: obs.toggleVirtualCam()
@@ -85,7 +95,7 @@ GridLayout {
         Layout.fillWidth: !bar.wide
         wrapMode: Text.Wrap
         theme: bar.theme
-        text: stats.fps === undefined ? "" : [
+        text: obsTools.note ? obsTools.note : stats.fps === undefined ? "" : [
             stats.recorded ? "REC " + stats.recorded : "",
             stats.streamed ? "LIVE " + stats.streamed : "",
             Math.round(stats.fps) + " fps",

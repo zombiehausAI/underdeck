@@ -1,7 +1,7 @@
 import QtQuick
 
 // Ads, chat rules, goals and tags.
-TwitchColumns {
+Columns {
     id: page
 
     required property Theme theme
@@ -35,7 +35,7 @@ TwitchColumns {
         onTriggered: page.now = Date.now()
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight
@@ -52,7 +52,7 @@ TwitchColumns {
         }
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight
@@ -81,7 +81,7 @@ TwitchColumns {
         }
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight
@@ -102,7 +102,7 @@ TwitchColumns {
         }
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight
@@ -111,7 +111,7 @@ TwitchColumns {
         rows: twitch.extras.goals
     }
 
-    TwitchList {
+    ActionList {
         theme: page.theme
         width: page.cellWidth
         height: page.cellHeight

@@ -66,6 +66,23 @@ ColumnLayout {
         }
     }
 
+    // Studio mode's fader bar: drag to blend by hand, all the way to finish.
+    Slide {
+        property real at: 0
+
+        Layout.fillWidth: true
+        implicitHeight: 56
+        visible: obsStudio.studioMode
+        theme: preview.theme
+        onSheet: true
+        value: 0
+        onMoved: to => {
+            at = to;
+            obsTools.fade(to, false);
+        }
+        onReleased: obsTools.fade(at >= 0.98 ? 1 : at, true)
+    }
+
     Flow {
         Layout.fillWidth: true
         spacing: 12

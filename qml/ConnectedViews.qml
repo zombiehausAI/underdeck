@@ -11,7 +11,10 @@ Item {
             notePad.show();
         else if (kind === "home" && homeAssistant.connected)
             devices.visible = true;
-        else if (kind === "home")
+        else if (kind === "rgb") {
+            rgb.look();
+            lights.visible = true;
+        } else if (kind === "home")
             homeAsk.show();
         else if (friends.connected)
             friendView.visible = true;
@@ -52,6 +55,16 @@ Item {
         anchors.fill: parent
         model: homeAssistant.choices.concat([{ name: "", label: "Disconnect from Home Assistant", current: false }])
         onPicked: name => name ? homeAssistant.toggle(name) : homeAssistant.forget()
+    }
+
+    PickList {
+        id: lights
+
+        theme: views.theme
+        anchors.fill: parent
+        model: rgb.choices.length ? rgb.choices
+            : [{ name: "", label: rgb.status || "Asking OpenRGB…", current: false }]
+        onPicked: name => rgb.choose(name)
     }
 
     FriendsView {

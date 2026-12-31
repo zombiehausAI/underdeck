@@ -8,6 +8,9 @@ Rectangle {
     required property Theme theme
     required property bool wide
     signal pickReplay()
+    property bool tools: false
+    // Too narrow for four columns: the pictures go across the top.
+    readonly property bool squat: wide && width < 2000
 
     visible: false
     color: "#0b0c12"
@@ -15,6 +18,13 @@ Rectangle {
     onVisibleChanged: {
         obsStudio.watching = visible;
         obsMixer.watching = visible;
+        obsTools.watching = visible && tools;
+    }
+
+    onToolsChanged: {
+        obsTools.watching = visible && tools;
+        if (tools)
+            obsShortcuts.load();
     }
 
     MouseArea { anchors.fill: parent }
@@ -25,11 +35,15 @@ Rectangle {
         spacing: 20
 
         ObsBar {
+            id: bar
+
             Layout.fillWidth: true
             theme: view.theme
             wide: view.wide
             onPickReplay: view.pickReplay()
             onClose: view.visible = false
+            tools: view.tools
+            onToggleTools: view.tools = !view.tools
         }
 
         Label {
@@ -45,19 +59,26 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
 
+        // Keeps the bar at the top while the tools lie over the rest.
+        Item {
+            Layout.fillHeight: true
+            visible: obs.connected && view.tools
+        }
+
         GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: obs.connected
-            columns: view.wide ? 4 : 1
+            visible: obs.connected && !view.tools
+            columns: !view.wide ? 1 : view.squat ? 3 : 4
             columnSpacing: 24
             rowSpacing: 24
 
             ObsPreview {
-                Layout.preferredWidth: view.wide ? 820 : -1
-                Layout.preferredHeight: view.wide ? -1 : 620
-                Layout.fillWidth: !view.wide
-                Layout.fillHeight: view.wide
+                Layout.columnSpan: view.squat ? 3 : 1
+                Layout.preferredWidth: view.wide && !view.squat ? 820 : -1
+                Layout.preferredHeight: !view.wide ? 620 : view.squat ? 440 : -1
+                Layout.fillWidth: !view.wide || view.squat
+                Layout.fillHeight: view.wide && !view.squat
                 theme: view.theme
                 onPickTransition: transitions.visible = true
                 onPickProfile: profiles.visible = true
@@ -93,6 +114,41 @@ Rectangle {
                 theme: view.theme
             }
         }
+    }
+
+    ObsToolsPage {
+        // Below the bar, however many rows it takes, where the studio page otherwise is.
+        x: 24
+        y: bar.y + bar.height + 44
+        width: view.width - 48
+        height: view.height - y - 24
+        visible: obs.connected && view.tools
+        theme: view.theme
+        wide: view.wide
+        form: asking
+        picker: choosing
+    }
+
+    FormSheet {
+        id: asking
+
+        theme: view.theme
+    }
+
+    PickList {
+        id: choosing
+
+        property var then: null
+
+        function ask(rows, chosen) {
+            model = rows;
+            then = chosen;
+            visible = true;
+        }
+
+        theme: view.theme
+        anchors.fill: parent
+        onPicked: name => then(name)
     }
 
     PickList {

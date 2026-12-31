@@ -62,6 +62,7 @@ signals:
     void lost();
     // Successful answers carry their request's id; events carry none.
     void message(const QString &type, const QJsonObject &data, const QString &id);
+    void refused(const QString &type, const QString &why, const QString &id);
 
 private:
     void read(const QString &text);

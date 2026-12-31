@@ -3,6 +3,7 @@
 #include "games/friends.h"
 #include "home/assistant.h"
 #include "rgb/openrgb.h"
+#include "rgb/protocol.h"
 #include "settings/accounts.h"
 
 #include <QDataStream>
@@ -13,6 +14,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QtEndian>
 
 // Answers HTTP requests from a table of paths, and remembers what was asked.
 class Web : public QTcpServer {
@@ -64,18 +66,68 @@ class ConnectedTest : public QObject {
         stream << value;
         return out;
     }
-    // A device with one mode, one zone with a matrix, and two lights.
-    static QByteArray device() {
+    static QByteArray mode(const char *name) {
+        return text(QByteArray(name) + '\0') + QByteArray(36, 0) + number(quint16(0));
+    }
+    // A device with two modes (the second in use), one zone with a matrix, and two lights.
+    static QByteArray device(int version) {
         QByteArray data = number(quint32(0)) + number(quint32(1));
-        for (int i = 0; i < 5; ++i) {
-            data += text("x");
+        for (int i = 0; i < (version ? 6 : 5); ++i) {
+            data += text(QByteArray("x\0", 2));
         }
-        data += number(quint16(1)) + number(quint32(0)) + text("Direct") + QByteArray(36, 0)
-            + number(quint16(1)) + QByteArray(4, 0);
+        data += number(quint16(2)) + number(quint32(1)) + mode("Direct") + mode("Rainbow");
         data += number(quint16(1)) + text("zone") + QByteArray(16, 0) + number(quint16(12)) + QByteArray(12, 0);
         data += number(quint16(2)) + text("a") + QByteArray(4, 0) + text("b") + QByteArray(4, 0);
-        return data + number(quint16(2)) + QByteArray(8, 0);
+        return data + number(quint16(2)) + QByteArray(8, 7);
     }
+
+    // Stands in for OpenRGB with one device, and remembers what it was sent.
+    struct Lights : QTcpServer {
+        int version; // 0 is a server from before versions
+        QList<QPair<quint32, QByteArray>> got;
+
+        explicit Lights(int version) : version(version) {
+            listen(QHostAddress::LocalHost);
+            connect(this, &QTcpServer::newConnection, this, [this] {
+                QTcpSocket *socket = nextPendingConnection();
+                connect(socket, &QTcpSocket::readyRead, socket, [this, socket] { answer(socket); });
+            });
+        }
+        void answer(QTcpSocket *socket) {
+            QByteArray data = socket->property("kept").toByteArray() + socket->readAll();
+            while (data.size() >= 16) {
+                const quint32 id = qFromLittleEndian<quint32>(data.constData() + 8);
+                const qsizetype size = qFromLittleEndian<quint32>(data.constData() + 12);
+                if (data.size() < 16 + size) {
+                    break;
+                }
+                got.append({id, data.mid(16, size)});
+                data.remove(0, 16 + size);
+                const auto reply = [socket, id](const QByteArray &body) {
+                    socket->write("ORGB" + number(quint32(0)) + number(id) + number(quint32(body.size())) + body);
+                };
+                if (id == 40 && version) {
+                    reply(number(quint32(version)));
+                } else if (id == 0) {
+                    reply(number(quint32(1)));
+                } else if (id == 1) {
+                    reply(device(version ? 2 : 0));
+                } else if (id == 150) {
+                    const QByteArray profile = text(QByteArray("Night\0", 6));
+                    reply(number(quint32(6 + profile.size())) + number(quint16(1)) + profile);
+                }
+            }
+            socket->setProperty("kept", data);
+        }
+        QByteArray last(quint32 id) const {
+            for (qsizetype i = got.size() - 1; i >= 0; --i) {
+                if (got.at(i).first == id) {
+                    return got.at(i).second;
+                }
+            }
+            return {};
+        }
+    };
 
 private slots:
     void initTestCase() {
@@ -173,34 +225,54 @@ private slots:
         QVERIFY(friends.online().isEmpty());
     }
 
-    void colourseveryLight() {
-        QCOMPARE(lightCount(device()), 2);
-        QCOMPARE(lightCount(device().left(40)), -1);
+    void readsADevice() {
+        const RgbDevice read = readDevice(device(2), 2);
+        QCOMPARE(read.lights, 2);
+        QCOMPARE(read.active, 1);
+        QCOMPARE(read.modes.size(), 2);
+        QCOMPARE(read.modes.at(1).name, "Rainbow");
+        QCOMPARE(read.modes.at(1).block, mode("Rainbow"));
+        QVERIFY(!readDevice(device(0).left(40), 0).good);
+    }
 
-        QTcpServer server;
-        QVERIFY(server.listen(QHostAddress::LocalHost));
-        QByteArray received;
-        connect(&server, &QTcpServer::newConnection, &server, [&] {
-            QTcpSocket *socket = server.nextPendingConnection();
-            connect(socket, &QTcpSocket::readyRead, socket, [&, socket] {
-                received += socket->readAll();
-                const auto reply = [socket](quint32 id, const QByteArray &data) {
-                    socket->write("ORGB" + number(quint32(0)) + number(id) + number(quint32(data.size())) + data);
-                };
-                if (received.endsWith(number(quint32(0)) + number(quint32(0))) && received.count("ORGB") == 2) {
-                    reply(0, number(quint32(1)));
-                } else if (received.endsWith(number(quint32(1)) + number(quint32(0))) && received.count("ORGB") == 3) {
-                    reply(1, device());
-                }
-            });
-        });
+    void colourseveryLight() {
+        Lights server(0);
         OpenRgb rgb(server.serverPort());
         QSignalSpy done(&rgb, &OpenRgb::changed);
         rgb.set("#ff8000");
         QTRY_COMPARE(done.size(), 1);
         QCOMPARE(rgb.status(), QString());
         const QByteArray colour("\xff\x80\x00\x00", 4);
-        QTRY_VERIFY(received.endsWith(number(quint32(14)) + number(quint16(2)) + colour + colour));
+        QTRY_COMPARE(server.last(1050), number(quint32(14)) + number(quint16(2)) + colour + colour);
+        rgb.choose("profile:Night");
+        QTRY_COMPARE(rgb.status(), "This OpenRGB is too old for profiles.");
+    }
+
+    void offersAndUsesEffectsAndProfiles() {
+        Lights server(4);
+        OpenRgb rgb(server.serverPort());
+        QSignalSpy done(&rgb, &OpenRgb::changed);
+        rgb.look();
+        QTRY_COMPARE(done.size(), 1);
+        QStringList names;
+        for (const QVariant &choice : rgb.choices()) {
+            names << choice.toMap().value("name").toString();
+        }
+        QCOMPARE(names, (QStringList{"profile:Night", "effect:Rainbow"}));
+        QCOMPARE(server.last(1), number(quint32(2)));
+
+        const QByteArray rainbow = mode("Rainbow");
+        const QByteArray shown = number(quint32(8 + rainbow.size())) + number(quint32(1)) + rainbow;
+        rgb.choose("effect:Rainbow");
+        QTRY_COMPARE(done.size(), 2);
+        QTRY_COMPARE(server.last(1101), shown);
+
+        server.got.clear();
+        rgb.choose("profile:Night");
+        QTRY_COMPARE(done.size(), 3);
+        QTRY_COMPARE(server.last(1050), number(quint32(14)) + number(quint16(2)) + QByteArray(8, 7));
+        QCOMPARE(server.last(152), QByteArray("Night\0", 6));
+        QCOMPARE(server.last(1101), shown);
     }
 };
 

@@ -104,6 +104,10 @@ void Obs::read(const QString &text) {
         const QString type = data.value("requestType").toString();
         answer(type, data.value("responseData").toObject());
         emit message(type, data.value("responseData").toObject(), data.value("requestId").toString());
+    } else if (op == 7) {
+        emit refused(data.value("requestType").toString(),
+                     data.value("requestStatus").toObject().value("comment").toString(),
+                     data.value("requestId").toString());
     }
 }
 

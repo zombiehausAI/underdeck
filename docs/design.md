@@ -42,7 +42,6 @@ Not built yet:
 - No update has been installed from GitHub yet: `v0.1.0` is released, so the next release is
   the first that can be offered to an installed copy.
 - Installing by clicking, and its offer to add packages, have not been tried by hand.
-- OpenRGB profiles and effects.
 - The gasp plugin, on the back burner while gasp is rewritten; see [its plan](gasp-controller.md).
 - Everything under "Later" other than the above.
 
@@ -205,6 +204,19 @@ Five more tiles, off until turned on. Tried in screenshots and unit tests only: 
 and the power buttons have not been pressed. Three shortcut pads rather than any number, so
 each is an ordinary tile. No key presses into other programs, which Wayland does not allow
 in one way that works everywhere.
+
+The finer OBS controls (2026-12-31) are a second page of the OBS view (`src/obs/tools` and
+`src/obs/shortcuts`): filters, media, text, browser reload, hotkeys, monitoring, sync offset,
+screenshots, file splitting, chapters, transition time, the studio fader, and a scene per game.
+
+A landscape screen less than 2.4 times as wide as it is tall, such as the Steam Deck's 1280x800,
+gets its own `deck` shape (2026-12-31): a 1600x1000 canvas, media on the left, tiles on the right,
+and views in fewer columns. It is for Desktop Mode beside a game on an external monitor. It has
+been checked with `--preview 1280x800` only; installing on SteamOS is untested.
+
+The RGB card also lists OpenRGB's saved profiles and the devices' own effects (2026-12-31,
+`src/rgb`). An effect is sent back exactly as the device described it. Profiles need a server
+with protocol version 2; colours and effects work with older ones. Only tried against a stand-in.
 
 Twitch is built in (2026-12-31, `src/twitch`), beside OBS, at the owner's choice over a plugin.
 Sign-in is the device code flow with a public client id and no secret; the refresh token is kept

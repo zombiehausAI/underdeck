@@ -2,40 +2,53 @@
 
 #include <QColor>
 #include <QObject>
+#include <QStringList>
 #include <QTcpSocket>
 #include <QTimer>
+#include <QVariantList>
 
-// Sets every light OpenRGB knows to one colour, through its SDK server on this computer.
-// Protocol version 0, which every server speaks: each device is asked how many lights it
-// has, put in its direct mode and filled. A connection is made for each change.
+// Lights through OpenRGB's SDK server on this computer: one colour for all of them, one of
+// the devices' own effects, or a profile saved in OpenRGB. A connection is made for each
+// request. Servers from before protocol versions still do colours and effects.
 class OpenRgb : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString status READ status NOTIFY changed) // the last result, or empty
+    Q_PROPERTY(QVariantList choices READ choices NOTIFY changed) // effects and profiles
 
 public:
     explicit OpenRgb(quint16 port = 6742, QObject *parent = nullptr);
 
     QString status() const { return m_status; }
+    QVariantList choices() const { return m_choices; }
     Q_INVOKABLE void set(const QString &colour); // "#rrggbb"; black is off
+    Q_INVOKABLE void look();                     // fills choices
+    Q_INVOKABLE void choose(const QString &choice); // a name out of choices
 
 signals:
     void changed();
 
 private:
+    enum class Kind { None, Colour, Effect, Profile, Look };
+    struct Job {
+        Kind kind = Kind::None;
+        QString value;
+    };
+
+    void start(const Job &job);
     void send(quint32 device, quint32 id, const QByteArray &data = {});
     void read();
+    void begin();
+    void apply(const QByteArray &description);
     void next();
     void finish(const QString &status);
 
     QTcpSocket m_socket;
     QTimer m_patience;
     QByteArray m_buffer;
-    QColor m_colour, m_wanted;
+    Job m_job, m_wanted;
     QString m_status;
-    quint32 m_count = 0, m_device = 0;
+    QStringList m_effects, m_profiles;
+    QVariantList m_choices;
+    quint32 m_count = 0, m_device = 0, m_version = 0;
     quint16 m_port;
-    bool m_busy = false;
 };
-
-// The number of lights in a device description, or -1 when it does not make sense.
-int lightCount(const QByteArray &description);
