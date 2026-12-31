@@ -13,7 +13,7 @@ plugins="$("$qtpaths" --plugin-dir)"
 qml="$("$qtpaths" --query QT_INSTALL_QML)"
 
 cmake -S "$root" -B "$build" -DCMAKE_BUILD_TYPE=Release -DUNDERDECK_PACKAGE=ON >/dev/null
-cmake --build "$build" --parallel
+cmake --build "$build" --parallel "$(nproc)"
 rm -rf "$out"
 mkdir -p "$stage"/{bin,lib,plugins,qml/QtQuick,qml/Qt/labs,share/underdeck/python,licences}
 cp "$build/underdeck" "$stage/bin/"

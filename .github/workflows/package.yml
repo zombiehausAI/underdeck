@@ -29,7 +29,7 @@ jobs:
       - name: Build and test
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --parallel
+          cmake --build build --parallel "$(nproc)"
           QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
       - name: Package
         run: packaging/package.sh

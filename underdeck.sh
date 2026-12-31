@@ -25,7 +25,7 @@ TEXT
 
 build() {
   cmake -S "$root" -B "$root/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
-  cmake --build "$root/build" --parallel
+  cmake --build "$root/build" --parallel "$(nproc)"
 }
 
 # KWin does not know the Edge's touchscreen belongs to the Edge until told.
