@@ -75,7 +75,7 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
 
 ## Using it
 
-- **Customise:** six ready-made themes, style (including a quiet **Ambient** one: a big clock and the music), background (your own picture or video), colours, transparency,
+- **Customise:** six ready-made colour themes, four styles (Cockpit unless you pick another; **Ambient** is a big clock and the music), background (your own picture or video), colours, transparency,
   fonts and text size, and moving or resizing every part.
 - **Shortcuts:** three pads of your own buttons. Each has a name, an icon and a colour, and
   opens a program or web page, runs a command, waits, or several of those in turn. They are

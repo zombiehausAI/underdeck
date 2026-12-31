@@ -6,7 +6,7 @@ QtObject {
     id: theme
 
     property var v: look.values
-    property string style: v["style"] ?? "aurora"
+    property string style: v["style"] ?? "cockpit"
     property var base: ({
         aurora: { bg: "#0b0c12", ink: "#f7f5ff", accent: cover.first, card: 11, corner: 36,
                   tones: { cpu: "#7ce7ff", gpu: "#c9a7ff", ram: "#8dffb8" } },

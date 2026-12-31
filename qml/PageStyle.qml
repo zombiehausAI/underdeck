@@ -14,7 +14,7 @@ ColumnLayout {
         title: "Style"
 
         Repeater {
-            model: ["aurora", "cockpit", "paper", "ambient"]
+            model: ["cockpit", "aurora", "paper", "ambient"]
 
             Choice {
                 required property string modelData
@@ -45,7 +45,8 @@ ColumnLayout {
                     label: modelData.name
                     // On while everything the theme set is still as it set it.
                     on: Object.keys(modelData.values).length > 0
-                        && Object.keys(modelData.values).every(key => look.values[key] === modelData.values[key])
+                        && Object.keys(modelData.values).every(key => look.values[key] === modelData.values[key]
+                            || key === "card" && page.theme.style === "paper")
                     onTapped: look.applyTheme(modelData.values)
                 }
             }

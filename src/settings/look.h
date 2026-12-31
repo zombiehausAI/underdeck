@@ -32,8 +32,8 @@ public:
 
     // The themes that come with the app: looks that set colours and shape, not the layout.
     Q_INVOKABLE QVariantList themes(const QString &directory = QStringLiteral(":/themes")) const; // name, values
-    // Replaces the appearance with a theme's, keeping what was moved, hidden or paged, and the
-    // user's picture. An empty theme goes back to the style's own.
+    // Replaces the appearance with a theme's, keeping the style, what was moved, hidden or paged,
+    // and the user's picture. An empty theme goes back to the style's own.
     Q_INVOKABLE void applyTheme(const QVariantMap &values);
 
     // The value in the form it may be stored, or invalid. Looks from others pass through here.

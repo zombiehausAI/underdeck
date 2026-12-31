@@ -201,11 +201,13 @@ QVariantList Look::themes(const QString &directory) const {
 
 void Look::applyTheme(const QVariantMap &values) {
     static const QRegularExpression appearance(QStringLiteral(
-        "^(style|accent|ink|card|corner|font|bg\\.(kind|color2?|dim|blur)|alpha\\..+|tone\\..+)$"));
+        "^(accent|ink|card|corner|font|bg\\.(kind|color2?|dim|blur)|alpha\\..+|tone\\..+)$"));
     m_values.removeIf([](const auto &entry) { return appearance.match(entry.key()).hasMatch(); });
+    // Paper is drawn without card backgrounds: its text would sit against their edges.
+    const bool bare = m_values.value("style") == "paper";
     for (auto it = values.begin(); it != values.end(); ++it) {
         const QVariant value = clean(it.key(), it.value());
-        if (value.isValid() && appearance.match(it.key()).hasMatch()) {
+        if (value.isValid() && appearance.match(it.key()).hasMatch() && !(bare && it.key() == "card")) {
             m_values.insert(it.key(), value);
         }
     }

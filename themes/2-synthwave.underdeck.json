@@ -2,7 +2,6 @@
   "underdeck": 1,
   "name": "Synthwave",
   "values": {
-    "style": "aurora",
     "bg.kind": "gradient",
     "bg.color": "#150826",
     "bg.color2": "#7a1f6b",

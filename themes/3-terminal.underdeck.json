@@ -2,7 +2,6 @@
   "underdeck": 1,
   "name": "Terminal",
   "values": {
-    "style": "cockpit",
     "bg.kind": "plain",
     "bg.color": "#000000",
     "ink": "#8cffa0",

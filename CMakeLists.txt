@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.13 LANGUAGES CXX)
+project(underdeck VERSION 0.1.14 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -149,6 +149,14 @@ endforeach()
 add_executable(test_batteries tests/test_batteries.cpp)
 target_link_libraries(test_batteries PRIVATE underdeck_core Qt6::Test)
 add_test(NAME batteries COMMAND dbus-run-session -- $<TARGET_FILE:test_batteries>)
+add_executable(test_themes tests/test_themes.cpp)
+target_compile_definitions(test_themes PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml"
+    SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(test_themes PRIVATE underdeck_core Qt6::Quick Qt6::Test)
+qt_add_resources(test_themes test_theme_files PREFIX / BASE ${CMAKE_CURRENT_SOURCE_DIR} FILES
+    themes/1-midnight.underdeck.json themes/3-terminal.underdeck.json)
+add_test(NAME themes COMMAND test_themes)
+set_tests_properties(themes PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 add_executable(test_swipe tests/test_swipe.cpp)
 target_compile_definitions(test_swipe PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
 target_link_libraries(test_swipe PRIVATE Qt6::Quick Qt6::Test)
