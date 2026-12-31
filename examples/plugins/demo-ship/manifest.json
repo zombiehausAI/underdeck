@@ -1,0 +1,10 @@
+{
+  "name": "Demo ship",
+  "api": 1,
+  "backend": "backend.py",
+  "widgets": ["media"],
+  "pages": [
+    {"id": "flight", "name": "Flight", "file": "Flight.qml"},
+    {"id": "foot", "name": "On foot", "file": "Foot.qml"}
+  ]
+}

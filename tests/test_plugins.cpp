@@ -1,4 +1,5 @@
 #include "plugins/plugins.h"
+#include "plugins/stage.h"
 
 #include <QDir>
 #include <QTemporaryDir>
@@ -40,6 +41,115 @@ private slots:
                         QStringLiteral(SOURCE_DIR "/python"));
         QVERIFY(plugins.safeMode());
         QVERIFY(plugins.active().isEmpty());
+    }
+
+    void aGameTakesTheScreenUntilItIsSentBack() {
+        QTemporaryDir state;
+        Plugins plugins(QStringLiteral(SOURCE_DIR "/examples/plugins"), state.path(),
+                        QStringLiteral(SOURCE_DIR "/python"));
+        Stage stage(plugins);
+        auto *ship = static_cast<Plugin *>(plugins.find("demo-ship"));
+        QVERIFY(ship);
+        QCOMPARE(ship->pages().size(), 2);
+        QVERIFY(!stage.plugin());
+        QVERIFY(stage.offered().isEmpty());
+
+        plugins.setEnabled("demo-ship", true);
+        QTRY_COMPARE(stage.plugin(), ship);
+        QCOMPARE(stage.page(), "flight");
+        stage.select("foot");
+        QCOMPARE(stage.page(), "foot");
+        // The game changing its mind beats the page that was tapped.
+        ship->action("seat");
+        QTRY_COMPARE(ship->page(), "foot");
+        ship->action("seat");
+        QTRY_COMPARE(stage.page(), "flight");
+
+        ship->action("eject");
+        QTRY_COMPARE(stage.alerts().size(), 1);
+        QCOMPARE(stage.alerts().first().toMap().value("plugin").toString(), "demo-ship");
+        stage.dismiss("demo-ship", "eject");
+        QVERIFY(stage.alerts().isEmpty());
+
+        stage.close();
+        QVERIFY(!stage.plugin());
+        stage.open("demo-ship");
+        QCOMPARE(stage.plugin(), ship);
+
+        plugins.setEnabled("demo-ship", false);
+        QVERIFY(!stage.plugin());
+        QVERIFY(!ship->game());
+    }
+
+    void aPluginToldNotToTakeOverWaitsToBeOpened() {
+        QTemporaryDir state;
+        {
+            Plugins plugins(QStringLiteral(SOURCE_DIR "/examples/plugins"), state.path(),
+                            QStringLiteral(SOURCE_DIR "/python"));
+            plugins.setTakeover("demo-ship", false);
+        }
+        Plugins plugins(QStringLiteral(SOURCE_DIR "/examples/plugins"), state.path(),
+                        QStringLiteral(SOURCE_DIR "/python"));
+        Stage stage(plugins);
+        auto *ship = static_cast<Plugin *>(plugins.find("demo-ship"));
+        plugins.setEnabled("demo-ship", true);
+        QTRY_VERIFY(ship->game());
+        QVERIFY(!stage.plugin());
+        stage.open("demo-ship");
+        QCOMPARE(stage.plugin(), ship);
+        plugins.setEnabled("demo-ship", false);
+    }
+
+    void theUsersWidgetsAreRemembered() {
+        QTemporaryDir state;
+        const auto load = [&] {
+            return std::make_unique<Plugins>(QStringLiteral(SOURCE_DIR "/examples/plugins"), state.path(),
+                                             QStringLiteral(SOURCE_DIR "/python"));
+        };
+        auto plugins = load();
+        const auto widgets = [&] { return static_cast<Plugin *>(plugins->find("demo-ship"))->widgets(); };
+        QCOMPARE(widgets(), QStringList{"media"});
+        plugins->toggleWidget("demo-ship", "obs");
+        plugins = load();
+        QCOMPARE(widgets(), (QStringList{"media", "obs"}));
+        // Taking them all off must stay that way, not fall back to the plugin's suggestion.
+        plugins->toggleWidget("demo-ship", "obs");
+        plugins->toggleWidget("demo-ship", "media");
+        plugins = load();
+        QVERIFY(widgets().isEmpty());
+    }
+
+    void aPluginKeepsItsOwnSettingsPrivately() {
+        QTemporaryDir state;
+        const QString store = state.path() + "/plugin-settings/demo-ship.json";
+        for (int run = 0; run < 2; ++run) {
+            Plugins plugins(QStringLiteral(SOURCE_DIR "/examples/plugins"), state.path(),
+                            QStringLiteral(SOURCE_DIR "/python"));
+            auto *ship = static_cast<Plugin *>(plugins.find("demo-ship"));
+            if (run == 0) {
+                ship->save("colour", 2);
+            }
+            QCOMPARE(ship->settings().value("colour").toInt(), 2);
+        }
+        QCOMPARE(QFile::permissions(store) & (QFile::ReadGroup | QFile::ReadOther), QFile::Permissions());
+    }
+
+    void alertsReplaceClearAndExpire() {
+        Alerts alerts;
+        alerts.receive({{"id", "a"}, {"title", "one"}, {"level", "nonsense"}});
+        alerts.receive({{"id", "a"}, {"title", "two"}, {"level", "critical"}});
+        QCOMPARE(alerts.list().size(), 1);
+        QCOMPARE(alerts.list().first().toMap().value("title").toString(), "two");
+        alerts.receive({{"id", "a"}, {"clear", true}});
+        QVERIFY(alerts.list().isEmpty());
+
+        alerts.receive({{"id", "brief"}, {"seconds", 0.05}});
+        alerts.receive({{"id", "stays"}, {"level", "critical"}});
+        QTRY_COMPARE(alerts.list().size(), 1);
+        for (int i = 0; i < Alerts::kMost + 3; ++i) {
+            alerts.receive({{"id", QString::number(i)}});
+        }
+        QCOMPARE(alerts.list().size(), Alerts::kMost);
     }
 
     void refusesFilesOutsideItsFolder() {

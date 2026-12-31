@@ -6,43 +6,40 @@ Item {
 
     required property Theme theme
 
-    function typeIn(window) {
-        calendar.openingWindow(); // the same move to the main screen
-        window.show();
-    }
-
     function open(kind) {
         if (kind === "notes")
-            typeIn(notePad);
+            notePad.show();
         else if (kind === "home" && homeAssistant.connected)
             devices.visible = true;
         else if (kind === "home")
-            typeIn(homeAsk);
+            homeAsk.show();
         else if (friends.connected)
             friendView.visible = true;
         else
-            typeIn(steamAsk);
+            steamAsk.show();
     }
 
-    NotesWindow {
+    NotesSheet {
         id: notePad
 
         theme: views.theme
     }
 
-    ConnectWindow {
+    ConnectSheet {
         id: homeAsk
 
         theme: views.theme
+        title: "Home Assistant"
         question: "Home Assistant: its address, and a long-lived access token from your profile there."
         fields: [{ label: "Address", secret: false }, { label: "Token", secret: true }]
         accept: values => homeAssistant.connectTo(values[0], values[1])
     }
 
-    ConnectWindow {
+    ConnectSheet {
         id: steamAsk
 
         theme: views.theme
+        title: "Steam friends"
         question: "Your Steam Web API key, from steamcommunity.com/dev/apikey."
         fields: [{ label: "Key", secret: true }]
         accept: values => friends.connectWith(values[0])

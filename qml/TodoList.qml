@@ -31,7 +31,6 @@ Rectangle {
             theme: list.theme
             label: "Add"
             onTapped: {
-                calendar.openingWindow(); // the same move to the main screen
                 adding.show();
             }
         }
@@ -93,8 +92,9 @@ Rectangle {
         }
     }
 
-    AskText {
+    AskSheet {
         id: adding
+        title: "To-do list"
 
         theme: list.theme
         question: "What needs doing?"

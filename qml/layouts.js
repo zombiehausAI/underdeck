@@ -84,3 +84,14 @@ function rects(style, wide, W, H, ids, paged) {
         return tall(style, W, H, ids, paged);
     return ({ aurora: aurora, cockpit: cockpit, paper: paper })[style](W, H, ids, paged);
 }
+
+// What a tile or widget is called where the user picks it.
+var names = { media: "Media", clock: "Clock", game: "Game", actions: "Quick actions", obs: "OBS",
+    batteries: "Batteries", notifications: "Notifications", processes: "Top programs",
+    calendar: "Calendar", spectrum: "Visualiser", clocks: "World clocks", todo: "To-do list",
+    photos: "Photo frame", updates: "System updates", sounds: "Sound board", notes: "Notes",
+    home: "Home Assistant", friends: "Steam friends", rgb: "RGB lights" };
+
+function tileName(id, readings) {
+    return names[id] ?? (id.startsWith("plugin-") ? id.slice(7) : readings[id]?.name ?? id);
+}

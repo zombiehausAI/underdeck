@@ -20,6 +20,20 @@ Also built: notes, Home Assistant lights, switches and scenes, Steam friends and
 counts, and one colour for all lights through OpenRGB. These have only been tried against
 stand-in servers, not a real Home Assistant, Steam account or OpenRGB.
 
+Full-screen plugin pages are built (2026-12-31): a plugin's backend says when its game is
+there, which page fits, and raises alerts, and `qml/kit` has dials, bars and buttons for the
+pages. Tried only with the pretend ship in `examples/plugins/demo-ship`, not by touch. A Star
+Citizen plugin is in its own repository (`underdeck-starcitizen`, kept apart from Underdeck), because Cloud
+Imperium's licence keeps its telemetry definitions out of a general-purpose product; it has been
+tried only against a pretend game. Plugins as loaded libraries (C++) are
+put off until one needs to draw what QML cannot.
+Plugins can be added from a GitHub release on the Plugins page (2026-12-31). Not yet tried with a
+real download.
+
+Typing and pasting happen in panels on the dashboard itself (2026-12-31), since separate windows
+opened underneath it. The dashboard accepts the keyboard (layer-shell "on demand") only while
+such a panel is open. Not yet tried on the Edge.
+
 Not built yet:
 - No update has been installed from GitHub yet: `v0.1.0` is released, so the next release is
   the first that can be offered to an installed copy.

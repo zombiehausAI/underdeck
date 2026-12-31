@@ -38,6 +38,34 @@ Item {
 
     Theme { id: skin }
 
+    // What a tile wants opened, from the dashboard or from a plugin's screen.
+    Connections {
+        target: pluginScreen
+
+        function onAsked(what) {
+            if (what.startsWith("settings:")) {
+                pluginSettings.openFor(what.slice(9));
+                return;
+            }
+            if (what.startsWith("connected:")) {
+                connectedViews.open(what.slice(10));
+                return;
+            }
+            switch (what) {
+            case "scenes": scenes.visible = true; break;
+            case "replays": replays.visible = true; break;
+            case "mixer": appMixer.visible = true; break;
+            case "obs": obsView.visible = true; break;
+            case "notifications": notificationList.visible = true; break;
+            case "calendar": calendarView.open(); break;
+            case "places": places.visible = true; break;
+            case "todo": todoList.visible = true; break;
+            case "photos": photoView.open(); break;
+            case "sounds": soundView.open(); break;
+            }
+        }
+    }
+
     Background {
         theme: skin
         anchors.fill: parent
@@ -46,6 +74,7 @@ Item {
     Item {
         id: stage
 
+        objectName: "sheets" // panels for typing lay themselves over this
         anchors.centerIn: parent
         width: dashboard.width / dashboard.zoom
         height: dashboard.height / dashboard.zoom
@@ -108,130 +137,10 @@ Item {
                 required property string modelData
 
                 name: modelData
-                Loader {
+                TileHost {
                     anchors.fill: parent
-                    sourceComponent: Layouts.connected.indexOf(modelData) >= 0 ? connectedTile
-                        : modelData.startsWith("plugin-") ? pluginTile
-                        : ({ game: gameTile, actions: actionsTile, obs: obsTile, batteries: batteryTile,
-                            notifications: notificationTile,
-                            processes: processTile, calendar: calendarTile, spectrum: spectrumTile,
-                            clocks: clockTile, todo: todoTile, photos: photoTile,
-                            updates: updatesTile, sounds: soundTile })[modelData]
-                        ?? statTile
-                }
-
-                Component {
-                    id: connectedTile
-
-                    ConnectedTile {
-                        theme: skin
-                        kind: modelData
-                        onOpen: kind => connectedViews.open(kind)
-                    }
-                }
-                Component {
-                    id: statTile
-
-                    Tile {
-                        theme: skin
-                        reading: monitor.readings[modelData]
-                        tone: skin.tone(modelData)
-                    }
-                }
-                Component {
-                    id: pluginTile
-
-                    PluginTile {
-                        theme: skin
-                        plugin: plugins.find(modelData.slice(7))
-                    }
-                }
-                Component {
-                    id: obsTile
-
-                    ObsTile {
-                        theme: skin
-                        onPickScene: scenes.visible = true
-                        onPickReplay: replays.visible = true
-                    }
-                }
-                Component {
-                    id: notificationTile
-
-                    NotificationTile {
-                        theme: skin
-                        onOpen: notificationList.visible = true
-                    }
-                }
-                Component {
-                    id: processTile
-
-                    ProcessTile { theme: skin }
-                }
-                Component {
-                    id: spectrumTile
-
-                    SpectrumTile { theme: skin }
-                }
-                Component {
-                    id: calendarTile
-
-                    CalendarTile {
-                        theme: skin
-                        onOpen: calendarView.open()
-                    }
-                }
-                Component {
-                    id: clockTile
-
-                    ClockTile {
-                        theme: skin
-                        onChoose: places.visible = true
-                    }
-                }
-                Component {
-                    id: todoTile
-
-                    TodoTile {
-                        theme: skin
-                        onOpen: todoList.visible = true
-                    }
-                }
-                Component {
-                    id: photoTile
-
-                    PhotoTile {
-                        theme: skin
-                        onOpen: photoView.open()
-                    }
-                }
-                Component {
-                    id: updatesTile
-
-                    UpdatesTile { theme: skin }
-                }
-                Component {
-                    id: soundTile
-
-                    SoundTile {
-                        theme: skin
-                        onOpen: soundView.open()
-                    }
-                }
-                Component {
-                    id: batteryTile
-
-                    BatteryTile { theme: skin }
-                }
-                Component {
-                    id: actionsTile
-
-                    ActionsTile { theme: skin }
-                }
-                Component {
-                    id: gameTile
-
-                    GameTile { theme: skin }
+                    theme: skin
+                    kind: modelData
                 }
             }
         }
@@ -263,10 +172,15 @@ Item {
         // The way into the settings cannot be moved, hidden or faded.
         Row {
             readonly property var rect: dashboard.rects.menu
+            // With more buttons, the two that are always there become icons to make room.
+            readonly property bool crowded: obs.connected || pluginScreen.offered.length > 0
 
             x: rect[0] + rect[2] - width
             y: rect[1]
             spacing: 12
+            // Whatever is left over shrinks towards the right, away from the clock.
+            scale: Math.min(1, rect[2] / Math.max(1, width))
+            transformOrigin: Item.Right
             visible: !dashboard.arranging
 
             Btn {
@@ -286,65 +200,49 @@ Item {
                 onTapped: obsView.visible = true
             }
 
+            Repeater {
+                model: pluginScreen.offered
+
+                Btn {
+                    required property var modelData
+
+                    theme: skin
+                    fixed: true
+                    label: modelData.name
+                    onTapped: pluginScreen.open(modelData.id)
+                }
+            }
+
             Btn {
                 theme: skin
                 fixed: true
-                label: "Customise"
+                label: parent.crowded ? "" : "Customise"
+                icon: parent.crowded ? "M4 6h9v2H4zM17 6h3v2h-3zM14 4h2v6h-2zM4 11h3v2H4zM11 11h9v2h-9zM8 9h2v6H8zM4 16h9v2H4zM17 16h3v2h-3zM14 14h2v6h-2z" : ""
+                implicitWidth: parent.crowded ? 72 : Math.max(120, contentWidth + 60)
+                implicitHeight: 72
+                iconSize: 38
                 onTapped: panel.visible = true
             }
 
             Btn {
                 theme: skin
                 fixed: true
-                label: "Hide"
+                label: parent.crowded ? "" : "Hide"
+                icon: parent.crowded ? "M5 17h14v3H5zM6.4 7L5 8.4l7 7 7-7L17.6 7 12 12.6z" : ""
+                implicitWidth: parent.crowded ? 72 : Math.max(120, contentWidth + 60)
+                implicitHeight: 72
+                iconSize: 38
                 onTapped: app.hide()
             }
         }
 
-        Rectangle {
-            visible: dashboard.arranging
-            anchors.centerIn: arrangeBar
-            width: arrangeBar.width + 24
-            height: arrangeBar.height + 16
-            radius: height / 2
-            color: "#181a20"
-        }
-
-        Row {
-            id: arrangeBar
-
+        ArrangeBar {
+            theme: skin
+            board: dashboard
             visible: dashboard.arranging
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 12
-            spacing: 12
-
-            Choice {
-                theme: skin
-                label: "Hide or show"
-                // The clock may move but not vanish; the other parts may do both.
-                enabled: dashboard.chosen !== "" && dashboard.chosen !== "clock"
-                onTapped: {
-                    const key = dashboard.prefix + dashboard.chosen, place = look.values[key] ?? {};
-                    look.set(key, Object.assign({}, place, { gone: !place.gone }));
-                }
-            }
-
-            Choice {
-                theme: skin
-                label: "Reset layout"
-                onTapped: look.removePrefix(dashboard.prefix)
-            }
-
-            Choice {
-                theme: skin
-                label: "Done"
-                color: "#4a6fd6"
-                onTapped: {
-                    dashboard.arranging = false;
-                    dashboard.chosen = "";
-                }
-            }
+            anchors.bottomMargin: 20
         }
 
         Panel {
@@ -360,6 +258,16 @@ Item {
                 visible = false;
                 dashboard.arranging = true;
             }
+        }
+
+        // Not over the settings: turning a plugin on should not snatch the screen away.
+        Loader {
+            id: pluginView
+
+            anchors.fill: parent
+            active: pluginScreen.plugin !== null && !panel.visible
+
+            sourceComponent: StageView { theme: skin }
         }
 
         NightShade { anchors.fill: parent }
@@ -445,6 +353,26 @@ Item {
 
             theme: skin
             anchors.fill: parent
+        }
+
+        PluginSettings {
+            id: pluginSettings
+
+            theme: skin
+            // Back to the dashboard, so the game can take the screen when it starts.
+            onFinished: {
+                panel.visible = false;
+                if (pluginScreen.plugin && !pluginScreen.plugin.game)
+                    pluginScreen.close();
+            }
+        }
+
+        AlertStack {
+            visible: !(pluginView.item && pluginView.item.ownAlerts)
+            theme: skin
+            width: Math.min(900, parent.width - 48)
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: dashboard.wide ? 8 : 104
         }
 
         PickList {

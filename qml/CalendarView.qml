@@ -119,7 +119,6 @@ Rectangle {
             theme: view.theme
             label: "Add calendar"
             onTapped: {
-                calendar.openingWindow();
                 adding.show();
             }
         }
@@ -206,8 +205,9 @@ Rectangle {
         font.pixelSize: 28
     }
 
-    AskText {
+    AskSheet {
         id: adding
+        title: "Calendar"
 
         theme: view.theme
         question: "Paste your calendar's private address (it usually ends in .ics):"

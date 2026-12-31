@@ -1,10 +1,12 @@
 #include "plugins/plugin.h"
 
 #include <QDir>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QProcessEnvironment>
 #include <QRegularExpression>
+#include <QSaveFile>
 
 namespace {
 constexpr qsizetype kMaxLine = 1024 * 1024;
@@ -38,7 +40,77 @@ Plugin *Plugin::read(const QString &directory, const QString &pythonPath, QObjec
     plugin->m_name = manifest.value("name").toString(id).left(60);
     plugin->m_widget = inside(plugin->m_directory, manifest.value("widget").toString());
     plugin->m_backend = inside(plugin->m_directory, manifest.value("backend").toString());
+    QFile source(directory + "/.source");
+    if (source.open(QIODevice::ReadOnly)) {
+        plugin->m_source = QString::fromUtf8(source.readLine(200)).trimmed();
+        plugin->m_version = QString::fromUtf8(source.readLine(100)).trimmed();
+    }
+    plugin->readPages(manifest.value("pages").toArray());
+    plugin->readFields(manifest.value("settings").toArray());
+    // What it suggests putting on its screen; the user's choice replaces this.
+    for (const QJsonValue &widget : manifest.value("widgets").toArray({QStringLiteral("media")})) {
+        plugin->m_widgets << widget.toString();
+    }
     return plugin;
+}
+
+void Plugin::readFields(const QJsonArray &fields) {
+    for (const QJsonValue &value : fields) {
+        const QJsonObject field = value.toObject();
+        const QString key = field.value("key").toString().left(40);
+        if (!key.isEmpty() && m_fields.size() < 12) {
+            m_fields << QVariantMap{{"key", key},
+                                    {"label", field.value("label").toString(key).left(60)},
+                                    {"secret", field.value("secret").toBool()},
+                                    {"hint", field.value("hint").toString().left(60)}};
+        }
+    }
+}
+
+void Plugin::readPages(const QJsonArray &pages) {
+    for (const QJsonValue &value : pages) {
+        const QJsonObject page = value.toObject();
+        const QString id = page.value("id").toString();
+        const QString file = inside(m_directory, page.value("file").toString());
+        if (id.isEmpty() || file.isEmpty() || hasPage(id) || m_pages.size() >= 12) {
+            continue;
+        }
+        m_pages << QVariantMap{{"id", id},
+                               {"name", page.value("name").toString(id).left(24)},
+                               {"file", QUrl::fromLocalFile(file)}};
+    }
+}
+
+bool Plugin::hasPage(const QString &id) const {
+    for (const QVariant &page : m_pages) {
+        if (page.toMap().value("id").toString() == id) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Plugin::setTakeover(bool takeover) {
+    if (takeover != m_takeover) {
+        m_takeover = takeover;
+        emit stateChanged();
+    }
+}
+
+void Plugin::setWidgets(const QStringList &widgets) {
+    if (widgets != m_widgets) {
+        m_widgets = widgets;
+        emit stateChanged();
+    }
+}
+
+void Plugin::forget() {
+    m_alerts->clear();
+    m_page.clear();
+    if (m_game) {
+        m_game = false;
+        emit gameChanged();
+    }
 }
 
 Plugin::~Plugin() {
@@ -82,6 +154,9 @@ void Plugin::start() {
     } else {
         m_process->start(m_backend, QStringList());
     }
+    if (!m_settings.isEmpty()) {
+        send({{"settings", QJsonObject::fromVariantMap(m_settings)}});
+    }
 }
 
 void Plugin::stop() {
@@ -92,6 +167,7 @@ void Plugin::stop() {
         m_process.reset();
     }
     m_buffer.clear();
+    forget();
 }
 
 void Plugin::receive() {
@@ -100,6 +176,17 @@ void Plugin::receive() {
     for (qsizetype end; (end = m_buffer.indexOf('\n')) >= 0;) {
         const QJsonObject message = QJsonDocument::fromJson(m_buffer.left(end)).object();
         m_buffer.remove(0, end + 1);
+        if (message.contains("game") && message.value("game").toBool() != m_game) {
+            m_game = !m_game;
+            emit gameChanged();
+        }
+        if (message.contains("page") && message.value("page").toString() != m_page) {
+            m_page = message.value("page").toString();
+            emit pageChanged();
+        }
+        if (message.contains("alert")) {
+            m_alerts->receive(message.value("alert").toObject().toVariantMap());
+        }
         const QJsonObject values = message.value("values").toObject();
         for (auto it = values.begin(); it != values.end(); ++it) {
             m_values.insert(it.key(), it.value().toVariant());
@@ -123,13 +210,52 @@ void Plugin::fail(const QString &why) {
         // We may be inside one of its signals.
         m_process.release()->deleteLater();
     }
+    forget();
     emit stateChanged();
 }
 
-void Plugin::action(const QString &name) {
-    if (m_process) {
-        m_process->write(QJsonDocument(QJsonObject{{"action", name}}).toJson(QJsonDocument::Compact) + '\n');
+void Plugin::action(const QString &name, const QVariant &value) {
+    QJsonObject message{{"action", name}};
+    if (value.isValid()) {
+        message.insert("value", QJsonValue::fromVariant(value));
     }
+    send(message);
+}
+
+void Plugin::send(const QJsonObject &message) {
+    if (m_process) {
+        m_process->write(QJsonDocument(message).toJson(QJsonDocument::Compact) + '\n');
+    }
+}
+
+void Plugin::setStore(const QString &file) {
+    m_store = file;
+    QFile stored(file);
+    if (stored.open(QIODevice::ReadOnly)) {
+        m_settings = QJsonDocument::fromJson(stored.read(kMaxLine)).object().toVariantMap();
+    }
+}
+
+void Plugin::save(const QString &key, const QVariant &value) {
+    saveAll({{key, value}});
+}
+
+void Plugin::saveAll(const QVariantMap &values) {
+    // A value from QML may still be wrapped in its JavaScript form.
+    for (auto it = values.begin(); it != values.end(); ++it) {
+        m_settings.insert(it.key(), QJsonValue::fromVariant(it.value()).toVariant());
+    }
+    const QJsonObject all = QJsonObject::fromVariantMap(m_settings);
+    const QByteArray text = QJsonDocument(all).toJson();
+    QSaveFile stored(m_store);
+    if (!m_store.isEmpty() && text.size() <= kMaxLine && stored.open(QIODevice::WriteOnly)) {
+        // It may hold a passphrase, so only the user can read it.
+        stored.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
+        stored.write(text);
+        stored.commit();
+    }
+    send({{"settings", all}});
+    emit settingsChanged();
 }
 
 bool Plugin::needsPackages() const {

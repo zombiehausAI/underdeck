@@ -1,12 +1,13 @@
 import QtQuick
 
-// Every appearance value, worked out from the style and what the user chose over it.
+// Every appearance value, worked out from the style and what the user chose over it. A plugin
+// may start from kit/Skin.qml and set any of these for its own screen.
 QtObject {
     id: theme
 
-    readonly property var v: look.values
-    readonly property string style: v["style"] ?? "aurora"
-    readonly property var base: ({
+    property var v: look.values
+    property string style: v["style"] ?? "aurora"
+    property var base: ({
         aurora: { bg: "#0b0c12", ink: "#f7f5ff", accent: cover.first, card: 11, corner: 36,
                   tones: { cpu: "#7ce7ff", gpu: "#c9a7ff", ram: "#8dffb8" } },
         cockpit: { bg: "#07090b", ink: "#eef3f4", accent: "#ffb020", card: 6, corner: 18,
@@ -15,21 +16,23 @@ QtObject {
                  tones: { cpu: "#1c1a17", gpu: "#d9481c", ram: "#2f6f62" } }
     })[style]
 
-    readonly property string backgroundKind: v["bg.kind"] ?? (style === "aurora" ? "cover" : "plain")
-    readonly property color background: v["bg.color"] ?? base.bg
+    property string backgroundKind: v["bg.kind"] ?? (style === "aurora" ? "cover" : "plain")
+    property color background: v["bg.color"] ?? base.bg
     // Text follows a chosen background, so a colour pick cannot make it unreadable.
-    readonly property color ink: v["ink"] ?? (["picture", "video"].includes(backgroundKind) ? "#f7f6f2"
+    property color ink: v["ink"] ?? (["picture", "video"].includes(backgroundKind) ? "#f7f6f2"
         : v["bg.color"] ? readableOn(background) : base.ink)
-    readonly property color dim: fade(ink, 0.72)
-    readonly property color chip: fade(ink, 0.11)
-    readonly property color rail: fade(ink, 0.18)
-    readonly property color card: fade(ink, (v["card"] ?? base.card) / 100 * alpha("cards"))
-    readonly property color accent: v["accent"] ?? base.accent
-    readonly property color accentInk: readableOn(accent)
-    readonly property color sheet: "#1b1d26"
-    readonly property string font: v["font"] ?? "Noto Sans"
-    readonly property int corner: v["corner"] ?? base.corner
-    readonly property int gap: 40
+    property color dim: fade(ink, 0.72)
+    property color chip: fade(ink, 0.11)
+    property color rail: fade(ink, 0.18)
+    property color card: fade(ink, (v["card"] ?? base.card) / 100 * alpha("cards"))
+    property color accent: v["accent"] ?? base.accent
+    property color accentInk: readableOn(accent)
+    property color warning: "#ffb020"
+    property color danger: "#ff4d5e"
+    property color sheet: "#1b1d26"
+    property string font: v["font"] ?? "Noto Sans"
+    property int corner: v["corner"] ?? base.corner
+    property int gap: 40
 
     function alpha(name) {
         return (v["alpha." + name] ?? 100) / 100;

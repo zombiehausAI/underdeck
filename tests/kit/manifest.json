@@ -1,0 +1,1 @@
+{"name": "Kit check", "api": 1, "settings": [{"key": "token", "label": "Token", "secret": true}, {"key": "address", "label": "Address", "hint": "localhost"}], "backend": "backend.py", "pages": [{"id": "all", "name": "All", "file": "All.qml"}]}

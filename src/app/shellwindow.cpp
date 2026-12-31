@@ -69,6 +69,23 @@ void ShellWindow::refresh() {
     }
 }
 
+void ShellWindow::setTyping(bool typing) {
+    m_typing = typing;
+    if (m_view) {
+        focus();
+        m_view->requestUpdate(); // the change travels with the next frame
+    }
+}
+
+void ShellWindow::focus() {
+    m_view->setFlag(Qt::WindowDoesNotAcceptFocus, !m_typing);
+    // On demand: a tap on the panel gives it the keyboard, and a click elsewhere takes it away,
+    // so something can still be copied from another window.
+    Window::get(m_view.get())
+        ->setKeyboardInteractivity(m_typing ? Window::KeyboardInteractivityOnDemand
+                                            : Window::KeyboardInteractivityNone);
+}
+
 void ShellWindow::setHidden(bool hidden) {
     m_hidden = hidden;
     refresh();
@@ -92,7 +109,7 @@ void ShellWindow::open(QScreen *screen) {
     // An exclusive zone only counts when anchored to one edge and both its neighbours,
     // so the height is set by hand instead of anchoring to the bottom too.
     layer->setAnchors(Window::Anchors(Window::AnchorTop | Window::AnchorLeft | Window::AnchorRight));
-    layer->setKeyboardInteractivity(Window::KeyboardInteractivityNone);
+    focus();
 
     connect(screen, &QScreen::geometryChanged, m_view.get(), [this] { fit(); });
     connect(m_view->engine(), &QQmlEngine::quit, qGuiApp, &QGuiApplication::quit);

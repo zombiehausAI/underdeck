@@ -24,10 +24,13 @@ public:
     void setHidden(bool hidden);
     bool hidden() const { return m_hidden; }
     void refresh();
+    // Lets the dashboard have the keyboard, while a panel for typing is open.
+    void setTyping(bool typing);
 
 private:
     void open(QScreen *screen);
     void fit();
+    void focus();
 
     QString m_wanted;
     const Setup &m_setup;
@@ -35,4 +38,5 @@ private:
     QPointer<QScreen> m_screen;
     std::unique_ptr<QQuickView> m_view;
     bool m_hidden = false;
+    bool m_typing = false;
 };

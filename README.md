@@ -115,6 +115,12 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   to 2, to 3, to hidden and back to 1. A page exists only while something is on it. Change
   page by swiping across the tiles or tapping the dots. Cover art and the media controls are
   not tiles; they are set separately.
+- **Game screens:** a plugin can bring full-screen pages with dials, warnings and buttons,
+  which take over the screen when its game starts. You pick the widgets you want there too
+  (media, OBS, stats, any tile), and the plugin lays them out.
+  `examples/plugins/demo-ship` is a pretend one.
+- **Add plugins from GitHub:** type `owner/name` on the Plugins page, or tap for the
+  [Star Citizen screen](https://github.com/zombiehausAI/underdeck-starcitizen) (its own project).
 - **Weather** beside the date, for a town you choose (Open-Meteo), and **night dimming**
   between hours you set.
 - **First run:** without an Edge, a window asks which screen to use.

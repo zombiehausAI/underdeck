@@ -26,13 +26,7 @@ ColumnLayout {
                 readonly property bool gone: Layouts.optional.indexOf(modelData) >= 0
                     ? look.values["hide." + modelData] !== false : look.values["hide." + modelData] === true
                 readonly property int number: look.values["page." + modelData] ?? 1
-                readonly property string name: ({ actions: "Quick actions", obs: "OBS", batteries: "Batteries",
-                    notifications: "Notifications",
-                    processes: "Top programs", calendar: "Calendar", spectrum: "Visualiser",
-                    clocks: "World clocks", todo: "To-do list", photos: "Photo frame",
-                    updates: "System updates", sounds: "Sound board",
-                    notes: "Notes", home: "Home Assistant", friends: "Steam friends", rgb: "RGB lights" })[modelData]
-                    ?? (modelData.startsWith("plugin-") ? modelData.slice(7) : monitor.readings[modelData].name)
+                readonly property string name: Layouts.tileName(modelData, monitor.readings)
 
                 theme: page.theme
                 label: name + (gone ? "" : " · " + number)

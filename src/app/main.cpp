@@ -2,6 +2,7 @@
 #include "app/control.h"
 #include "app/placer.h"
 #include "app/setup.h"
+#include "app/typing.h"
 #include "app/updater.h"
 #include "apps/apps.h"
 #include "notify/notifications.h"
@@ -28,7 +29,9 @@
 #include "games/games.h"
 #include "media/cover.h"
 #include "media/players.h"
+#include "plugins/installer.h"
 #include "plugins/plugins.h"
+#include "plugins/stage.h"
 #include "sensors/monitor.h"
 #include "settings/look.h"
 
@@ -116,12 +119,15 @@ int main(int argc, char *argv[]) {
     Todos todos(data + "/todo.json");
     Notes notes(data + "/notes.txt");
     Plugins plugins(data + "/plugins", data, python);
+    Stage stage(plugins);
+    Installer installer(plugins, data);
 
     monitor.setFahrenheit(control.fahrenheit());
     QObject::connect(&control, &Control::fahrenheitChanged, &monitor,
                      [&] { monitor.setFahrenheit(control.fahrenheit()); });
 
     Actions actions;
+    Typing typing;
     Batteries batteries;
     Notifications notifications;
     Weather weather;
@@ -171,6 +177,9 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("app"), &control);
         context->setContextProperty(QStringLiteral("games"), &games);
         context->setContextProperty(QStringLiteral("plugins"), &plugins);
+        context->setContextProperty(QStringLiteral("typing"), &typing);
+        context->setContextProperty(QStringLiteral("pluginScreen"), &stage);
+        context->setContextProperty(QStringLiteral("installer"), &installer);
         context->setContextProperty(QStringLiteral("setup"), &setup);
         context->setContextProperty(QStringLiteral("updater"), &updater);
         context->setContextProperty(QStringLiteral("home"), QDir::homePath());
@@ -207,6 +216,8 @@ int main(int argc, char *argv[]) {
     } else {
         window = std::make_unique<ShellWindow>(parser.value(screen), setup, prepare);
         QObject::connect(&setup, &Setup::screenChosen, window.get(), &ShellWindow::refresh);
+        QObject::connect(&typing, &Typing::wantedChanged, window.get(),
+                         [&] { window->setTyping(typing.wanted()); });
         if (single) {
             control.manage([&](bool hidden) { window->setHidden(hidden); });
         }

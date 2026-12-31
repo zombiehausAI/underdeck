@@ -68,7 +68,6 @@ ColumnLayout {
                 label: fan.name + " · " + Math.round(fan.rpm) + " rpm"
                 onTapped: {
                     naming.key = fan.key;
-                    calendar.openingWindow(); // the same move to the main screen
                     naming.show();
                 }
             }
@@ -77,8 +76,9 @@ ColumnLayout {
 
     Item { Layout.fillHeight: true }
 
-    AskText {
+    AskSheet {
         id: naming
+        title: "Fan name"
 
         property string key: ""
 
