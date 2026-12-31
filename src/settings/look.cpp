@@ -55,7 +55,7 @@ Look::~Look() {
 }
 
 QVariant Look::clean(const QString &key, const QVariant &value) {
-    static const QRegularExpression part(QStringLiteral("^place\\.(aurora|cockpit|paper)\\.(wide|tall)\\.[a-z0-9_-]+$"));
+    static const QRegularExpression part(QStringLiteral("^place\\.(aurora|cockpit|paper)\\.(wide|deck|tall)\\.[a-z0-9_-]+$"));
     static const QRegularExpression colour(QStringLiteral("^(accent|ink|bg\\.color|tone\\.[a-z]+)$"));
     static const QRegularExpression percent(QStringLiteral("^(card|bg\\.dim|bg\\.blur|alpha\\.[a-z]+)$"));
     static const QRegularExpression flag(QStringLiteral("^(clock\\.12h|clock\\.seconds|hide\\.[a-z0-9_-]+)$"));
@@ -73,6 +73,10 @@ QVariant Look::clean(const QString &key, const QVariant &value) {
     if (key == "bg.picture") {
         // Only files on this computer: a look never reaches out to the network.
         return text.startsWith('/') ? QVariant(text) : QVariant();
+    }
+    if (key == "visualiser") {
+        return QStringList{"bars", "mirror", "dots", "wave", "pulse", "radial"}.contains(text) ? QVariant(text)
+                                                                                               : QVariant();
     }
     if (key == "font") {
         return !text.isEmpty() && text.size() < 100 ? QVariant(text) : QVariant();

@@ -1,40 +1,26 @@
 import QtQuick
 
-// The music as bars.
+// The music on a card. A tap offers the styles and the whole screen.
 Rectangle {
     id: tile
 
     required property Theme theme
+    signal choose()
 
     radius: theme.corner * 0.75
     color: theme.card
+    clip: true
     Component.onCompleted: spectrum.watch(true)
     Component.onDestruction: spectrum.watch(false)
 
-    Row {
-        id: row
-
+    Visualiser {
         anchors.fill: parent
         anchors.margins: 14
-        spacing: 4
+        theme: tile.theme
+    }
 
-        Repeater {
-            model: 24
-
-            Item {
-                required property int index
-
-                width: (row.width - 23 * row.spacing) / 24
-                height: row.height
-
-                Rectangle {
-                    anchors.bottom: parent.bottom
-                    width: parent.width
-                    height: Math.max(4, parent.height * (spectrum.levels[index] ?? 0))
-                    radius: Math.min(4, width / 2)
-                    color: tile.theme.accent
-                }
-            }
-        }
+    MouseArea {
+        anchors.fill: parent
+        onClicked: tile.choose()
     }
 }

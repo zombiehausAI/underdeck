@@ -107,8 +107,9 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   shortcuts, for example); **Mark games** under Apps adds or removes any program. What you start opens on your main screen, not the Edge (KDE, Sway and
   Hyprland). A running game appears among the stats.
 - **More tiles**, off until you turn them on under Customise, Panels: **Top programs** (what
-  is working the processor), **Visualiser** (the music as bars, taken from your speakers'
-  output, not the microphone) and **Calendar**. For the calendar, tap the tile, **Add
+  is working the processor), **Visualiser** (the music as bars, mirrored bars, lights,
+  a wave, a pulse or a ring, taken from your speakers' output, not the microphone; tap it to
+  change the style or give it the whole screen) and **Calendar**. For the calendar, tap the tile, **Add
   calendar**, and paste the private .ics address from Google, Outlook or another service; it is
   kept in your Underdeck settings file and fetched every 15 minutes.
   Also **World clocks** (tap the tile to choose places), a **To-do list** (tap to tick things

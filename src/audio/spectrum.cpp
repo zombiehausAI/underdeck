@@ -6,7 +6,7 @@
 #include <algorithm>
 
 namespace {
-constexpr int kRate = 44100, kWindow = 2048, kBands = 24;
+constexpr int kRate = 44100, kWindow = 2048, kBands = 24, kPoints = 96;
 constexpr double kFall = 0.07; // per frame, so a bar sinks rather than vanishes
 }
 
@@ -45,16 +45,15 @@ void Spectrum::follow() {
     if (!wanted) {
         if (!m_levels.isEmpty()) {
             m_levels.clear();
+            m_wave.clear();
             emit changed();
         }
         return;
     }
     m_sink = m_volume.sinkName();
     const pa_sample_spec spec{PA_SAMPLE_FLOAT32NE, kRate, 1};
-    pa_proplist *properties = pa_proplist_new();
-    pa_proplist_sets(properties, "stream.monitor", "true"); // not a microphone being used
-    m_stream = pa_stream_new_with_proplist(context, "Visualiser", &spec, nullptr, properties);
-    pa_proplist_free(properties);
+    // Not marked "stream.monitor": PipeWire would then send peak levels, not the sound.
+    m_stream = pa_stream_new(context, "Visualiser", &spec, nullptr);
     pa_stream_set_read_callback(m_stream, &Spectrum::onRead, this);
     pa_buffer_attr buffer{uint32_t(-1), uint32_t(-1), uint32_t(-1), uint32_t(-1), kRate / 30 * sizeof(float)};
     // A monitor is what an output is playing, not anything the microphone hears.
@@ -84,5 +83,6 @@ void Spectrum::onRead(pa_stream *stream, size_t, void *self) {
         now[i] = std::max(now[i], spectrum->m_levels[i] - kFall);
     }
     spectrum->m_levels = now;
+    spectrum->m_wave = waveform(held, kPoints);
     emit spectrum->changed();
 }

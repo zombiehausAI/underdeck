@@ -56,3 +56,31 @@ QList<double> bandLevels(const std::vector<float> &samples, int rate, int bands)
     }
     return out;
 }
+
+QList<double> waveform(const std::vector<float> &samples, int points) {
+    const size_t shown = samples.size() / 2; // the other half is room to find the start
+    if (points < 2 || shown < size_t(points)) {
+        return {};
+    }
+    size_t start = samples.size() - shown;
+    for (size_t i = 1; i <= samples.size() - shown; ++i) {
+        if (samples[i - 1] < 0 && samples[i] >= 0) {
+            start = i;
+            break;
+        }
+    }
+    float peak = 0.1f; // silence and hiss stay small
+    for (size_t i = start; i < start + shown; ++i) {
+        peak = std::max(peak, std::abs(samples[i]));
+    }
+    QList<double> out;
+    const size_t each = shown / points;
+    for (int p = 0; p < points; ++p) {
+        double sum = 0; // averaging takes the fuzz off high notes
+        for (size_t i = 0; i < each; ++i) {
+            sum += samples[start + p * each + i];
+        }
+        out << std::clamp(sum / each / peak, -1.0, 1.0);
+    }
+    return out;
+}

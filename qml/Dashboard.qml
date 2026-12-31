@@ -74,6 +74,7 @@ Item {
             case "todo": todoList.visible = true; break;
             case "photos": photoView.open(); break;
             case "sounds": soundView.open(); break;
+            case "visualiser": visualisers.visible = true; break;
             }
         }
     }
@@ -362,6 +363,24 @@ Item {
 
             theme: skin
             anchors.fill: parent
+        }
+
+        VisView {
+            id: visualiserView
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        PickList {
+            id: visualisers
+
+            theme: skin
+            anchors.fill: parent
+            model: [{ name: "full", label: "Fill the screen", current: false }].concat(
+                visualiserView.styles.map(style => ({ name: style[0], label: style[1],
+                    current: (look.values.visualiser ?? "bars") === style[0] })))
+            onPicked: name => name === "full" ? visualiserView.open() : look.set("visualiser", name)
         }
 
         PickList {

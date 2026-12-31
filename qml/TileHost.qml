@@ -75,7 +75,10 @@ Item {
     Component {
         id: spectrumTile
 
-        SpectrumTile { theme: host.theme }
+        SpectrumTile {
+            theme: host.theme
+            onChoose: pluginScreen.ask("visualiser")
+        }
     }
     Component {
         id: calendarTile

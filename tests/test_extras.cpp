@@ -113,6 +113,17 @@ private slots:
         for (size_t i = 0; i < tone.size(); ++i) {
             tone[i] = std::sin(2 * std::numbers::pi * 1000 * i / 44100);
         }
+        // The same tone as a wave: it starts rising from the middle and fills the height.
+        const QList<double> wave = waveform(tone, 96);
+        QCOMPARE(wave.size(), 96);
+        QVERIFY(wave.first() > 0 && wave.first() < 0.7);
+        QVERIFY(*std::max_element(wave.begin(), wave.end()) > 0.7);
+        QVERIFY(*std::min_element(wave.begin(), wave.end()) < -0.7);
+        for (const double value : waveform(std::vector<float>(2048, 0.001f), 96)) {
+            QVERIFY(std::abs(value) < 0.02); // hiss stays flat
+        }
+        QVERIFY(waveform(std::vector<float>(10), 96).isEmpty());
+
         const QList<double> levels = bandLevels(tone, 44100, 24);
         const int loudest = int(std::max_element(levels.begin(), levels.end()) - levels.begin());
         // 1 kHz on a scale by ratio from 50 Hz to 14 kHz.

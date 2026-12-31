@@ -17,6 +17,15 @@ private slots:
         QVERIFY(!Look::clean("style", "other").isValid());
         QCOMPARE(Look::clean("alpha.cards", 500).toInt(), 100);
         QCOMPARE(Look::clean("font.scale", 9).toDouble(), 1.5);
+        // Every visualiser the dashboard offers, and every screen shape parts can be moved on.
+        for (const char *style : {"bars", "mirror", "dots", "wave", "pulse", "radial"}) {
+            QCOMPARE(Look::clean("visualiser", style).toString(), style);
+        }
+        QVERIFY(!Look::clean("visualiser", "other").isValid());
+        for (const char *shape : {"wide", "deck", "tall"}) {
+            const QString key = QStringLiteral("place.aurora.%1.art").arg(shape);
+            QVERIFY(Look::clean(key, QVariantMap{{"x", 8}}).isValid());
+        }
     }
 
     void remembersChoices() {
