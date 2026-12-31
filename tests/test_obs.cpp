@@ -102,6 +102,23 @@ private slots:
         QTRY_VERIFY(obs.recording());
     }
 
+    void connectsToObsStartedLater() {
+        QWebSocketServer server("obs", QWebSocketServer::NonSecureMode);
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        const quint16 port = server.serverPort();
+        server.close();
+        QTemporaryDir dir;
+        QFile config(dir.filePath("config.json"));
+        QVERIFY(config.open(QIODevice::WriteOnly));
+        config.write(QJsonDocument(QJsonObject{{"server_enabled", true}, {"server_port", port}}).toJson());
+        config.close();
+
+        Obs obs({config.fileName()});
+        QTest::qWait(500);
+        QVERIFY(server.listen(QHostAddress::LocalHost, port));
+        QTRY_VERIFY_WITH_TIMEOUT(server.hasPendingConnections(), 8000);
+    }
+
     void saysWhatToTurnOn() {
         Obs obs({"/nowhere"});
         QVERIFY(!obs.connected());

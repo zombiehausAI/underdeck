@@ -58,7 +58,7 @@ back a version; `uninstall` removes it.
 ## Build from source
 
 Needs Qt 6.8 or newer (base, declarative, websockets, and multimedia for video backgrounds),
-LayerShellQt, lm_sensors, libpulse, CMake, a C++20 compiler and Python 3 for plugins.
+LayerShellQt, lm_sensors, libpulse, libxkbcommon, the Wayland client library, CMake, a C++20 compiler and Python 3 for plugins.
 
 ```
 ./underdeck.sh check        # what is missing
@@ -87,6 +87,8 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   what Steam writes down, which lags the Steam window.
 - **Storage:** every drive's filesystems, how full each is and the drive's temperature. Tap
   one to put it on the Disk card instead of `/` (also under Customise, Sensors).
+- **Keyboard and touchpad:** type and point on your computer from the dashboard. Your desktop
+  asks you to allow it, and it needs a desktop that offers remote control to apps, as KDE does.
 - **Screen brightness:** the backlight of the screen the dashboard is on, never below 10 %.
   It uses KDE's brightness control, or `ddcutil` on other desktops, if your user may reach the
   screen with it.

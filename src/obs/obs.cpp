@@ -21,6 +21,7 @@ QString hashed(const QString &text) {
 
 Obs::Obs(QStringList configs, QObject *parent) : QObject(parent), m_configs(std::move(configs)) {
     m_retry.setInterval(5000);
+    connect(&m_retry, &QTimer::timeout, this, &Obs::connectNow);
     m_saved.setSingleShot(true);
     m_saved.setInterval(2500);
     connect(&m_saved, &QTimer::timeout, this, &Obs::changed);

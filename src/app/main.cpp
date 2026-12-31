@@ -1,5 +1,7 @@
 #include "app/actions.h"
 #include "app/brightness.h"
+#include "input/keylabels.h"
+#include "input/remote.h"
 #include "app/control.h"
 #include "app/placer.h"
 #include "app/setup.h"
@@ -161,6 +163,9 @@ int main(int argc, char *argv[]) {
                       : Brightness::Screen{QStringLiteral("XENEON EDGE"), {}};
     });
 
+    Remote remote;
+    KeyLabels keyLabels;
+
     const auto prepare = [&](QQuickView *view) {
         view->engine()->addImageProvider(QStringLiteral("cover"), new CoverProvider(&cover));
         view->engine()->addImageProvider(QStringLiteral("icon"), new IconProvider);
@@ -189,6 +194,8 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("pads"), &pads);
         context->setContextProperty(QStringLiteral("mic"), &mic);
         context->setContextProperty(QStringLiteral("brightness"), &brightness);
+        context->setContextProperty(QStringLiteral("remote"), &remote);
+        context->setContextProperty(QStringLiteral("keyLabels"), &keyLabels);
         context->setContextProperty(QStringLiteral("drives"), &drives);
         context->setContextProperty(QStringLiteral("downloads"), &downloads);
         context->setContextProperty(QStringLiteral("notes"), &notes);

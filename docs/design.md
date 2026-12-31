@@ -206,6 +206,11 @@ and the power buttons have not been pressed. Three shortcut pads rather than any
 each is an ordinary tile. No key presses into other programs, which Wayland does not allow
 in one way that works everywhere.
 
+The keyboard and touchpad are a tile (2026-12-31). They go through the desktop's remote control
+portal (`src/input`), so no root is needed, the user is asked once, and the session is closed
+with the view. Key labels come from the user's own layout, and the first layout only. Not yet
+built: a second route for desktops without the portal, such as Sway and Hyprland.
+
 Screen brightness is a tile (2026-12-31), through KDE's brightness service or `ddcutil`. A
 change through KDE was checked on the Edge; the `ddcutil` route only as far as reading.
 

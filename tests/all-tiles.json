@@ -34,5 +34,7 @@
  "hide.drives": false,
  "page.drives": 1,
  "hide.brightness": false,
- "page.brightness": 1
+ "page.brightness": 1,
+ "hide.remote": false,
+ "page.remote": 1
 }

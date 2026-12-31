@@ -19,7 +19,8 @@ Item {
                 spectrum: spectrumTile, clocks: clockTile, todo: todoTile, photos: photoTile,
                 updates: updatesTile, sounds: soundTile, shortcuts: padTile, shortcuts2: padTile,
                 shortcuts3: padTile, audio: audioTile, downloads: downloadTile, power: powerTile,
-                drives: driveTile, brightness: brightnessTile })[host.kind]
+                drives: driveTile, brightness: brightnessTile,
+                remote: remoteTile })[host.kind]
             ?? statTile
     }
 
@@ -153,6 +154,14 @@ Item {
         id: brightnessTile
 
         BrightnessTile { theme: host.theme }
+    }
+    Component {
+        id: remoteTile
+
+        RemoteTile {
+            theme: host.theme
+            onOpen: pluginScreen.ask("remote")
+        }
     }
     Component {
         id: powerTile

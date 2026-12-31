@@ -20,7 +20,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends ca-certificates git cmake g++ make patchelf \
             pkg-config python3 dbus qt6-base-dev qt6-declarative-dev qt6-tools-dev-tools \
-            qt6-wayland qt6-websockets-dev liblayershellqtinterface-dev libpulse-dev libsensors-dev libgl-dev \
+            qt6-wayland qt6-websockets-dev liblayershellqtinterface-dev libpulse-dev libsensors-dev libgl-dev libxkbcommon-dev libwayland-dev \
             qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-effects \
             qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-templates \
             qml6-module-qtquick-window qml6-module-qtqml-workerscript qml6-module-qtmultimedia \

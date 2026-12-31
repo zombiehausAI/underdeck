@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.8 LANGUAGES CXX)
+project(underdeck VERSION 0.1.9 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,6 +10,7 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS DBus Gui Network Qml Quick Test WebSock
 find_package(LayerShellQt REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-mainloop-glib)
+pkg_check_modules(XKB REQUIRED IMPORTED_TARGET xkbcommon wayland-client)
 find_library(SENSORS_LIBRARY sensors REQUIRED)
 
 add_library(underdeck_core STATIC
@@ -37,6 +38,8 @@ add_library(underdeck_core STATIC
     src/extras/todos.cpp
     src/extras/pads.cpp
     src/app/brightness.cpp
+    src/input/keylabels.cpp
+    src/input/remote.cpp
     src/audio/miclevel.cpp
     src/games/downloads.cpp
     src/sensors/drives.cpp
@@ -68,7 +71,7 @@ add_library(underdeck_core STATIC
     src/sensors/system.cpp
     src/settings/look.cpp)
 target_include_directories(underdeck_core PUBLIC src)
-target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6::Quick Qt6::WebSockets PkgConfig::PULSE ${SENSORS_LIBRARY})
+target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6::Quick Qt6::WebSockets PkgConfig::PULSE PkgConfig::XKB ${SENSORS_LIBRARY})
 
 add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp src/app/updater.cpp src/apps/apps.cpp src/app/placer.cpp src/app/actions.cpp)
 target_compile_definitions(underdeck PRIVATE UNDERDECK_VERSION="${PROJECT_VERSION}")
@@ -115,6 +118,11 @@ target_link_libraries(test_placement PRIVATE underdeck_core Qt6::Test)
 add_test(NAME placement COMMAND test_placement)
 add_executable(test_actions tests/test_actions.cpp src/app/actions.cpp)
 target_link_libraries(test_actions PRIVATE underdeck_core Qt6::Test)
+add_executable(test_remote tests/test_remote.cpp)
+target_compile_definitions(test_remote PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+target_link_libraries(test_remote PRIVATE underdeck_core Qt6::Test)
+add_test(NAME remote COMMAND dbus-run-session -- $<TARGET_FILE:test_remote>)
+set_tests_properties(remote PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
 foreach(name connected extras notifications obs obsstudio package pads streams tools weather)
     add_executable(test_${name} tests/test_${name}.cpp)

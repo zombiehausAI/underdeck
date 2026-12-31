@@ -86,7 +86,7 @@ check() {
     if command -v "$tool" >/dev/null; then echo "found    $tool"
     else echo "MISSING  $tool"; missing=1; fi
   done
-  for module in libpulse libpulse-mainloop-glib; do
+  for module in libpulse libpulse-mainloop-glib xkbcommon wayland-client; do
     if pkg-config --exists "$module"; then echo "found    $module"
     else echo "MISSING  $module"; missing=1; fi
   done
