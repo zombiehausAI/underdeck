@@ -1,0 +1,17 @@
+{
+  "underdeck": 1,
+  "name": "Ember",
+  "values": {
+    "style": "cockpit",
+    "bg.kind": "gradient",
+    "bg.color": "#120c0a",
+    "bg.color2": "#4a1608",
+    "ink": "#ffeee2",
+    "accent": "#ff7a2f",
+    "card": 8,
+    "corner": 18,
+    "tone.cpu": "#ffb03a",
+    "tone.gpu": "#ff5630",
+    "tone.ram": "#ffd37a"
+  }
+}

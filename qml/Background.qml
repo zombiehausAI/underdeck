@@ -27,7 +27,7 @@ Item {
         visible: back.kind === "gradient"
         gradient: Gradient {
             orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: back.theme.accent }
+            GradientStop { position: 0; color: back.theme.glow }
             GradientStop { position: 1; color: back.theme.background }
         }
     }

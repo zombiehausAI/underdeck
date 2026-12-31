@@ -1,0 +1,17 @@
+{
+  "underdeck": 1,
+  "name": "Synthwave",
+  "values": {
+    "style": "aurora",
+    "bg.kind": "gradient",
+    "bg.color": "#150826",
+    "bg.color2": "#7a1f6b",
+    "ink": "#fff1fb",
+    "accent": "#38e8ff",
+    "card": 13,
+    "corner": 26,
+    "tone.cpu": "#38e8ff",
+    "tone.gpu": "#ff5ec4",
+    "tone.ram": "#ffd166"
+  }
+}

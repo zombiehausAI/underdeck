@@ -11,7 +11,7 @@
 namespace {
 constexpr qint64 kMaxLook = 24 * 1024 * 1024;
 const QStringList kKinds{"plain", "gradient", "cover", "picture", "video"};
-const QStringList kStyles{"aurora", "cockpit", "paper"};
+const QStringList kStyles{"aurora", "cockpit", "paper", "ambient"};
 
 QVariant number(const QVariant &value, double low, double high) {
     bool ok = false;
@@ -55,8 +55,8 @@ Look::~Look() {
 }
 
 QVariant Look::clean(const QString &key, const QVariant &value) {
-    static const QRegularExpression part(QStringLiteral("^place\\.(aurora|cockpit|paper)\\.(wide|deck|tall)\\.[a-z0-9_-]+$"));
-    static const QRegularExpression colour(QStringLiteral("^(accent|ink|bg\\.color|tone\\.[a-z]+)$"));
+    static const QRegularExpression part(QStringLiteral("^place\\.(aurora|cockpit|paper|ambient)\\.(wide|deck|tall)\\.[a-z0-9_-]+$"));
+    static const QRegularExpression colour(QStringLiteral("^(accent|ink|bg\\.color2?|tone\\.[a-z]+)$"));
     static const QRegularExpression percent(QStringLiteral("^(card|bg\\.dim|bg\\.blur|alpha\\.[a-z]+)$"));
     static const QRegularExpression flag(QStringLiteral("^(clock\\.12h|clock\\.seconds|hide\\.[a-z0-9_-]+)$"));
     static const QRegularExpression page(QStringLiteral("^page\\.[a-z0-9_-]+$"));
@@ -186,6 +186,31 @@ bool Look::load(const QString &path) {
     m_save.start();
     emit changed();
     return true;
+}
+
+QVariantList Look::themes(const QString &directory) const {
+    QVariantList themes;
+    const QDir folder(directory);
+    for (const QString &name : folder.entryList({"*.underdeck.json"}, QDir::Files, QDir::Name)) {
+        const QJsonObject theme = readObject(folder.filePath(name));
+        themes << QVariantMap{{"name", theme.value("name").toString()},
+                              {"values", theme.value("values").toObject().toVariantMap()}};
+    }
+    return themes;
+}
+
+void Look::applyTheme(const QVariantMap &values) {
+    static const QRegularExpression appearance(QStringLiteral(
+        "^(style|accent|ink|card|corner|font|bg\\.(kind|color2?|dim|blur)|alpha\\..+|tone\\..+)$"));
+    m_values.removeIf([](const auto &entry) { return appearance.match(entry.key()).hasMatch(); });
+    for (auto it = values.begin(); it != values.end(); ++it) {
+        const QVariant value = clean(it.key(), it.value());
+        if (value.isValid() && appearance.match(it.key()).hasMatch()) {
+            m_values.insert(it.key(), value);
+        }
+    }
+    m_save.start();
+    emit changed();
 }
 
 QStringList Look::saved() const {

@@ -12,12 +12,15 @@ QtObject {
                   tones: { cpu: "#7ce7ff", gpu: "#c9a7ff", ram: "#8dffb8" } },
         cockpit: { bg: "#07090b", ink: "#eef3f4", accent: "#ffb020", card: 6, corner: 18,
                    tones: { cpu: "#2fe0c2", gpu: "#ffb020", ram: "#5cb8ff" } },
+        ambient: { bg: "#050608", ink: "#f4f4f8", accent: cover.first, card: 8, corner: 30,
+                   tones: { cpu: "#7ce7ff", gpu: "#c9a7ff", ram: "#8dffb8" } },
         paper: { bg: "#ece7dd", ink: "#1c1a17", accent: "#d9481c", card: 0, corner: 6,
                  tones: { cpu: "#1c1a17", gpu: "#d9481c", ram: "#2f6f62" } }
     })[style]
 
-    property string backgroundKind: v["bg.kind"] ?? (style === "aurora" ? "cover" : "plain")
+    property string backgroundKind: v["bg.kind"] ?? (style === "aurora" || style === "ambient" ? "cover" : "plain")
     property color background: v["bg.color"] ?? base.bg
+    property color glow: v["bg.color2"] ?? accent // where a gradient starts
     // Text follows a chosen background, so a colour pick cannot make it unreadable.
     property color ink: v["ink"] ?? (["picture", "video"].includes(backgroundKind) ? "#f7f6f2"
         : v["bg.color"] ? readableOn(background) : base.ink)

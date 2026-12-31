@@ -93,7 +93,24 @@ function deck(W, H, ids, paged) {
     return out;
 }
 
+// Nothing but a big clock and the music, for when nothing else is going on. No tiles.
+function ambient(shape, W, H) {
+    if (shape === "tall")
+        return { menu: [180, 60, 500, 72], clock: [40, 240, 640, 500], art: [40, 840, 640, 640],
+                 title: [40, 1530, 640, 160], seek: [40, 1720, 640, 80], transport: [40, 1840, 640, 132],
+                 sound: [40, 2010, 640, 90] };
+    if (shape === "deck")
+        return { menu: [W - 832, 32, 800, 72], clock: [60, 130, W - 120, 380], art: [60, 560, 380, 380],
+                 title: [500, 560, W - 560, 160], transport: [500, 730, W - 560, 132],
+                 seek: [500, 880, W - 560, 70] };
+    return { menu: [W - 832, 24, 800, 72], clock: [80, 110, 1080, 440], sound: [80, 590, 1080, 90],
+             art: [1300, 130, 440, 440], title: [1800, 140, W - 1880, 220],
+             transport: [1800, 400, W - 1880, 132], seek: [1300, 600, W - 1380, 80] };
+}
+
 function rects(style, shape, W, H, ids, paged) {
+    if (style === "ambient")
+        return ambient(shape, W, H);
     if (shape === "tall")
         return tall(style, W, H, ids, paged);
     if (shape === "deck")

@@ -14,7 +14,7 @@ ColumnLayout {
         title: "Style"
 
         Repeater {
-            model: ["aurora", "cockpit", "paper"]
+            model: ["aurora", "cockpit", "paper", "ambient"]
 
             Choice {
                 required property string modelData
@@ -23,6 +23,31 @@ ColumnLayout {
                 label: modelData[0].toUpperCase() + modelData.slice(1)
                 on: page.theme.style === modelData
                 onTapped: look.set("style", modelData)
+            }
+        }
+    }
+
+    Setting {
+        theme: page.theme
+        title: "Theme"
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 12
+
+            Repeater {
+                model: [{ name: "Plain style", values: {} }].concat(look.themes())
+
+                Choice {
+                    required property var modelData
+
+                    theme: page.theme
+                    label: modelData.name
+                    // On while everything the theme set is still as it set it.
+                    on: Object.keys(modelData.values).length > 0
+                        && Object.keys(modelData.values).every(key => look.values[key] === modelData.values[key])
+                    onTapped: look.applyTheme(modelData.values)
+                }
             }
         }
     }

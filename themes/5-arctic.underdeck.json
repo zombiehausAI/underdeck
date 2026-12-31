@@ -1,0 +1,16 @@
+{
+  "underdeck": 1,
+  "name": "Arctic",
+  "values": {
+    "style": "paper",
+    "bg.kind": "plain",
+    "bg.color": "#e8f1f7",
+    "ink": "#12283a",
+    "accent": "#1668c7",
+    "card": 0,
+    "corner": 14,
+    "tone.cpu": "#12283a",
+    "tone.gpu": "#1668c7",
+    "tone.ram": "#1b7f86"
+  }
+}

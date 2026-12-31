@@ -1,0 +1,17 @@
+{
+  "underdeck": 1,
+  "name": "Terminal",
+  "values": {
+    "style": "cockpit",
+    "bg.kind": "plain",
+    "bg.color": "#000000",
+    "ink": "#8cffa0",
+    "accent": "#33ff66",
+    "card": 6,
+    "corner": 0,
+    "font": "monospace",
+    "tone.cpu": "#33ff66",
+    "tone.gpu": "#b6ff3a",
+    "tone.ram": "#2fe0a8"
+  }
+}

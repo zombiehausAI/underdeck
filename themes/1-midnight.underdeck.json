@@ -1,0 +1,18 @@
+{
+  "underdeck": 1,
+  "name": "Midnight",
+  "values": {
+    "style": "aurora",
+    "bg.kind": "gradient",
+    "bg.color": "#050814",
+    "bg.color2": "#14264f",
+    "ink": "#d9e2ff",
+    "accent": "#6f8cff",
+    "card": 9,
+    "corner": 32,
+    "bg.dim": 10,
+    "tone.cpu": "#7aa2ff",
+    "tone.gpu": "#a08cff",
+    "tone.ram": "#5fd0c8"
+  }
+}

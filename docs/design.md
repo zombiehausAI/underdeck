@@ -252,6 +252,9 @@ on the wide dashboard in screenshots.
   alerts and invasions, and prices from warframe.market. Perhaps later, events from the game's
   `EE.log`, which first needs a log from a session with missions in it.
 
+Themes (`themes/`, 2026-12-31) are looks that set colours, background and shape without touching
+the layout. The Ambient style is a fourth layout: a big clock and the music, with no tiles.
+
 ## Later
 The aim is as many features as fit, without giving up polish: each is a widget that can be
 turned off, costs nothing while off, and ships only when it is finished.

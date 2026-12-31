@@ -1,0 +1,16 @@
+{
+  "underdeck": 1,
+  "name": "High contrast",
+  "values": {
+    "style": "cockpit",
+    "bg.kind": "plain",
+    "bg.color": "#000000",
+    "ink": "#ffffff",
+    "accent": "#ffe100",
+    "card": 18,
+    "corner": 8,
+    "tone.cpu": "#ffe100",
+    "tone.gpu": "#4de3ff",
+    "tone.ram": "#ffffff"
+  }
+}

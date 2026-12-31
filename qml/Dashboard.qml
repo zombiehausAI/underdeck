@@ -32,7 +32,9 @@ Item {
     function turn(to) {
         turned = Math.max(0, Math.min(to, pages.length - 1));
     }
-    readonly property var tiles: tileKey ? tileKey.split(" ") : []
+    // The ambient style is only the clock and the music.
+    readonly property bool quiet: skin.style === "ambient"
+    readonly property var tiles: tileKey && !quiet ? tileKey.split(" ") : []
     readonly property var rects: Layouts.rects(skin.style, shape, stage.width,
         stage.height, tiles, pages.length > 1)
     readonly property string prefix: "place." + skin.style + "." + shape + "."
@@ -115,6 +117,7 @@ Item {
             Clock {
                 anchors.fill: parent
                 theme: skin
+                big: dashboard.quiet
                 ink: skin.style === "paper" && dashboard.shape === "wide" ? skin.background : skin.ink
             }
         }
@@ -165,7 +168,7 @@ Item {
             y: rect[1]
             width: rect[2]
             height: rect[3]
-            visible: dashboard.pages.length > 1 && !dashboard.arranging
+            visible: dashboard.pages.length > 1 && !dashboard.arranging && !dashboard.quiet
             onSwiped: direction => dashboard.turn(dashboard.page + direction)
         }
 
@@ -178,7 +181,7 @@ Item {
             x: rect[0] + (rect[2] - width) / 2
             y: rect[1]
             height: rect[3]
-            visible: dashboard.pages.length > 1
+            visible: dashboard.pages.length > 1 && !dashboard.quiet
             onPicked: index => dashboard.turn(index)
         }
 

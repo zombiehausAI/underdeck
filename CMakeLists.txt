@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.12 LANGUAGES CXX)
+project(underdeck VERSION 0.1.13 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -91,6 +91,8 @@ add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/contro
 target_compile_definitions(underdeck PRIVATE UNDERDECK_VERSION="${PROJECT_VERSION}")
 file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js qml/kit/*)
 qt_add_resources(underdeck qml PREFIX / FILES ${qml_files})
+file(GLOB theme_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} themes/*.underdeck.json)
+qt_add_resources(underdeck themes PREFIX / FILES ${theme_files})
 qt_add_resources(underdeck icons PREFIX / FILES icons/underdeck.svg)
 # A package must not look for files in the directory it was built in.
 option(UNDERDECK_PACKAGE "Build for the tar package" OFF)
@@ -112,6 +114,7 @@ add_executable(test_sensors tests/test_sensors.cpp)
 target_link_libraries(test_sensors PRIVATE underdeck_core Qt6::Test)
 add_test(NAME sensors COMMAND test_sensors)
 add_executable(test_look tests/test_look.cpp)
+target_compile_definitions(test_look PRIVATE SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(test_look PRIVATE underdeck_core Qt6::Test)
 add_test(NAME look COMMAND test_look)
 add_executable(test_games tests/test_games.cpp)
@@ -164,6 +167,13 @@ set_tests_properties(tiles PROPERTIES FAIL_REGULAR_EXPRESSION "qrc:/qml/"
 add_test(NAME deck COMMAND underdeck --preview 1280x800 --self-check)
 set_tests_properties(deck PROPERTIES FAIL_REGULAR_EXPRESSION "qrc:/qml/"
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-all/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-all/data")
+# The ambient style has a layout with no tiles, on each shape of screen.
+file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/check-ambient/config/underdeck/look.json "{\"style\": \"ambient\"}\n")
+foreach(size 2560x720 1280x800 720x2560)
+    add_test(NAME ambient-${size} COMMAND underdeck --preview ${size} --self-check)
+    set_tests_properties(ambient-${size} PROPERTIES FAIL_REGULAR_EXPRESSION "qrc:/qml/"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-ambient/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-ambient/data")
+endforeach()
 # A plugin's pages with the screen: the kit and the views around them must load.
 file(COPY examples/plugins/demo-ship DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/check-pages/data/underdeck/plugins)
 file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/check-pages/data/underdeck/plugins.conf "[General]\nenabled=demo-ship\n[widgets]\ndemo-ship=media, clock, obs, actions, cpu, todo, notes\n")

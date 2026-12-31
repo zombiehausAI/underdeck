@@ -25,7 +25,29 @@ private slots:
         for (const char *shape : {"wide", "deck", "tall"}) {
             const QString key = QStringLiteral("place.aurora.%1.art").arg(shape);
             QVERIFY(Look::clean(key, QVariantMap{{"x", 8}}).isValid());
+            QVERIFY(Look::clean(QStringLiteral("place.ambient.%1.clock").arg(shape), QVariantMap{{"x", 8}}).isValid());
         }
+    }
+
+    void everyThemeIsUsedWholeAndKeepsTheLayout() {
+        QTemporaryDir dir;
+        Look look(dir.path());
+        const QVariantList themes = look.themes(QStringLiteral(SOURCE_DIR "/themes"));
+        QCOMPARE(themes.size(), 6);
+        for (const QVariant &theme : themes) {
+            const QVariantMap values = theme.toMap().value("values").toMap();
+            for (auto it = values.begin(); it != values.end(); ++it) {
+                QVERIFY2(Look::clean(it.key(), it.value()).isValid(), qPrintable(it.key()));
+            }
+        }
+        look.set("hide.gpu", true);
+        look.set("visualiser", "wave");
+        look.set("alpha.cards", 20);
+        look.applyTheme(themes.at(2).toMap().value("values").toMap());
+        QCOMPARE(look.values().value("font").toString(), "monospace");
+        QVERIFY(!look.values().contains("alpha.cards"));
+        look.applyTheme({});
+        QCOMPARE(look.values().keys(), (QStringList{"hide.gpu", "visualiser"}));
     }
 
     void remembersChoices() {
