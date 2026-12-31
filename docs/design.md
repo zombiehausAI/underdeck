@@ -11,12 +11,12 @@ Status: approved by the owner and largely built; see "Built so far".
 Built: the focus-free window, media with system and per-player volume, the system monitor, the
 three styles, the Customise panel with move and resize, saved looks, first-run setup (screen
 and touch), tray and autostart, install from source, Steam recognition and launching, plugins
-with Python backends.
+with Python backends, updates from GitHub, and the tar package that carries Qt.
 
 Not built yet:
-- The tar package that carries Qt. It has to be built on an old system, in a container or on a
-  build service; neither is set up.
-- Updates from GitHub: there is no repository yet.
+- A first release: the package has only been built for trial, and no update has been installed
+  from GitHub.
+- A click installer, and offering to add missing system packages.
 - Renaming fans and choosing the GPU.
 - GameMode and hand-added games, Steam friends and achievements.
 - Everything under "Later" other than the above.
@@ -111,9 +111,10 @@ changed or mixed.
   installed until it is accepted; "later" is always an option. It takes no focus.
 - Accepting downloads it, installs it under `~/.local` and restarts the dashboard. No sudo.
   Settings are kept.
-- Releases are signed, and the app installs only a package whose signature matches the key it
-  was built with (proposed).
-- The previous version is kept, and comes back if the new one does not start.
+- Releases are published by CI from a version tag. The download must match the checksum
+  published with it.
+- A new version is installed only if it starts. The ten newest versions are kept, and
+  `underdeck.sh rollback` goes back one. GitHub keeps ten releases and ten builds.
 - With no network, the app works as usual and checks again later.
 
 ## Screen and window

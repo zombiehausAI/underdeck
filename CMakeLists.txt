@@ -13,6 +13,7 @@ pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-mainloop-glib
 find_library(SENSORS_LIBRARY sensors REQUIRED)
 
 add_library(underdeck_core STATIC
+    src/app/release.cpp
     src/app/screens.cpp
     src/audio/volume.cpp
     src/games/games.cpp
@@ -32,10 +33,17 @@ add_library(underdeck_core STATIC
 target_include_directories(underdeck_core PUBLIC src)
 target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6::Quick PkgConfig::PULSE ${SENSORS_LIBRARY})
 
-add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp)
+add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp src/app/updater.cpp)
+target_compile_definitions(underdeck PRIVATE UNDERDECK_VERSION="${PROJECT_VERSION}")
 file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js)
 qt_add_resources(underdeck qml PREFIX / FILES ${qml_files})
-target_compile_definitions(underdeck PRIVATE SOURCE_PYTHON="${CMAKE_CURRENT_SOURCE_DIR}/python")
+# A package must not look for files in the directory it was built in.
+option(UNDERDECK_PACKAGE "Build for the tar package" OFF)
+if(UNDERDECK_PACKAGE)
+    target_compile_definitions(underdeck PRIVATE SOURCE_PYTHON="")
+else()
+    target_compile_definitions(underdeck PRIVATE SOURCE_PYTHON="${CMAKE_CURRENT_SOURCE_DIR}/python")
+endif()
 target_link_libraries(underdeck PRIVATE underdeck_core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Widgets LayerShellQt::Interface)
 
 enable_testing()
@@ -58,6 +66,9 @@ add_executable(test_plugins tests/test_plugins.cpp)
 target_compile_definitions(test_plugins PRIVATE SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(test_plugins PRIVATE underdeck_core Qt6::Test)
 add_test(NAME plugins COMMAND test_plugins)
+add_executable(test_release tests/test_release.cpp)
+target_link_libraries(test_release PRIVATE underdeck_core Qt6::Test)
+add_test(NAME release COMMAND test_release)
 add_executable(test_players tests/test_players.cpp)
 target_link_libraries(test_players PRIVATE underdeck_core Qt6::Test)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)

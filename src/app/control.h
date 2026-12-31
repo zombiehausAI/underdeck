@@ -19,6 +19,7 @@ public:
 
     // False when another copy is running; it has then been asked to show itself.
     bool claim();
+    void release() { m_server.close(); } // lets a restarted copy take over
     void manage(std::function<void(bool hidden)> setHidden);
 
     bool autostart() const;

@@ -7,7 +7,7 @@ ColumnLayout {
 
     required property Theme theme
 
-    spacing: 16
+    spacing: 6
 
     Setting {
         theme: page.theme
@@ -72,6 +72,34 @@ ColumnLayout {
             theme: page.theme
             label: "Match to the Edge"
             onTapped: setup.setUpTouch()
+        }
+    }
+
+    Setting {
+        theme: page.theme
+        title: "Updates"
+
+        Choice {
+            theme: page.theme
+            label: updater.automatic ? "Check daily" : "Off"
+            on: updater.automatic
+            onTapped: updater.automatic = !updater.automatic
+        }
+
+        Choice {
+            theme: page.theme
+            label: "Check now"
+            onTapped: updater.check()
+        }
+
+        Label {
+            theme: page.theme
+            Layout.fillWidth: true
+            text: "Version " + updater.current + (updater.status ? " · " + updater.status : "")
+                + (updater.canInstall ? "" : " · built from source")
+            color: "#a9abb6"
+            opacity: 1
+            font.pixelSize: 24
         }
     }
 

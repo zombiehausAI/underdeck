@@ -11,6 +11,28 @@
 
 using LayerShellQt::Window;
 
+namespace {
+// Calls added in later LayerShellQt releases. Without them Qt's own window screen and size
+// are what the surface uses.
+template <typename Layer>
+void chooseOutput(Layer *layer, QScreen *screen) {
+    if constexpr (requires { layer->setScreen(screen); }) {
+        layer->setScreen(screen);
+    }
+    if constexpr (requires { layer->setCloseOnDismissed(false); }) {
+        layer->setCloseOnDismissed(false);
+    }
+}
+
+template <typename Layer>
+void setHeight(Layer *layer, int height) {
+    if constexpr (requires { layer->setDesiredSize(QSize()); }) {
+        layer->setDesiredSize(QSize(0, height));
+    }
+    layer->setExclusiveZone(height);
+}
+}
+
 ShellWindow::ShellWindow(QString wantedConnector, const Setup &setup, std::function<void(QQuickView *)> prepare,
                          QObject *parent)
     : QObject(parent), m_wanted(std::move(wantedConnector)), m_setup(setup), m_prepare(std::move(prepare)) {
@@ -62,14 +84,13 @@ void ShellWindow::open(QScreen *screen) {
 
     Window *layer = Window::get(m_view.get());
     layer->setScope(QStringLiteral("underdeck"));
-    layer->setScreen(screen);
+    chooseOutput(layer, screen);
     layer->setLayer(Window::LayerTop);
     // An exclusive zone only counts when anchored to one edge and both its neighbours,
     // so the height is set by hand instead of anchoring to the bottom too.
     layer->setAnchors(Window::Anchors(Window::AnchorTop | Window::AnchorLeft | Window::AnchorRight));
     layer->setKeyboardInteractivity(Window::KeyboardInteractivityNone);
     layer->setActivateOnShow(false);
-    layer->setCloseOnDismissed(false);
 
     connect(screen, &QScreen::geometryChanged, m_view.get(), [this] { fit(); });
     connect(m_view->engine(), &QQmlEngine::quit, qGuiApp, &QGuiApplication::quit);
@@ -83,8 +104,6 @@ void ShellWindow::open(QScreen *screen) {
 
 void ShellWindow::fit() {
     const QSize size = m_screen->geometry().size();
-    Window *layer = Window::get(m_view.get());
-    layer->setDesiredSize(QSize(0, size.height()));
-    layer->setExclusiveZone(size.height());
+    setHeight(Window::get(m_view.get()), size.height());
     m_view->resize(size);
 }

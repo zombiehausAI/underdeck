@@ -4,6 +4,7 @@
 #include <QDir>
 #include <QFile>
 #include <QLocalSocket>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
 
@@ -85,7 +86,9 @@ void Control::setAutostart(bool on) {
         QDir().mkpath(QFileInfo(autostartFile()).path());
         QFile file(autostartFile());
         if (file.open(QIODevice::WriteOnly)) {
-            const QString program = QCoreApplication::applicationFilePath();
+            QString program = QCoreApplication::applicationFilePath();
+            static const QRegularExpression version(QStringLiteral("/lib/underdeck/[0-9.]+/bin/"));
+            program.replace(version, QStringLiteral("/lib/underdeck/current/bin/"));
             file.write(QStringLiteral("[Desktop Entry]\nType=Application\nName=Underdeck\nExec=\"%1\"\n")
                            .arg(program).toUtf8());
         }

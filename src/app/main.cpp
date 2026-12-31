@@ -1,5 +1,6 @@
 #include "app/control.h"
 #include "app/setup.h"
+#include "app/updater.h"
 #include "app/shellwindow.h"
 #include "audio/volume.h"
 #include "games/games.h"
@@ -16,6 +17,8 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
+#include <QQmlComponent>
 #include <QTimer>
 
 int main(int argc, char *argv[]) {
@@ -35,10 +38,12 @@ int main(int argc, char *argv[]) {
                                      QStringLiteral("WxH"));
     const QCommandLineOption setTouch(QStringLiteral("setup-touch"), QStringLiteral("Match the Edge's touchscreen to it and quit."));
     const QCommandLineOption resetTouch(QStringLiteral("reset-touch"), QStringLiteral("Undo --setup-touch and quit."));
-    parser.addOptions({screen, grab, preview, setTouch, resetTouch});
+    const QCommandLineOption selfCheck(QStringLiteral("self-check"), QStringLiteral("Load everything, then quit."));
+    parser.addOptions({screen, grab, preview, setTouch, resetTouch, selfCheck});
     parser.process(app);
 
-    if (!parser.isSet(preview) && QGuiApplication::platformName() != QLatin1String("wayland")) {
+    const bool offscreen = parser.isSet(preview) || parser.isSet(selfCheck);
+    if (!offscreen && QGuiApplication::platformName() != QLatin1String("wayland")) {
         qCritical("Underdeck needs a Wayland session.");
         return 1;
     }
@@ -49,7 +54,7 @@ int main(int argc, char *argv[]) {
 
     Control control;
     // Previews and pictures run beside the real dashboard.
-    const bool single = !parser.isSet(preview) && !parser.isSet(grab);
+    const bool single = !offscreen && !parser.isSet(grab);
     if (single && !control.claim()) {
         return 0;
     }
@@ -80,6 +85,12 @@ int main(int argc, char *argv[]) {
                      [&] { monitor.setFahrenheit(control.fahrenheit()); });
 
     Setup setup;
+    Updater updater;
+    QObject::connect(&updater, &Updater::installed, &control, [&](const QString &program) {
+        control.release();
+        QProcess::startDetached(program, {});
+        app.quit();
+    });
     const auto prepare = [&](QQuickView *view) {
         view->engine()->addImageProvider(QStringLiteral("cover"), new CoverProvider(&cover));
         QQmlContext *context = view->rootContext();
@@ -92,19 +103,33 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("games"), &games);
         context->setContextProperty(QStringLiteral("plugins"), &plugins);
         context->setContextProperty(QStringLiteral("setup"), &setup);
+        context->setContextProperty(QStringLiteral("updater"), &updater);
         context->setContextProperty(QStringLiteral("home"), QDir::homePath());
     };
 
     std::unique_ptr<ShellWindow> window;
     std::unique_ptr<QQuickView> welcome;
     std::unique_ptr<QQuickView> plain;
-    if (parser.isSet(preview)) {
+    if (offscreen) {
         const QStringList size = parser.value(preview).split(QLatin1Char('x'));
         plain = std::make_unique<QQuickView>();
         plain->setResizeMode(QQuickView::SizeRootObjectToView);
-        plain->resize(size.value(0).toInt(), size.value(1).toInt());
+        plain->resize(size.value(0, "2560").toInt(), size.value(1, "720").toInt());
         prepare(plain.get());
         plain->setSource(QUrl(QStringLiteral("qrc:/qml/Dashboard.qml")));
+        if (parser.isSet(selfCheck)) {
+            // A missing library or QML module shows up here.
+            if (QFile::exists(QCoreApplication::applicationDirPath() + "/../qml/QtMultimedia/qmldir")) {
+                // A package carries video support; say so if this system cannot load it.
+                QQmlComponent video(plain->engine());
+                video.setData("import QtMultimedia\nMediaPlayer {}", QUrl());
+                const std::unique_ptr<QObject> player(video.create());
+                if (!player) {
+                    qWarning("Video backgrounds will not work here: %s", qPrintable(video.errorString()));
+                }
+            }
+            return plain->status() == QQuickView::Ready && plain->rootObject() ? 0 : 1;
+        }
         plain->show();
     } else {
         window = std::make_unique<ShellWindow>(parser.value(screen), setup, prepare);
@@ -132,6 +157,10 @@ int main(int argc, char *argv[]) {
                 }
             });
         }
+    }
+
+    if (single) {
+        updater.start();
     }
 
     if (parser.isSet(grab)) {

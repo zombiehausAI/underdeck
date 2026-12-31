@@ -216,6 +216,14 @@ Item {
             }
         }
 
+        UpdateBanner {
+            theme: skin
+            // Over the cover art, clear of every control.
+            anchors.left: parent.left
+            anchors.bottom: parent.bottom
+            anchors.margins: 16
+        }
+
         GameList {
             id: gameList
 

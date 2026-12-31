@@ -1,0 +1,107 @@
+name: package
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # The oldest system the package has to run on.
+    container: debian:trixie
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git cmake g++ make patchelf \
+            pkg-config python3 dbus qt6-base-dev qt6-declarative-dev qt6-tools-dev-tools \
+            qt6-wayland liblayershellqtinterface-dev libpulse-dev libsensors-dev libgl-dev \
+            qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-effects \
+            qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-templates \
+            qml6-module-qtquick-window qml6-module-qtqml-workerscript qml6-module-qtmultimedia \
+            qml6-module-qt-labs-folderlistmodel qt6-svg-plugins qt6-image-formats-plugins
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+      - name: Package
+        run: packaging/package.sh
+      - name: A tag must match the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test -f "dist/underdeck-${GITHUB_REF_NAME#v}-x86_64.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS
+
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: archlinux:latest
+            prepare: pacman -Sy --noconfirm --needed libglvnd fontconfig wayland dbus glib2 libpulse libva libvdpau python ttf-dejavu
+          - image: fedora:latest
+            prepare: dnf install -y libglvnd-egl libglvnd-opengl mesa-libEGL fontconfig libwayland-client libwayland-cursor libwayland-egl dbus-libs glib2 pulseaudio-libs libva libvdpau python3 tar gzip
+          - image: opensuse/tumbleweed:latest
+            prepare: zypper -n install libglvnd Mesa-libEGL1 fontconfig libwayland-client0 libwayland-cursor0 libwayland-egl1 libdbus-1-3 libglib-2_0-0 libpulse0 libva2 libva-drm2 libva-x11-2 libvdpau1 python3 tar gzip
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - run: ${{ matrix.prepare }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Install and start
+        shell: bash
+        run: |
+          tar -xzf underdeck-*.tar.gz
+          HOME="$PWD/home" QT_FORCE_STDERR_LOGGING=1 underdeck/underdeck.sh install 2>&1 | tee install.log
+          ! grep -q "Video backgrounds will not work" install.log
+          HOME="$PWD/home" underdeck/underdeck.sh uninstall
+
+  # Only the newest ten builds are kept.
+  prune:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=package&per_page=100" \
+            --jq '.artifacts[] | "\(.created_at) \(.id)"' | sort -r | tail -n +11 |
+            while read -r _ id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: try
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --latest --generate-notes *.tar.gz SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # Keep the newest ten releases; their tags stay.
+      - run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 100 --json tagName,createdAt \
+            --jq 'sort_by(.createdAt) | reverse | .[10:][].tagName' |
+            while read -r old; do gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes; done
+        env:
+          GH_TOKEN: ${{ github.token }}
