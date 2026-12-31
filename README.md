@@ -44,10 +44,11 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   Hyprland). A running game appears among the stats.
 - **Quick actions:** mute the microphone, keep the screen awake, do not disturb, lock, and
   take a screenshot.
-- **Timer and stopwatch.**
 - **OBS:** record, stream and change scene while OBS is running, and save clips: OBS
   keeps the last 30 seconds to 10 minutes, and a tap on Clip saves them (hold to change). Turn on its WebSocket
   server once (Tools, WebSocket Server Settings); Underdeck reads the password itself.
+- **Weather** beside the date, for a town you choose (Open-Meteo), and **night dimming**
+  between hours you set.
 - **First run:** without an Edge, a window asks which screen to use.
 - **Hide:** frees the screen. Use the tray icon, or start Underdeck again, to bring it back.
 

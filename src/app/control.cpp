@@ -112,6 +112,18 @@ bool Control::fahrenheit() const {
 }
 
 void Control::setFahrenheit(bool on) {
+    if (!settings().contains(QStringLiteral("units/weatherFahrenheit"))) {
+        settings().setValue(QStringLiteral("units/weatherFahrenheit"), fahrenheit());
+    }
     settings().setValue(QStringLiteral("units/fahrenheit"), on);
     emit fahrenheitChanged();
+}
+
+int Control::number(const char *key, int fallback) const {
+    return settings().value(QLatin1String(key), fallback).toInt();
+}
+
+void Control::setNumber(const char *key, int value) {
+    settings().setValue(QLatin1String(key), value);
+    emit nightChanged();
 }

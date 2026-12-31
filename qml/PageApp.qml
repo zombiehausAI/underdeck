@@ -35,7 +35,7 @@ ColumnLayout {
 
     Setting {
         theme: page.theme
-        title: "Temperature"
+        title: "Hardware temps"
 
         Choice {
             theme: page.theme

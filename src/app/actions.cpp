@@ -2,6 +2,7 @@
 
 #include <QDBusConnection>
 #include <QDBusInterface>
+#include <QDBusPendingCallWatcher>
 #include <QDBusReply>
 #include <QDateTime>
 #include <QProcess>
@@ -22,20 +23,23 @@ QDBusInterface notifications() {
 }
 
 Actions::Actions(QObject *parent) : QObject(parent) {
-    // KDE and a few others let a program hold notifications back.
-    m_canQuiet = notifications().property("Inhibited").isValid();
+    // KDE and a few others let a program hold notifications back. Asked without waiting:
+    // the notification service can take a long while to start, at login above all.
+    QDBusMessage ask = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.Notifications"), QStringLiteral("/org/freedesktop/Notifications"),
+        QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
+    ask << QStringLiteral("org.freedesktop.Notifications") << QStringLiteral("Inhibited");
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(ask), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+        watcher->deleteLater();
+        m_canQuiet = !watcher->isError();
+        emit changed();
+    });
     for (const char *tool : {"spectacle", "grim"}) {
         if (m_shooter.isEmpty() && !QStandardPaths::findExecutable(QLatin1String(tool)).isEmpty()) {
             m_shooter = QLatin1String(tool);
         }
     }
-}
-
-void Actions::announceTimer() {
-    notifications().asyncCall(QStringLiteral("Notify"), "Underdeck", 0u, "alarm-symbolic", "Time is up",
-                              "The timer on the dashboard has finished.", QStringList(), QVariantMap(), 10000);
-    // Silent where libcanberra is not installed.
-    QProcess::startDetached(QStringLiteral("canberra-gtk-play"), {"-i", "complete"});
 }
 
 void Actions::toggleAwake() {

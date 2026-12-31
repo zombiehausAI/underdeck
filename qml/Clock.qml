@@ -38,8 +38,11 @@ Item {
         // Under the time when stacked, otherwise on the same baseline.
         y: clock.stacked ? time.height : clock.narrow ? time.height - 8 : time.baselineOffset - baselineOffset
         width: parent.width - anchors.leftMargin
-        text: Qt.formatDate(clock.now, "ddd d MMMM")
+        text: weather.text ? Qt.formatDate(clock.now, "ddd d MMM") + " · " + weather.text
+            : Qt.formatDate(clock.now, "ddd d MMMM")
         color: clock.theme.fade(clock.ink, 0.72)
         font.pixelSize: clock.narrow ? 24 : 30
+        fontSizeMode: Text.HorizontalFit // the weather can make it long
+        minimumPixelSize: 18
     }
 }

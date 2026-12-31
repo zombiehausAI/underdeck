@@ -16,8 +16,9 @@ add_library(underdeck_core STATIC
     src/app/release.cpp
     src/app/placement.cpp
     src/apps/desktop.cpp
-    src/app/countdown.cpp
     src/obs/obs.cpp
+    src/weather/forecast.cpp
+    src/weather/weather.cpp
     src/app/screens.cpp
     src/audio/volume.cpp
     src/games/games.cpp
@@ -83,7 +84,7 @@ add_test(NAME placement COMMAND test_placement)
 add_executable(test_actions tests/test_actions.cpp src/app/actions.cpp)
 target_link_libraries(test_actions PRIVATE underdeck_core Qt6::Test)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
-foreach(name obs countdown)
+foreach(name obs weather)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
     add_test(NAME ${name} COMMAND test_${name})

@@ -10,7 +10,7 @@ Item {
     readonly property real zoom: wide ? Math.min(width / 2560, height / 720) : Math.min(width / 720, height / 2560)
     // Through a string, so that the tiles are rebuilt only when the list really changes.
     readonly property string tileKey: (games.running.name ? ["game"] : [])
-        .concat(monitor.ids, plugins.active.map(id => "plugin-" + id), "timer",
+        .concat(monitor.ids, plugins.active.map(id => "plugin-" + id),
                 obs.connected ? "obs" : [], "actions")
         .filter(id => look.values["hide." + id] !== true).join(" ")
     readonly property var tiles: tileKey ? tileKey.split(" ") : []
@@ -94,7 +94,7 @@ Item {
                 Loader {
                     anchors.fill: parent
                     sourceComponent: modelData.startsWith("plugin-") ? pluginTile
-                        : ({ game: gameTile, actions: actionsTile, timer: timerTile, obs: obsTile })[modelData]
+                        : ({ game: gameTile, actions: actionsTile, obs: obsTile })[modelData]
                         ?? statTile
                 }
 
@@ -114,11 +114,6 @@ Item {
                         theme: skin
                         plugin: plugins.find(modelData.slice(7))
                     }
-                }
-                Component {
-                    id: timerTile
-
-                    TimerTile { theme: skin }
                 }
                 Component {
                     id: obsTile
@@ -235,6 +230,8 @@ Item {
                 dashboard.arranging = true;
             }
         }
+
+        NightShade { anchors.fill: parent }
 
         UpdateBanner {
             theme: skin

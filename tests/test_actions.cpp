@@ -18,6 +18,16 @@ public slots:
     void Lock() { ++locks; }
 };
 
+// Without this the bus would start a real notification service, which outlives the test.
+class FakeNotifications : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.freedesktop.Notifications")
+    Q_PROPERTY(bool Inhibited READ inhibited)
+
+public:
+    bool inhibited() const { return false; }
+};
+
 class ActionsTest : public QObject {
     Q_OBJECT
 
@@ -27,6 +37,10 @@ private slots:
         QDBusConnection bus = QDBusConnection::sessionBus();
         QVERIFY(bus.registerService("org.freedesktop.ScreenSaver"));
         QVERIFY(bus.registerObject("/org/freedesktop/ScreenSaver", &desktop, QDBusConnection::ExportAllSlots));
+        FakeNotifications notifications;
+        QVERIFY(bus.registerService("org.freedesktop.Notifications"));
+        QVERIFY(bus.registerObject("/org/freedesktop/Notifications", &notifications,
+                                   QDBusConnection::ExportAllProperties));
         Actions actions;
         actions.toggleAwake();
         QVERIFY(actions.awake());
@@ -36,7 +50,7 @@ private slots:
         QCOMPARE(desktop.held, 0u);
         actions.lock();
         QCOMPARE(desktop.locks, 1);
-        QVERIFY(!actions.canQuiet()); // no notification service here
+        QTRY_VERIFY(actions.canQuiet()); // learnt without waiting at startup
     }
 };
 

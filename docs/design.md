@@ -12,7 +12,7 @@ Built: the focus-free window, media with system and per-player volume, the syste
 three styles, the Customise panel with move and resize, saved looks, first-run setup (screen
 and touch), tray and autostart, install from source, Steam recognition and launching, plugins
 with Python backends, the application launcher (which opens programs on the main screen),
-quick actions (microphone, stay awake, do not disturb, lock, screenshot), a timer, OBS controls, updates from GitHub, and the tar package that carries Qt.
+quick actions (microphone, stay awake, do not disturb, lock, screenshot), OBS controls, weather, night dimming, updates from GitHub, and the tar package that carries Qt.
 
 Not built yet:
 - A first release: the package has only been built for trial, and no update has been installed
@@ -186,7 +186,7 @@ turned off, costs nothing while off, and ships only when it is finished.
   lock, do not disturb, keep awake, screenshot, OBS controls (through its WebSocket server).
 - **Information:** notifications, calendar, weather, world clocks, pending updates, top
   processes, controller and mouse batteries, frame rate of the running game.
-- **Tools:** timers, stopwatch, Pomodoro, notes, to-do list.
+- **Tools:** notes, to-do list. The owner does not want a timer.
 - **Devices:** brightness of the Edge, RGB lights (OpenRGB), Home Assistant.
 - **Screen:** swipeable pages, photo frame, dimming by schedule.
 - **More hardware:** Intel GPUs.

@@ -7,7 +7,7 @@ class Actions : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool awake READ awake NOTIFY changed) // the screen stays on and unlocked
     Q_PROPERTY(bool quiet READ quiet NOTIFY changed) // do not disturb
-    Q_PROPERTY(bool canQuiet READ canQuiet CONSTANT)
+    Q_PROPERTY(bool canQuiet READ canQuiet NOTIFY changed)
     Q_PROPERTY(bool canShoot READ canShoot CONSTANT)
 
 public:
@@ -18,7 +18,6 @@ public:
     bool canQuiet() const { return m_canQuiet; }
     bool canShoot() const { return !m_shooter.isEmpty(); }
 
-    void announceTimer(); // a sound and a notification
     Q_INVOKABLE void toggleAwake();
     Q_INVOKABLE void toggleQuiet();
     Q_INVOKABLE void lock();

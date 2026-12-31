@@ -10,6 +10,7 @@ Rectangle {
     property color ink: theme.ink
     property real iconSize: 46
     property bool fixed: false // the way into settings never fades out
+    readonly property real contentWidth: text.implicitWidth
     signal tapped()
 
     implicitWidth: label ? Math.max(120, text.implicitWidth + 60) : 104

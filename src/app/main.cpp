@@ -1,11 +1,11 @@
 #include "app/actions.h"
 #include "app/control.h"
-#include "app/countdown.h"
 #include "app/placer.h"
 #include "app/setup.h"
 #include "app/updater.h"
 #include "apps/apps.h"
 #include "obs/obs.h"
+#include "weather/weather.h"
 #include "app/shellwindow.h"
 #include "audio/volume.h"
 #include "games/games.h"
@@ -91,8 +91,7 @@ int main(int argc, char *argv[]) {
                      [&] { monitor.setFahrenheit(control.fahrenheit()); });
 
     Actions actions;
-    Countdown countdown;
-    QObject::connect(&countdown, &Countdown::done, &actions, &Actions::announceTimer);
+    Weather weather;
     const QString obsSettings = "/obs-studio/plugin_config/obs-websocket/config.json";
     Obs obs({QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + obsSettings,
              QDir::homePath() + "/.var/app/com.obsproject.Studio/config" + obsSettings});
@@ -109,8 +108,8 @@ int main(int argc, char *argv[]) {
         view->engine()->addImageProvider(QStringLiteral("icon"), new IconProvider);
         view->rootContext()->setContextProperty(QStringLiteral("apps"), &apps);
         view->rootContext()->setContextProperty(QStringLiteral("desktop"), &actions);
-        view->rootContext()->setContextProperty(QStringLiteral("countdown"), &countdown);
         view->rootContext()->setContextProperty(QStringLiteral("obs"), &obs);
+        view->rootContext()->setContextProperty(QStringLiteral("weather"), &weather);
         QQmlContext *context = view->rootContext();
         context->setContextProperty(QStringLiteral("media"), &players);
         context->setContextProperty(QStringLiteral("cover"), &cover);
@@ -187,6 +186,7 @@ int main(int argc, char *argv[]) {
 
     if (single) {
         updater.start();
+        weather.refresh();
     }
 
     if (parser.isSet(grab)) {
