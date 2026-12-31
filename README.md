@@ -2,11 +2,33 @@
 
 # Underdeck
 
+[![Build](https://img.shields.io/github/actions/workflow/status/zombiehausAI/underdeck/package.yml?branch=main&label=main%20build&logo=github)](https://github.com/zombiehausAI/underdeck/actions/workflows/package.yml?query=branch%3Amain)
+[![Release](https://img.shields.io/github/v/release/zombiehausAI/underdeck?color=blue&label=release)](https://github.com/zombiehausAI/underdeck/releases)
+[![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?logo=linux&logoColor=black)](#install)
+[![Qt](https://img.shields.io/badge/Qt-6.8%2B-41CD52?logo=qt&logoColor=white)](#build-from-source)
+[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/zombiehaus)
+
+<a href="https://github.com/zombiehausAI/underdeck/releases/latest">
+  <img src="https://img.shields.io/badge/Download-Latest%20Release-0078D4?style=for-the-badge&logo=linux&logoColor=white" alt="Download latest release" />
+</a>
+<a href="https://github.com/zombiehausAI/underdeck/releases/latest">
+  <img src="https://img.shields.io/badge/Download-Portable%20(.tar.gz)-238636?style=for-the-badge&logo=archive&logoColor=white" alt="Download tar.gz" />
+</a>
+<a href="https://github.com/zombiehausAI/underdeck/actions/workflows/package.yml">
+  <img src="https://img.shields.io/badge/Build-tar.gz-D97706?style=for-the-badge&logo=github&logoColor=white" alt="CI builds" />
+</a>
+
 A touch dashboard for Linux on a second screen, made for the Corsair Xeneon Edge: media
 controls, system stats, your Steam games, and plugins. Built with C++ and Qt 6.
 
-Early software. It is tested on one machine: Arch Linux, KDE Plasma on Wayland, AMD CPU and
-GPU. NVIDIA readings are untested, and so are other desktops and distributions.
+> [!NOTE]
+> **Project Context & Disclaimer**:
+> - **Early software**: It is tested on one machine: Arch Linux, KDE Plasma on Wayland, AMD CPU and GPU. NVIDIA readings are untested, and so are other desktops and distributions.
+> - **Not an official product**: Underdeck is not made or endorsed by Corsair, Elgato, the OBS Project or Valve. All product names and trademarks belong to their owners.
+> - **Solo Developer Side Project**: Underdeck is an independent side project created and maintained by a single developer. Due to full-time work and outside commitments, I'm unable to dedicate full-time hours to it. Updates, bug fixes, and maintenance happen as personal time permits. Your patience and understanding are greatly appreciated!
+> - **Use at Your Own Risk**: Plugins are programs that run with your user's permissions, so read one before you add it. Underdeck can also start and end recordings and streams in OBS.
+> - **AI-Assisted Development**: This application and its documentation were created with AI assistance. In the spirit of complete transparency: if you prefer not to use AI-assisted code, please feel free to pass on this project.
 
 ## Install
 
@@ -47,12 +69,28 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
 - **OBS:** record, stream and change scene while OBS is running, and save clips: OBS
   keeps the last 30 seconds to 10 minutes, and a tap on Clip saves them (hold to change). Turn on its WebSocket
   server once (Tools, WebSocket Server Settings); Underdeck reads the password itself.
+- **The OBS view:** the **OBS** button, shown while OBS is connected, fills the screen with a
+  preview, scenes, the sources in a scene (tap to show or hide), an audio mixer with level
+  meters, record and pause, stream, clips, the virtual camera, studio mode and transitions,
+  profiles, scene collections, and frame rate, CPU, dropped frames and disk space. Adding or
+  editing scenes, sources and filters is still done in OBS itself.
+- **Pages:** up to three pages of tiles. To make one, move a tile onto it: under Customise,
+  Panels, each tap on a tile's name (stats, plugins, OBS, quick actions) moves it from page 1
+  to 2, to 3, to hidden and back to 1. A page exists only while something is on it. Change
+  page by swiping across the tiles or tapping the dots. Cover art and the media controls are
+  not tiles; they are set separately.
 - **Weather** beside the date, for a town you choose (Open-Meteo), and **night dimming**
   between hours you set.
 - **First run:** without an Edge, a window asks which screen to use.
 - **Hide:** frees the screen. Use the tray icon, or start Underdeck again, to bring it back.
 
 [Writing a plugin](docs/plugins.md) · [Design](docs/design.md)
+
+## Support
+
+If Underdeck is useful to you, consider supporting development:
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/zombiehaus)
 
 ## Licence
 

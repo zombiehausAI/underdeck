@@ -19,6 +19,8 @@ class Obs : public QObject {
     Q_PROPERTY(bool replaying READ replaying NOTIFY changed)   // the replay buffer is running
     Q_PROPERTY(int replaySeconds READ replaySeconds NOTIFY changed) // what it was asked to keep
     Q_PROPERTY(bool saved READ saved NOTIFY changed)           // a clip was just written
+    Q_PROPERTY(bool paused READ paused NOTIFY changed)         // recording, but paused
+    Q_PROPERTY(bool virtualCam READ virtualCam NOTIFY changed)
 
 public:
     // configs are the places OBS may keep its WebSocket settings; the first that exists counts.
@@ -34,6 +36,8 @@ public:
     bool replaying() const { return m_replaying; }
     int replaySeconds() const;
     bool saved() const { return m_saved.isActive(); }
+    bool paused() const { return m_paused; }
+    bool virtualCam() const { return m_virtualCam; }
 
     // Keeps the last so many seconds, now and whenever OBS is started again. 0 turns it off.
     Q_INVOKABLE void keepReplay(int seconds);
@@ -41,16 +45,27 @@ public:
 
     Q_INVOKABLE void toggleRecord() { request(QStringLiteral("ToggleRecord")); }
     Q_INVOKABLE void toggleStream() { request(QStringLiteral("ToggleStream")); }
+    Q_INVOKABLE void togglePause() { request(QStringLiteral("ToggleRecordPause")); }
+    Q_INVOKABLE void toggleVirtualCam() { request(QStringLiteral("ToggleVirtualCam")); }
     Q_INVOKABLE void setScene(const QString &name);
 
     void connectNow(); // otherwise tried every few seconds
 
+    // For the other parts of the OBS support. The id comes back with the answer.
+    void request(const QString &type, const QJsonObject &data = {}, const QString &id = {});
+    // Audio levels arrive twenty times a second, so only ask while they are on screen.
+    void listenToLevels(bool on);
+
 signals:
     void changed();
+    void identified();
+    void lost();
+    // Successful answers carry their request's id; events carry none.
+    void message(const QString &type, const QJsonObject &data, const QString &id);
 
 private:
     void read(const QString &text);
-    void request(const QString &type, const QJsonObject &data = {});
+    void send(int op, const QJsonObject &data);
     void answer(const QString &type, const QJsonObject &data);
     void setHelp(const QString &help);
 
@@ -60,7 +75,7 @@ private:
     QString m_password, m_scene, m_help;
     QStringList m_scenes;
     bool m_connected = false, m_recording = false, m_streaming = false;
-    bool m_replaying = false;
+    bool m_replaying = false, m_paused = false, m_virtualCam = false;
     bool m_replayReady = false; // OBS has its replay buffer switched on in its settings
     bool m_restart = false;     // start the buffer again once it has stopped, at its new length
 };

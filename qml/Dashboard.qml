@@ -9,12 +9,27 @@ Item {
     // Designed for the Edge; other sizes scale from these two layouts.
     readonly property real zoom: wide ? Math.min(width / 2560, height / 720) : Math.min(width / 720, height / 2560)
     // Through a string, so that the tiles are rebuilt only when the list really changes.
-    readonly property string tileKey: (games.running.name ? ["game"] : [])
+    readonly property string shownKey: (games.running.name ? ["game"] : [])
         .concat(monitor.ids, plugins.active.map(id => "plugin-" + id),
                 obs.connected ? "obs" : [], "actions")
         .filter(id => look.values["hide." + id] !== true).join(" ")
+    readonly property var shown: shownKey ? shownKey.split(" ") : []
+    // Only pages with something on them exist.
+    readonly property var pages: [1, 2, 3].filter(n => shown.some(id => pageOf(id) === n))
+    property int turned: 0
+    readonly property int page: Math.max(0, Math.min(turned, pages.length - 1))
+    readonly property string tileKey: shown.filter(id => pageOf(id) === pages[page]).join(" ")
+
+    function pageOf(id) {
+        return look.values["page." + id] ?? 1;
+    }
+
+    function turn(to) {
+        turned = Math.max(0, Math.min(to, pages.length - 1));
+    }
     readonly property var tiles: tileKey ? tileKey.split(" ") : []
-    readonly property var rects: Layouts.rects(skin.style, wide, stage.width, stage.height, tiles)
+    readonly property var rects: Layouts.rects(skin.style, wide, stage.width,
+        stage.height, tiles, pages.length > 1)
     readonly property string prefix: "place." + skin.style + "." + (wide ? "wide" : "tall") + "."
     property bool arranging: false
     property string chosen: ""
@@ -137,6 +152,30 @@ Item {
             }
         }
 
+        Swiper {
+            readonly property var rect: dashboard.rects.swipe ?? [0, 0, 0, 0]
+
+            x: rect[0]
+            y: rect[1]
+            width: rect[2]
+            height: rect[3]
+            visible: dashboard.pages.length > 1 && !dashboard.arranging
+            onSwiped: direction => dashboard.turn(dashboard.page + direction)
+        }
+
+        Pager {
+            readonly property var rect: dashboard.rects.pager ?? [0, 0, 0, 0]
+
+            theme: skin
+            count: dashboard.pages.length
+            current: dashboard.page
+            x: rect[0] + (rect[2] - width) / 2
+            y: rect[1]
+            height: rect[3]
+            visible: dashboard.pages.length > 1
+            onPicked: index => dashboard.turn(index)
+        }
+
         // The way into the settings cannot be moved, hidden or faded.
         Row {
             readonly property var rect: dashboard.rects.menu
@@ -153,6 +192,14 @@ Item {
                 onTapped: {
                     launcher.open();
                 }
+            }
+
+            Btn {
+                theme: skin
+                fixed: true
+                label: "OBS"
+                visible: obs.connected
+                onTapped: obsView.visible = true
             }
 
             Btn {
@@ -246,6 +293,15 @@ Item {
 
             theme: skin
             anchors.fill: parent
+        }
+
+        ObsView {
+            id: obsView
+
+            theme: skin
+            anchors.fill: parent
+            wide: dashboard.wide
+            onPickReplay: replays.visible = true
         }
 
         PickList {

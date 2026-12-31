@@ -4,7 +4,9 @@
 #include "app/setup.h"
 #include "app/updater.h"
 #include "apps/apps.h"
+#include "obs/mixer.h"
 #include "obs/obs.h"
+#include "obs/studio.h"
 #include "weather/weather.h"
 #include "app/shellwindow.h"
 #include "audio/volume.h"
@@ -95,6 +97,8 @@ int main(int argc, char *argv[]) {
     const QString obsSettings = "/obs-studio/plugin_config/obs-websocket/config.json";
     Obs obs({QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + obsSettings,
              QDir::homePath() + "/.var/app/com.obsproject.Studio/config" + obsSettings});
+    ObsStudio obsStudio(obs);
+    ObsMixer obsMixer(obs);
     Apps apps;
     Setup setup;
     Updater updater;
@@ -109,6 +113,8 @@ int main(int argc, char *argv[]) {
         view->rootContext()->setContextProperty(QStringLiteral("apps"), &apps);
         view->rootContext()->setContextProperty(QStringLiteral("desktop"), &actions);
         view->rootContext()->setContextProperty(QStringLiteral("obs"), &obs);
+        view->rootContext()->setContextProperty(QStringLiteral("obsStudio"), &obsStudio);
+        view->rootContext()->setContextProperty(QStringLiteral("obsMixer"), &obsMixer);
         view->rootContext()->setContextProperty(QStringLiteral("weather"), &weather);
         QQmlContext *context = view->rootContext();
         context->setContextProperty(QStringLiteral("media"), &players);

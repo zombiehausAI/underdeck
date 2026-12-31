@@ -7,6 +7,8 @@
 #include <QSettings>
 #include <QUrl>
 
+#include <tuple>
+
 namespace {
 QSettings settings() {
     return QSettings(QStringLiteral("underdeck"), QStringLiteral("underdeck"));
@@ -26,9 +28,11 @@ Obs::Obs(QStringList configs, QObject *parent) : QObject(parent), m_configs(std:
     connect(&m_socket, &QWebSocket::disconnected, this, [this] {
         m_connected = m_recording = m_streaming = false;
         m_replaying = m_replayReady = m_restart = false;
+        m_paused = m_virtualCam = false;
         m_scenes.clear();
         m_scene.clear();
         emit changed();
+        emit lost();
         m_retry.start();
     });
     m_retry.start();
@@ -71,9 +75,9 @@ void Obs::connectNow() {
 }
 
 void Obs::read(const QString &text) {
-    const QJsonObject message = QJsonDocument::fromJson(text.toUtf8()).object();
-    const int op = message.value("op").toInt(-1);
-    const QJsonObject data = message.value("d").toObject();
+    const QJsonObject packet = QJsonDocument::fromJson(text.toUtf8()).object();
+    const int op = packet.value("op").toInt(-1);
+    const QJsonObject data = packet.value("d").toObject();
     if (op == 0) { // Hello
         QJsonObject identify{{"rpcVersion", 1}};
         const QJsonObject challenge = data.value("authentication").toObject();
@@ -81,23 +85,34 @@ void Obs::read(const QString &text) {
             const QString secret = hashed(m_password + challenge.value("salt").toString());
             identify.insert("authentication", hashed(secret + challenge.value("challenge").toString()));
         }
-        m_socket.sendTextMessage(QString::fromUtf8(
-            QJsonDocument(QJsonObject{{"op", 1}, {"d", identify}}).toJson(QJsonDocument::Compact)));
+        send(1, identify);
     } else if (op == 2) { // Identified
         m_connected = true;
         m_retry.stop();
         emit changed();
-        for (const char *type : {"GetSceneList", "GetRecordStatus", "GetStreamStatus", "GetReplayBufferStatus"}) {
+        for (const char *type : {"GetSceneList", "GetRecordStatus", "GetStreamStatus", "GetReplayBufferStatus",
+                                 "GetVirtualCamStatus"}) {
             request(QLatin1String(type));
         }
+        emit identified();
     } else if (op == 5) { // Event
-        answer(data.value("eventType").toString(), data.value("eventData").toObject());
+        const QString type = data.value("eventType").toString();
+        answer(type, data.value("eventData").toObject());
+        emit message(type, data.value("eventData").toObject(), {});
     } else if (op == 7 && data.value("requestStatus").toObject().value("result").toBool(true)) { // Response
-        answer(data.value("requestType").toString(), data.value("responseData").toObject());
+        const QString type = data.value("requestType").toString();
+        answer(type, data.value("responseData").toObject());
+        emit message(type, data.value("responseData").toObject(), data.value("requestId").toString());
     }
 }
 
 void Obs::answer(const QString &type, const QJsonObject &data) {
+    // Statuses are asked for every second while being watched; only report what moved.
+    const auto state = [this] {
+        return std::make_tuple(m_scenes, m_scene, m_recording, m_streaming, m_replaying, m_replayReady,
+                               m_paused, m_virtualCam);
+    };
+    const auto before = state();
     if (type == u"GetSceneList" || type == u"SceneListChanged") {
         m_scenes.clear();
         // OBS lists them from the bottom of its own list upwards.
@@ -107,8 +122,18 @@ void Obs::answer(const QString &type, const QJsonObject &data) {
         m_scene = data.value("currentProgramSceneName").toString(m_scene);
     } else if (type == u"CurrentProgramSceneChanged") {
         m_scene = data.value("sceneName").toString();
-    } else if (type == u"GetRecordStatus" || type == u"RecordStateChanged") {
+    } else if (type == u"SceneNameChanged" || type == u"CurrentSceneCollectionChanged") {
+        request(QStringLiteral("GetSceneList"));
+    } else if (type == u"GetRecordStatus") {
         m_recording = data.value("outputActive").toBool();
+        m_paused = data.value("outputPaused").toBool();
+    } else if (type == u"RecordStateChanged") {
+        // A paused recording still counts as recording, whatever "outputActive" says.
+        const QString now = data.value("outputState").toString();
+        m_paused = now == u"OBS_WEBSOCKET_OUTPUT_PAUSED";
+        m_recording = m_paused || data.value("outputActive").toBool();
+    } else if (type == u"GetVirtualCamStatus" || type == u"VirtualcamStateChanged") {
+        m_virtualCam = data.value("outputActive").toBool();
     } else if (type == u"GetReplayBufferStatus") {
         // Only answered when OBS has the buffer switched on; start it if the user keeps one.
         m_replayReady = true;
@@ -126,10 +151,10 @@ void Obs::answer(const QString &type, const QJsonObject &data) {
         m_saved.start();
     } else if (type == u"GetStreamStatus" || type == u"StreamStateChanged") {
         m_streaming = data.value("outputActive").toBool();
-    } else {
-        return;
     }
-    emit changed();
+    if (state() != before) {
+        emit changed();
+    }
 }
 
 int Obs::replaySeconds() const {
@@ -163,11 +188,21 @@ void Obs::keepReplay(int seconds) {
     }
 }
 
-void Obs::request(const QString &type, const QJsonObject &data) {
+void Obs::send(int op, const QJsonObject &data) {
+    m_socket.sendTextMessage(QString::fromUtf8(
+        QJsonDocument(QJsonObject{{"op", op}, {"d", data}}).toJson(QJsonDocument::Compact)));
+}
+
+void Obs::request(const QString &type, const QJsonObject &data, const QString &id) {
     if (m_connected) {
-        const QJsonObject body{{"requestType", type}, {"requestId", type}, {"requestData", data}};
-        m_socket.sendTextMessage(QString::fromUtf8(
-            QJsonDocument(QJsonObject{{"op", 6}, {"d", body}}).toJson(QJsonDocument::Compact)));
+        send(6, {{"requestType", type}, {"requestId", id.isEmpty() ? type : id}, {"requestData", data}});
+    }
+}
+
+void Obs::listenToLevels(bool on) {
+    if (m_connected) {
+        // Every ordinary kind of event, and the level meters on top when wanted.
+        send(3, {{"eventSubscriptions", 4095 | (on ? 1 << 16 : 0)}});
     }
 }
 

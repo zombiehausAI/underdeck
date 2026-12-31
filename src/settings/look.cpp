@@ -59,6 +59,7 @@ QVariant Look::clean(const QString &key, const QVariant &value) {
     static const QRegularExpression colour(QStringLiteral("^(accent|ink|bg\\.color|tone\\.[a-z]+)$"));
     static const QRegularExpression percent(QStringLiteral("^(card|bg\\.dim|bg\\.blur|alpha\\.[a-z]+)$"));
     static const QRegularExpression flag(QStringLiteral("^(clock\\.12h|clock\\.seconds|hide\\.[a-z0-9_-]+)$"));
+    static const QRegularExpression page(QStringLiteral("^page\\.[a-z0-9_-]+$"));
     const QString text = value.toString();
     if (key == "style") {
         return kStyles.contains(text) ? QVariant(text) : QVariant();
@@ -88,6 +89,10 @@ QVariant Look::clean(const QString &key, const QVariant &value) {
     }
     if (flag.match(key).hasMatch()) {
         return value.typeId() == QMetaType::Bool ? value : QVariant();
+    }
+    if (page.match(key).hasMatch()) {
+        const QVariant n = number(value, 1, 3);
+        return n.isValid() ? QVariant(qRound(n.toDouble())) : QVariant();
     }
     if (part.match(key).hasMatch()) {
         const QVariantMap in = value.toMap();

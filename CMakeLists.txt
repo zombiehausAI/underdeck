@@ -17,6 +17,8 @@ add_library(underdeck_core STATIC
     src/app/placement.cpp
     src/apps/desktop.cpp
     src/obs/obs.cpp
+    src/obs/mixer.cpp
+    src/obs/studio.cpp
     src/weather/forecast.cpp
     src/weather/weather.cpp
     src/app/screens.cpp
@@ -84,11 +86,16 @@ add_test(NAME placement COMMAND test_placement)
 add_executable(test_actions tests/test_actions.cpp src/app/actions.cpp)
 target_link_libraries(test_actions PRIVATE underdeck_core Qt6::Test)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
-foreach(name obs weather)
+foreach(name obs obsstudio weather)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
     add_test(NAME ${name} COMMAND test_${name})
 endforeach()
+add_executable(test_swipe tests/test_swipe.cpp)
+target_compile_definitions(test_swipe PRIVATE QML_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml")
+target_link_libraries(test_swipe PRIVATE Qt6::Quick Qt6::Test)
+add_test(NAME swipe COMMAND test_swipe)
+set_tests_properties(swipe PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 add_executable(test_players tests/test_players.cpp)
 target_link_libraries(test_players PRIVATE underdeck_core Qt6::Test)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
