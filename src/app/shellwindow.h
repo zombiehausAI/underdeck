@@ -19,6 +19,7 @@ public:
                 QObject *parent = nullptr);
 
     QQuickView *view() const { return m_view.get(); }
+    QScreen *screen() const { return m_view ? m_screen.data() : nullptr; }
     // Hidden means no window at all, so the screen is free for other programs.
     void setHidden(bool hidden);
     bool hidden() const { return m_hidden; }

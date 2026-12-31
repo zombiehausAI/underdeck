@@ -11,12 +11,13 @@ Status: approved by the owner and largely built; see "Built so far".
 Built: the focus-free window, media with system and per-player volume, the system monitor, the
 three styles, the Customise panel with move and resize, saved looks, first-run setup (screen
 and touch), tray and autostart, install from source, Steam recognition and launching, plugins
-with Python backends, updates from GitHub, and the tar package that carries Qt.
+with Python backends, the application launcher (which opens programs on the main screen),
+quick actions (microphone, stay awake, do not disturb, lock, screenshot), a timer, OBS controls, updates from GitHub, and the tar package that carries Qt.
 
 Not built yet:
 - A first release: the package has only been built for trial, and no update has been installed
   from GitHub.
-- A click installer, and offering to add missing system packages.
+- Offering to add missing system packages. Installing by clicking has not been tried by hand.
 - Renaming fans and choosing the GPU.
 - GameMode and hand-added games, Steam friends and achievements.
 - Everything under "Later" other than the above.

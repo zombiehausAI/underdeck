@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS DBus Gui Network Qml Quick Test Widgets)
+find_package(Qt6 6.8 REQUIRED COMPONENTS DBus Gui Network Qml Quick Test WebSockets Widgets)
 find_package(LayerShellQt REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-mainloop-glib)
@@ -14,6 +14,10 @@ find_library(SENSORS_LIBRARY sensors REQUIRED)
 
 add_library(underdeck_core STATIC
     src/app/release.cpp
+    src/app/placement.cpp
+    src/apps/desktop.cpp
+    src/app/countdown.cpp
+    src/obs/obs.cpp
     src/app/screens.cpp
     src/audio/volume.cpp
     src/games/games.cpp
@@ -31,9 +35,9 @@ add_library(underdeck_core STATIC
     src/sensors/system.cpp
     src/settings/look.cpp)
 target_include_directories(underdeck_core PUBLIC src)
-target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6::Quick PkgConfig::PULSE ${SENSORS_LIBRARY})
+target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6::Quick Qt6::WebSockets PkgConfig::PULSE ${SENSORS_LIBRARY})
 
-add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp src/app/updater.cpp)
+add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp src/app/updater.cpp src/apps/apps.cpp src/app/placer.cpp src/app/actions.cpp)
 target_compile_definitions(underdeck PRIVATE UNDERDECK_VERSION="${PROJECT_VERSION}")
 file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js)
 qt_add_resources(underdeck qml PREFIX / FILES ${qml_files})
@@ -70,6 +74,20 @@ add_test(NAME plugins COMMAND test_plugins)
 add_executable(test_release tests/test_release.cpp)
 target_link_libraries(test_release PRIVATE underdeck_core Qt6::Test)
 add_test(NAME release COMMAND test_release)
+add_executable(test_apps tests/test_apps.cpp)
+target_link_libraries(test_apps PRIVATE underdeck_core Qt6::Test)
+add_test(NAME apps COMMAND test_apps)
+add_executable(test_placement tests/test_placement.cpp)
+target_link_libraries(test_placement PRIVATE underdeck_core Qt6::Test)
+add_test(NAME placement COMMAND test_placement)
+add_executable(test_actions tests/test_actions.cpp src/app/actions.cpp)
+target_link_libraries(test_actions PRIVATE underdeck_core Qt6::Test)
+add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
+foreach(name obs countdown)
+    add_executable(test_${name} tests/test_${name}.cpp)
+    target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
+    add_test(NAME ${name} COMMAND test_${name})
+endforeach()
 add_executable(test_players tests/test_players.cpp)
 target_link_libraries(test_players PRIVATE underdeck_core Qt6::Test)
 find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)

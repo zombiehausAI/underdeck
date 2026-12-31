@@ -14,6 +14,8 @@ class Volume : public QObject {
     Q_PROPERTY(bool muted READ muted NOTIFY changed)
     Q_PROPERTY(QString output READ output NOTIFY changed)
     Q_PROPERTY(QVariantList outputs READ outputs NOTIFY changed)
+    Q_PROPERTY(bool micReady READ micReady NOTIFY changed)
+    Q_PROPERTY(bool micMuted READ micMuted NOTIFY changed)
 
 public:
     explicit Volume(QObject *parent = nullptr);
@@ -26,6 +28,10 @@ public:
 
     QVariantList outputs() const { return m_outputs; } // each: name, label, current
 
+    bool micReady() const { return !m_source.isEmpty(); }
+    bool micMuted() const { return m_micMuted; }
+
+    Q_INVOKABLE void toggleMic(); // the default microphone
     Q_INVOKABLE void setLevel(double level);
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void setOutput(const QString &name);
@@ -37,6 +43,7 @@ private:
     static void onState(pa_context *context, void *self);
     static void onEvent(pa_context *context, pa_subscription_event_type_t, uint32_t, void *self);
     static void onSink(pa_context *context, const pa_sink_info *info, int end, void *self);
+    static void onSource(pa_context *context, const pa_source_info *info, int end, void *self);
     static void onServer(pa_context *context, const pa_server_info *info, void *self);
     void connectToServer();
     void disconnectFromServer();
@@ -50,4 +57,6 @@ private:
     pa_cvolume m_channels{};
     double m_level = 0;
     bool m_muted = false;
+    QString m_source;
+    bool m_micMuted = false;
 };

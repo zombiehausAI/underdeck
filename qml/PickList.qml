@@ -1,10 +1,12 @@
 import QtQuick
 
-// Every output device, to pick one from. A tap outside the list closes it.
+// A list to pick one thing from: output devices, OBS scenes. A tap outside closes it.
 Item {
     id: picker
 
     required property Theme theme
+    property var model
+    signal picked(string name)
 
     visible: false
 
@@ -36,7 +38,7 @@ Item {
             spacing: 12
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: volume.outputs
+            model: picker.model
 
             delegate: Rectangle {
                 id: row
@@ -67,7 +69,7 @@ Item {
 
                     anchors.fill: parent
                     onClicked: {
-                        volume.setOutput(row.modelData.name);
+                        picker.picked(row.modelData.name);
                         picker.visible = false;
                     }
                 }

@@ -47,10 +47,11 @@ void Volume::onState(pa_context *context, void *self) {
     if (state == PA_CONTEXT_READY) {
         pa_context_set_subscribe_callback(context, &Volume::onEvent, self);
         release(pa_context_subscribe(context,
-            pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SERVER), nullptr, nullptr));
+            pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SOURCE | PA_SUBSCRIPTION_MASK_SERVER), nullptr, nullptr));
         volume->refresh();
     } else if (state == PA_CONTEXT_FAILED || state == PA_CONTEXT_TERMINATED) {
         volume->m_current.clear();
+        volume->m_source.clear();
         emit volume->changed();
         volume->m_retry.start();
     }
@@ -72,6 +73,13 @@ void Volume::onServer(pa_context *context, const pa_server_info *info, void *sel
     volume->m_current = QString::fromUtf8(info->default_sink_name);
     volume->m_found.clear();
     release(pa_context_get_sink_info_list(context, &Volume::onSink, self));
+    // Without a microphone the default source is an output's monitor, which is not one.
+    const QString source = QString::fromUtf8(info->default_source_name);
+    if (source.isEmpty() || source.endsWith(QLatin1String(".monitor"))) {
+        volume->m_source.clear();
+    } else {
+        release(pa_context_get_source_info_by_name(context, source.toUtf8(), &Volume::onSource, self));
+    }
 }
 
 void Volume::onSink(pa_context *, const pa_sink_info *info, int end, void *self) {
@@ -91,6 +99,25 @@ void Volume::onSink(pa_context *, const pa_sink_info *info, int end, void *self)
         volume->m_level = double(pa_cvolume_max(&info->volume)) / PA_VOLUME_NORM;
         volume->m_muted = info->mute;
     }
+}
+
+void Volume::onSource(pa_context *, const pa_source_info *info, int end, void *self) {
+    auto *volume = static_cast<Volume *>(self);
+    if (end || !info) {
+        return;
+    }
+    volume->m_source = QString::fromUtf8(info->name);
+    volume->m_micMuted = info->mute;
+    emit volume->changed();
+}
+
+void Volume::toggleMic() {
+    if (!micReady()) {
+        return;
+    }
+    m_micMuted = !m_micMuted;
+    release(pa_context_set_source_mute_by_name(m_context, m_source.toUtf8(), m_micMuted, nullptr, nullptr));
+    emit changed();
 }
 
 void Volume::setLevel(double level) {

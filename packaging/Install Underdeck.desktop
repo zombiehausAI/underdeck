@@ -1,0 +1,9 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Type=Application
+Name=Install Underdeck
+Comment=Install for your user; no password needed
+Exec=sh -c "exec \\"\\$(dirname \\"\\$1\\")/underdeck.sh\\" click" sh %k
+Icon=system-software-install
+Terminal=false
+Categories=Utility;

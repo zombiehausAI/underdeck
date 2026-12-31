@@ -16,13 +16,14 @@ ColumnLayout {
         spacing: 12
 
         Repeater {
-            model: monitor.ids
+            model: monitor.ids.concat("timer", "obs", "actions")
 
             Choice {
                 required property string modelData
 
                 theme: page.theme
-                label: monitor.readings[modelData].name
+                label: ({ actions: "Quick actions", timer: "Timer", obs: "OBS" })[modelData]
+                    ?? monitor.readings[modelData].name
                 on: look.values["hide." + modelData] !== true
                 onTapped: look.set("hide." + modelData, on)
             }

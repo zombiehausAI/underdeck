@@ -40,7 +40,7 @@ Rectangle {
         id: text
 
         anchors.centerIn: parent
-        width: Math.min(implicitWidth, parent.width - 40)
+        width: Math.min(implicitWidth, parent.width - Math.min(40, parent.width * 0.2))
         text: button.label
         elide: Text.ElideRight
         color: button.ink

@@ -45,6 +45,21 @@ install_package() {
   echo "Underdeck $version is installed. It is in your application menu."
 }
 
+# Installing by clicking: say how it went, and start the program when it worked.
+click_install() {
+  local log
+  log="$(mktemp)"
+  if install_package >"$log" 2>&1; then
+    rm -f "$log"
+    setsid "$prefix/bin/underdeck" >/dev/null 2>&1 &
+  else
+    local message="Underdeck could not be installed. Details: $log"
+    kdialog --error "$message" 2>/dev/null || zenity --error --text="$message" 2>/dev/null ||
+      notify-send "Underdeck" "$message" 2>/dev/null || echo "$message" >&2
+    return 1
+  fi
+}
+
 rollback() {
   local current earlier
   current="$(readlink "$base/current")"
@@ -67,6 +82,7 @@ uninstall() {
 
 case "${1:-install}" in
   install) install_package ;;
+  click) click_install ;;
   rollback) rollback ;;
   uninstall) uninstall "${2:-}" ;;
   *) echo "Usage: ./underdeck.sh [install | rollback | uninstall [--purge]]" >&2; exit 2 ;;

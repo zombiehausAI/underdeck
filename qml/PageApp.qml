@@ -105,6 +105,20 @@ ColumnLayout {
 
     Setting {
         theme: page.theme
+        title: "OBS"
+
+        Label {
+            theme: page.theme
+            Layout.fillWidth: true
+            text: obs.help || (obs.connected ? "Connected." : "Waiting for OBS to start.")
+            color: "#a9abb6"
+            opacity: 1
+            font.pixelSize: 24
+        }
+    }
+
+    Setting {
+        theme: page.theme
         title: "Underdeck"
 
         Choice {

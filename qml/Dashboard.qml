@@ -10,7 +10,8 @@ Item {
     readonly property real zoom: wide ? Math.min(width / 2560, height / 720) : Math.min(width / 720, height / 2560)
     // Through a string, so that the tiles are rebuilt only when the list really changes.
     readonly property string tileKey: (games.running.name ? ["game"] : [])
-        .concat(monitor.ids, plugins.active.map(id => "plugin-" + id))
+        .concat(monitor.ids, plugins.active.map(id => "plugin-" + id), "timer",
+                obs.connected ? "obs" : [], "actions")
         .filter(id => look.values["hide." + id] !== true).join(" ")
     readonly property var tiles: tileKey ? tileKey.split(" ") : []
     readonly property var rects: Layouts.rects(skin.style, wide, stage.width, stage.height, tiles)
@@ -92,8 +93,9 @@ Item {
                 name: modelData
                 Loader {
                     anchors.fill: parent
-                    sourceComponent: modelData === "game" ? gameTile
-                        : modelData.startsWith("plugin-") ? pluginTile : statTile
+                    sourceComponent: modelData.startsWith("plugin-") ? pluginTile
+                        : ({ game: gameTile, actions: actionsTile, timer: timerTile, obs: obsTile })[modelData]
+                        ?? statTile
                 }
 
                 Component {
@@ -112,6 +114,25 @@ Item {
                         theme: skin
                         plugin: plugins.find(modelData.slice(7))
                     }
+                }
+                Component {
+                    id: timerTile
+
+                    TimerTile { theme: skin }
+                }
+                Component {
+                    id: obsTile
+
+                    ObsTile {
+                        theme: skin
+                        onPickScene: scenes.visible = true
+                        onPickReplay: replays.visible = true
+                    }
+                }
+                Component {
+                    id: actionsTile
+
+                    ActionsTile { theme: skin }
                 }
                 Component {
                     id: gameTile
@@ -133,10 +154,9 @@ Item {
             Btn {
                 theme: skin
                 fixed: true
-                label: "Games"
+                label: "Launch"
                 onTapped: {
-                    games.refresh();
-                    gameList.visible = true;
+                    launcher.open();
                 }
             }
 
@@ -224,18 +244,41 @@ Item {
             anchors.margins: 16
         }
 
-        GameList {
-            id: gameList
+        LaunchList {
+            id: launcher
 
             theme: skin
             anchors.fill: parent
         }
 
-        OutputList {
+        PickList {
             id: outputs
 
             theme: skin
             anchors.fill: parent
+            model: volume.outputs
+            onPicked: name => volume.setOutput(name)
+        }
+
+        PickList {
+            id: replays
+
+            theme: skin
+            anchors.fill: parent
+            model: [30, 60, 300, 600].map(seconds => ({ name: String(seconds), current: obs.replaying
+                    && obs.replaySeconds === seconds, label: "Keep the last "
+                    + (seconds < 60 ? seconds + " seconds" : seconds === 60 ? "minute" : seconds / 60 + " minutes") }))
+                .concat(obs.replaying ? [{ name: "0", current: false, label: "Turn replay off" }] : [])
+            onPicked: name => obs.keepReplay(Number(name))
+        }
+
+        PickList {
+            id: scenes
+
+            theme: skin
+            anchors.fill: parent
+            model: obs.scenes
+            onPicked: name => obs.setScene(name)
         }
     }
 }

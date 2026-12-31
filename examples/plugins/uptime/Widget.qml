@@ -10,8 +10,10 @@ Rectangle {
     radius: theme.corner * 0.75
     color: theme.card
 
+    // The user chooses the tile's size, so the text follows its height.
     Column {
         anchors.centerIn: parent
+        scale: Math.min(1, (widget.height - 8) / height, (widget.width - 16) / width)
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter

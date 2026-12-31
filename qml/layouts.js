@@ -4,12 +4,25 @@
 // 2560x720 wide, 720x2560 tall. The user's own moves and sizes are applied on top.
 
 function column(out, ids, x, y, w, h, columns, gap) {
+    // Rows of buttons need the column's whole width, so they get rows of their own at the foot.
+    for (const name of ["actions", "obs"]) {
+        if (ids.indexOf(name) >= 0) {
+            const foot = 112;
+            out[name] = [x, y + h - foot, w, foot];
+            ids = ids.filter(id => id !== name);
+            h -= foot + Math.max(gap, 12);
+        }
+    }
+    // Rather more columns than tiles too short to read.
+    const height = count => (h - gap * (Math.ceil(ids.length / count) - 1)) / Math.ceil(ids.length / count);
+    while (height(columns) < 80 && columns < Math.floor(w / 260))
+        columns++;
     const rows = Math.ceil(ids.length / columns);
     ids.forEach((id, i) => {
         const alone = columns === 2 && ids.length % 2 === 1 && i === ids.length - 1;
         const width = alone ? w : (w - gap * (columns - 1)) / columns;
-        const height = (h - gap * (rows - 1)) / rows;
-        out[id] = [x + (i % columns) * (width + gap), y + Math.floor(i / columns) * (height + gap), width, height];
+        const tall = height(columns);
+        out[id] = [x + (i % columns) * (width + gap), y + Math.floor(i / columns) * (tall + gap), width, tall];
     });
 }
 
@@ -30,7 +43,7 @@ function aurora(W, H, ids) {
     const side = W - 860, w = side - 788;
     const out = { art: [40, 40, H - 80, H - 80], clock: [side, 40, 340, 100], menu: [side + 340, 52, 480, 72] };
     media(out, H + 20, w - (H - 720), [[40, 72], [145, 160], [325, 80], [430, 132], [590, 90]]);
-    column(out, ids, side, 152, 820, H - 192, ids.length > 8 ? 3 : 2, 16);
+    column(out, ids, side, 152, 820, H - 192, ids.filter(id => id !== "actions" && id !== "obs").length > 8 ? 3 : 2, 16);
     return out;
 }
 

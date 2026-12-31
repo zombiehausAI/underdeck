@@ -22,6 +22,7 @@ public:
     Q_INVOKABLE void launch(const QString &id);
 
 signals:
+    void launching(); // just before a program is started
     void runningChanged();
     void libraryChanged();
 

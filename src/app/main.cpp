@@ -1,6 +1,11 @@
+#include "app/actions.h"
 #include "app/control.h"
+#include "app/countdown.h"
+#include "app/placer.h"
 #include "app/setup.h"
 #include "app/updater.h"
+#include "apps/apps.h"
+#include "obs/obs.h"
 #include "app/shellwindow.h"
 #include "audio/volume.h"
 #include "games/games.h"
@@ -85,6 +90,13 @@ int main(int argc, char *argv[]) {
     QObject::connect(&control, &Control::fahrenheitChanged, &monitor,
                      [&] { monitor.setFahrenheit(control.fahrenheit()); });
 
+    Actions actions;
+    Countdown countdown;
+    QObject::connect(&countdown, &Countdown::done, &actions, &Actions::announceTimer);
+    const QString obsSettings = "/obs-studio/plugin_config/obs-websocket/config.json";
+    Obs obs({QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + obsSettings,
+             QDir::homePath() + "/.var/app/com.obsproject.Studio/config" + obsSettings});
+    Apps apps;
     Setup setup;
     Updater updater;
     QObject::connect(&updater, &Updater::installed, &control, [&](const QString &program) {
@@ -94,6 +106,11 @@ int main(int argc, char *argv[]) {
     });
     const auto prepare = [&](QQuickView *view) {
         view->engine()->addImageProvider(QStringLiteral("cover"), new CoverProvider(&cover));
+        view->engine()->addImageProvider(QStringLiteral("icon"), new IconProvider);
+        view->rootContext()->setContextProperty(QStringLiteral("apps"), &apps);
+        view->rootContext()->setContextProperty(QStringLiteral("desktop"), &actions);
+        view->rootContext()->setContextProperty(QStringLiteral("countdown"), &countdown);
+        view->rootContext()->setContextProperty(QStringLiteral("obs"), &obs);
         QQmlContext *context = view->rootContext();
         context->setContextProperty(QStringLiteral("media"), &players);
         context->setContextProperty(QStringLiteral("cover"), &cover);
@@ -163,6 +180,10 @@ int main(int argc, char *argv[]) {
             });
         }
     }
+
+    Placer placer([&] { return window ? window->screen() : nullptr; });
+    QObject::connect(&apps, &Apps::launching, &placer, &Placer::prepare);
+    QObject::connect(&games, &Games::launching, &placer, &Placer::prepare);
 
     if (single) {
         updater.start();

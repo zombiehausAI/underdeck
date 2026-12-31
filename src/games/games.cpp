@@ -41,6 +41,7 @@ void Games::look() {
 void Games::launch(const QString &id) {
     static const QRegularExpression digits(QStringLiteral("^\\d+$"));
     if (digits.match(id).hasMatch()) {
+        emit launching();
         QProcess::startDetached(QStringLiteral("xdg-open"), {"steam://rungameid/" + id});
     }
 }
