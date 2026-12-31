@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.7 LANGUAGES CXX)
+project(underdeck VERSION 0.1.8 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -36,6 +36,7 @@ add_library(underdeck_core STATIC
     src/games/gamemode.cpp
     src/extras/todos.cpp
     src/extras/pads.cpp
+    src/app/brightness.cpp
     src/audio/miclevel.cpp
     src/games/downloads.cpp
     src/sensors/drives.cpp

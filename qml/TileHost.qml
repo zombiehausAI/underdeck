@@ -19,7 +19,7 @@ Item {
                 spectrum: spectrumTile, clocks: clockTile, todo: todoTile, photos: photoTile,
                 updates: updatesTile, sounds: soundTile, shortcuts: padTile, shortcuts2: padTile,
                 shortcuts3: padTile, audio: audioTile, downloads: downloadTile, power: powerTile,
-                drives: driveTile })[host.kind]
+                drives: driveTile, brightness: brightnessTile })[host.kind]
             ?? statTile
     }
 
@@ -148,6 +148,11 @@ Item {
             empty: "No drives"
             onOpen: pluginScreen.ask("drives")
         }
+    }
+    Component {
+        id: brightnessTile
+
+        BrightnessTile { theme: host.theme }
     }
     Component {
         id: powerTile

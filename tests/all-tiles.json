@@ -32,5 +32,7 @@
  "hide.power": false,
  "page.power": 1,
  "hide.drives": false,
- "page.drives": 1
+ "page.drives": 1,
+ "hide.brightness": false,
+ "page.brightness": 1
 }

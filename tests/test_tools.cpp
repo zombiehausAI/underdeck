@@ -1,6 +1,7 @@
 #include "extras/clocks.h"
 #include "extras/photos.h"
 #include "extras/sounds.h"
+#include "app/brightness.h"
 #include "extras/sysupdates.h"
 #include "extras/todos.h"
 
@@ -13,6 +14,18 @@ class ToolsTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void readsWhatDdcutilSays() {
+        const QByteArray detect = "Display 1\n   I2C bus:          /dev/i2c-5\n"
+                                  "   DRM connector:    card1-HDMI-A-1\n\n"
+                                  "Display 2\n   I2C bus: /dev/i2c-8\n   DRM_connector:  card1-DP-1\n";
+        QCOMPARE(ddcBus(detect, "HDMI-A-1"), 5);
+        QCOMPARE(ddcBus(detect, "DP-1"), 8);
+        QCOMPARE(ddcBus(detect, "DP-2"), -1);
+        QCOMPARE(ddcShare("VCP 10 C 90 100\n"), 0.9);
+        QCOMPARE(ddcShare("VCP 10 ERR\n"), -1.0);
+        QCOMPARE(ddcShare(""), -1.0);
+    }
+
     void opensWhatCanInstallUpdates() {
         const auto only = [](const QString &name) { return [name](const QString &tool) { return tool == name; }; };
         QCOMPARE(updateWindow(only("arch-ui")), QStringList({"arch-ui", "--screen", "updates"}));

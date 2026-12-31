@@ -87,6 +87,9 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   what Steam writes down, which lags the Steam window.
 - **Storage:** every drive's filesystems, how full each is and the drive's temperature. Tap
   one to put it on the Disk card instead of `/` (also under Customise, Sensors).
+- **Screen brightness:** the backlight of the screen the dashboard is on, never below 10 %.
+  It uses KDE's brightness control, or `ddcutil` on other desktops, if your user may reach the
+  screen with it.
 - **Power:** sleep, restart, shut down and log out. Each has to be held.
 - **Volume for every program:** the mixer button beside the system volume opens a fader and a
   mute button for each program that is making sound.

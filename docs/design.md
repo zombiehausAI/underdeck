@@ -43,7 +43,7 @@ Not built yet:
   the first that can be offered to an installed copy.
 - Installing by clicking, and its offer to add packages, have not been tried by hand.
 - OpenRGB profiles and effects.
-- The gasp controller, put off by the owner; see [its plan](gasp-controller.md).
+- The gasp plugin, on the back burner while gasp is rewritten; see [its plan](gasp-controller.md).
 - Everything under "Later" other than the above.
 
 ## Choices
@@ -206,6 +206,9 @@ and the power buttons have not been pressed. Three shortcut pads rather than any
 each is an ordinary tile. No key presses into other programs, which Wayland does not allow
 in one way that works everywhere.
 
+Screen brightness is a tile (2026-12-31), through KDE's brightness service or `ddcutil`. A
+change through KDE was checked on the Edge; the `ddcutil` route only as far as reading.
+
 Also built the same day: the user picks which drive the Disk card shows; the updates tile opens
 Arch Control or Discover when updates wait; and one text-size setting (85 to 145 %) scales
 every size of text, held back where a tile has no more height. Large text has only been checked
@@ -223,9 +226,9 @@ turned off, costs nothing while off, and ships only when it is finished.
   processes, controller and mouse batteries, frame rate of the running game.
 - **Tools:** notes, to-do list. The owner does not want a timer.
 - **Devices:** brightness of the Edge, RGB lights (OpenRGB), Home Assistant.
-- **Broadcasting:** a page that runs a show on `gaspd`, the gasp streaming daemon. It needs
-  changes in gasp first. Not to be started until the owner asks; see
-  [the plan](gasp-controller.md).
+- **Broadcasting:** a page that runs a show on `gaspd`, the gasp streaming daemon. On the back
+  burner while gasp is rewritten in C++ and Qt, with its API in the daemon. Not to be started
+  until the owner asks; see [the plan](gasp-controller.md).
 - **Screen:** photo frame, dimming by schedule.
 - **More hardware:** Intel GPUs.
 

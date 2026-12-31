@@ -1,7 +1,8 @@
 # gasp controller for the Edge (plan)
 
-Part of the implementation plan, put off by the owner: nothing is built, and it is not to be
-started until asked for. Based on reading gasp at `fa59b10` (1.1.1).
+On the back burner: nothing is built, and it is not to be started until asked for. The owner
+is rewriting gasp in C++ and Qt, and the API will live entirely in the daemon. What follows
+was based on reading the old gasp at `fa59b10` (1.1.1), so check it against the rewrite first.
 
 ## Goal
 

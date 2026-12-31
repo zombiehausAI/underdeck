@@ -6,7 +6,8 @@
 // Tiles that only show once they are asked for, under Customise, Panels.
 var optional = ["processes", "calendar", "clocks", "todo", "photos", "spectrum", "updates", "sounds",
                 "notes", "home", "friends", "rgb", "shortcuts", "shortcuts2", "shortcuts3",
-                "audio", "downloads", "power", "drives"];
+                "audio", "downloads", "power", "drives",
+                "brightness"];
 // Of those, the ones ConnectedTile draws.
 var connected = ["notes", "home", "friends", "rgb"];
 
@@ -93,7 +94,8 @@ var names = { media: "Media", clock: "Clock", game: "Game", actions: "Quick acti
     photos: "Photo frame", updates: "System updates", sounds: "Sound board", notes: "Notes",
     home: "Home Assistant", friends: "Steam friends", rgb: "RGB lights",
     shortcuts: "Shortcuts", shortcuts2: "Shortcuts 2", shortcuts3: "Shortcuts 3",
-    audio: "Audio devices", downloads: "Downloads", power: "Power", drives: "Storage" };
+    audio: "Audio devices", downloads: "Downloads", power: "Power", drives: "Storage",
+    brightness: "Screen brightness" };
 
 function tileName(id, readings) {
     return names[id] ?? (id.startsWith("plugin-") ? id.slice(7) : readings[id]?.name ?? id);

@@ -69,7 +69,7 @@ Rectangle {
 
         Item {
             Name { x: 26; y: 16; width: parent.width - 52 }
-            Value { x: 26; y: parent.height / 2 - height / 2 - 2 }
+            Value { id: figure; x: 26; y: parent.height / 2 - height / 2 - 2 }
             Detail { x: 26; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; width: parent.width - 52 }
 
             Graph {
@@ -79,18 +79,18 @@ Rectangle {
                 tone: tile.tone
                 anchors.right: parent.right
                 anchors.rightMargin: 20
-                width: parent.width * 0.46
+                width: Math.max(0, Math.min(parent.width * 0.46, parent.width - figure.width - 62))
                 y: 56
                 height: Math.max(0, parent.height - 106)
             }
 
             Rectangle {
-                visible: tile.kind === "bar"
+                visible: tile.kind === "bar" && width >= 48
                 opacity: tile.theme.alpha("graphs")
                 anchors.right: parent.right
                 anchors.rightMargin: 26
                 y: parent.height / 2
-                width: parent.width * 0.44
+                width: Math.max(0, Math.min(parent.width * 0.44, parent.width - figure.width - 68))
                 height: 10
                 radius: 5
                 color: tile.theme.rail

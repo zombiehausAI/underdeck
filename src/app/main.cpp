@@ -1,4 +1,5 @@
 #include "app/actions.h"
+#include "app/brightness.h"
 #include "app/control.h"
 #include "app/placer.h"
 #include "app/setup.h"
@@ -152,6 +153,14 @@ int main(int argc, char *argv[]) {
         QProcess::startDetached(program, {});
         app.quit();
     });
+    // Without a window, as in a preview, an Edge is assumed if there is one.
+    std::function<QScreen *()> dashboardScreen;
+    Brightness brightness([&dashboardScreen] {
+        const QScreen *screen = dashboardScreen ? dashboardScreen() : nullptr;
+        return screen ? Brightness::Screen{screen->model(), screen->name()}
+                      : Brightness::Screen{QStringLiteral("XENEON EDGE"), {}};
+    });
+
     const auto prepare = [&](QQuickView *view) {
         view->engine()->addImageProvider(QStringLiteral("cover"), new CoverProvider(&cover));
         view->engine()->addImageProvider(QStringLiteral("icon"), new IconProvider);
@@ -179,6 +188,7 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("todos"), &todos);
         context->setContextProperty(QStringLiteral("pads"), &pads);
         context->setContextProperty(QStringLiteral("mic"), &mic);
+        context->setContextProperty(QStringLiteral("brightness"), &brightness);
         context->setContextProperty(QStringLiteral("drives"), &drives);
         context->setContextProperty(QStringLiteral("downloads"), &downloads);
         context->setContextProperty(QStringLiteral("notes"), &notes);
@@ -254,6 +264,8 @@ int main(int argc, char *argv[]) {
             });
         }
     }
+
+    dashboardScreen = [&window] { return window ? window->screen() : nullptr; };
 
     Placer placer([&] { return window ? window->screen() : nullptr; });
     QObject::connect(&apps, &Apps::launching, &placer, &Placer::prepare);
