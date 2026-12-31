@@ -8,15 +8,15 @@ Status: approved by the owner and largely built; see "Built so far".
 
 ## Built so far (2026-12-30)
 
-Built: the focus-free window, media with system and per-player volume, the system monitor, the
+Built: the focus-free window, media with system, per-player and per-program volume, the system monitor, the
 three styles, the Customise panel with move and resize, saved looks, first-run setup (screen
 and touch), tray and autostart, install from source, Steam recognition and launching, plugins
 with Python backends, the application launcher (which opens programs on the main screen),
 quick actions (microphone, stay awake, do not disturb, lock, screenshot), OBS controls, a full-screen OBS view (preview, scenes, sources, audio mixer, studio mode, profiles, statistics), weather, night dimming, swipeable tile pages, updates from GitHub, and the tar package that carries Qt.
 
 Not built yet:
-- A first release: the package has only been built for trial, and no update has been installed
-  from GitHub.
+- No update has been installed from GitHub yet: `v0.1.0` is released, so the next release is
+  the first that can be offered to an installed copy.
 - Offering to add missing system packages. Installing by clicking has not been tried by hand.
 - Renaming fans and choosing the GPU.
 - GameMode and hand-added games, Steam friends and achievements.

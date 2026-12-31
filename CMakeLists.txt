@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.0 LANGUAGES CXX)
+project(underdeck VERSION 0.1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,6 +22,8 @@ add_library(underdeck_core STATIC
     src/weather/forecast.cpp
     src/weather/weather.cpp
     src/app/screens.cpp
+    src/audio/appvolumes.cpp
+    src/audio/streams.cpp
     src/audio/volume.cpp
     src/games/games.cpp
     src/games/steam.cpp
@@ -86,7 +88,7 @@ add_test(NAME placement COMMAND test_placement)
 add_executable(test_actions tests/test_actions.cpp src/app/actions.cpp)
 target_link_libraries(test_actions PRIVATE underdeck_core Qt6::Test)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
-foreach(name obs obsstudio weather)
+foreach(name obs obsstudio streams weather)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
     add_test(NAME ${name} COMMAND test_${name})

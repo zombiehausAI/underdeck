@@ -6,6 +6,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSettings>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QWebSocket>
@@ -66,7 +67,7 @@ private slots:
                 const QJsonObject message = QJsonDocument::fromJson(text.toUtf8()).object();
                 const QJsonObject d = message.value("d").toObject();
                 const int op = message.value("op").toInt();
-                if (op == 1) {
+                if (op == 1 || op == 3) { // real OBS answers a change of subscriptions the same way
                     send(client, 2, {});
                 } else if (op == 6) {
                     const QString type = d.value("requestType").toString();
@@ -111,6 +112,15 @@ private slots:
         send(client, 5, {{"eventType", "InputVolumeMeters"}, {"eventData", QJsonObject{{"inputs",
             QJsonArray{QJsonObject{{"inputName", "Mic"}, {"inputLevelsMul", QJsonArray{channel}}}}}}}});
         QTRY_COMPARE(mixer.levels().value("Mic").toDouble(), 0.0);
+        // Silence lets the meter fall gently rather than drop.
+        send(client, 5, {{"eventType", "InputVolumeMeters"}, {"eventData", QJsonObject{{"inputs",
+            QJsonArray{QJsonObject{{"inputName", "Mic"}, {"inputLevelsMul", QJsonArray{}}}}}}}});
+        QTRY_COMPARE(mixer.levels().value("Mic").toDouble(), -1.5);
+
+        // Asking for levels must not start everything over, or the strips blink.
+        QSignalSpy rebuilt(&mixer, &ObsMixer::inputsChanged);
+        QTest::qWait(300);
+        QCOMPARE(rebuilt.count(), 0);
 
         studio.showSource(2, true);
         QTRY_VERIFY(asked.contains("SetSceneItemEnabled"));

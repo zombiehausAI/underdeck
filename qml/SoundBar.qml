@@ -7,6 +7,7 @@ RowLayout {
 
     required property Theme theme
     signal pickOutput()
+    signal openMixer()
 
     spacing: 24
     visible: volume.ready
@@ -25,6 +26,13 @@ RowLayout {
         value: Math.min(1, volume.level)
         opacity: (volume.muted ? 0.35 : 1) * sound.theme.alpha("sliders")
         onMoved: at => volume.setLevel(at)
+    }
+
+    // A volume for each program.
+    Btn {
+        theme: sound.theme
+        icon: "M5 3h2v10h2v4H7v4H5v-4H3v-4h2zM11 3h2v4h2v4h-2v10h-2V11H9V7h2zM17 3h2v10h2v4h-2v4h-2v-4h-2v-4h2z"
+        onTapped: sound.openMixer()
     }
 
     Btn {

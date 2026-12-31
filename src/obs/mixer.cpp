@@ -96,7 +96,7 @@ void ObsMixer::read(const QString &type, const QJsonObject &data, const QString 
         remove(data.value("oldInputName").toString());
         ask(name);
     } else if (type == u"InputVolumeMeters") {
-        m_levels.clear();
+        QVariantMap levels;
         for (const QJsonValue &value : data.value("inputs").toArray()) {
             const QJsonObject input = value.toObject();
             double peak = 0;
@@ -104,8 +104,12 @@ void ObsMixer::read(const QString &type, const QJsonObject &data, const QString 
             for (const QJsonValue &channel : input.value("inputLevelsMul").toArray()) {
                 peak = std::max(peak, channel.toArray().at(1).toDouble());
             }
-            m_levels.insert(input.value("inputName").toString(), peak > 0 ? 20 * std::log10(peak) : -100.0);
+            const QString one = input.value("inputName").toString();
+            const double now = peak > 0 ? 20 * std::log10(peak) : -100.0;
+            // Up at once, down gently: 1.5 dB an event is 30 dB a second, or the bar flickers.
+            levels.insert(one, std::max(now, m_levels.value(one, -100.0).toDouble() - 1.5));
         }
+        m_levels = levels;
         emit levelsChanged();
     }
 }

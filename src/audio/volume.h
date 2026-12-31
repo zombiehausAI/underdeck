@@ -36,8 +36,11 @@ public:
     Q_INVOKABLE void toggleMute();
     Q_INVOKABLE void setOutput(const QString &name);
 
+    pa_context *context() const { return m_context; } // for the other parts of the audio support
+
 signals:
     void changed();
+    void serverChanged(); // connected, lost, or something there is different
 
 private:
     static void onState(pa_context *context, void *self);

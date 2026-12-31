@@ -26,13 +26,24 @@ ColumnLayout {
         boundsBehavior: Flickable.StopAtBounds
         model: obsMixer.inputs
 
-        delegate: ObsFader {
+        // The fader follows the cube root of the volume, as the one in OBS does, so that the
+        // quiet end has room.
+        delegate: Fader {
+            id: fader
+
             required property string modelData
+            readonly property var input: obsMixer.state[modelData] ?? ({})
 
             theme: panel.theme
             name: modelData
+            muted: input.muted === true
+            value: Math.cbrt(input.volume ?? 0)
+            peak: obsMixer.levels[modelData] ?? -100
+            reading: fader.position > 0 ? (input.db ?? 0).toFixed(0) + " dB" : "Off"
             width: 150
             height: ListView.view.height
+            onMoved: to => obsMixer.setVolume(modelData, to * to * to)
+            onMuteTapped: obsMixer.toggleMute(modelData)
         }
     }
 }

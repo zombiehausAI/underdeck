@@ -86,7 +86,7 @@ void Obs::read(const QString &text) {
             identify.insert("authentication", hashed(secret + challenge.value("challenge").toString()));
         }
         send(1, identify);
-    } else if (op == 2) { // Identified
+    } else if (op == 2 && !m_connected) { // Identified; sent again after every listenToLevels
         m_connected = true;
         m_retry.stop();
         emit changed();

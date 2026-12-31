@@ -61,6 +61,8 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
 
 - **Customise:** style, background (your own picture or video), colours, transparency,
   fonts, and moving or resizing every part.
+- **Volume for every program:** the mixer button beside the system volume opens a fader and a
+  mute button for each program that is making sound.
 - **Launch:** your recently played Steam games and your installed applications, with
   favourites first. What you start opens on your main screen, not the Edge (KDE, Sway and
   Hyprland). A running game appears among the stats.

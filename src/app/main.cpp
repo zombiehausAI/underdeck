@@ -9,6 +9,7 @@
 #include "obs/studio.h"
 #include "weather/weather.h"
 #include "app/shellwindow.h"
+#include "audio/appvolumes.h"
 #include "audio/volume.h"
 #include "games/games.h"
 #include "media/cover.h"
@@ -72,6 +73,7 @@ int main(int argc, char *argv[]) {
     QObject::connect(&control, &Control::coversChanged, &cover, [&] { cover.setAllowNetwork(control.covers()); });
     Players players;
     Volume volume;
+    AppVolumes appVolumes(volume);
     const LibChips chips;
     Monitor monitor(chips);
     Games games(QDir::homePath() + "/.local/share/Steam");
@@ -120,6 +122,7 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("media"), &players);
         context->setContextProperty(QStringLiteral("cover"), &cover);
         context->setContextProperty(QStringLiteral("volume"), &volume);
+        context->setContextProperty(QStringLiteral("appVolumes"), &appVolumes);
         context->setContextProperty(QStringLiteral("monitor"), &monitor);
         context->setContextProperty(QStringLiteral("look"), &look);
         context->setContextProperty(QStringLiteral("app"), &control);

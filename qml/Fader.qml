@@ -1,17 +1,19 @@
 import QtQuick
 
-// One input: level meter, fader and mute. The fader follows the cube root of the volume, as
-// the one in OBS does, so that the quiet end has room.
+// A tall strip with a name, a fader and a mute button, and a level meter where there is one.
 Rectangle {
     id: strip
 
     required property Theme theme
     required property string name
-    readonly property var input: obsMixer.state[name] ?? ({})
-    readonly property bool muted: input.muted === true
-    readonly property real peak: obsMixer.levels[name] ?? -100
-    property real held: -1 // where the finger is, while it is down
-    readonly property real position: held >= 0 ? held : Math.cbrt(input.volume ?? 0)
+    property bool muted: false
+    property real value: 0        // where the handle belongs, 0 to 1
+    property real peak: NaN       // in dB; no meter without it
+    property string reading: ""   // shown on the mute button while not muted
+    property real held: -1        // where the finger is, while it is down
+    readonly property real position: held >= 0 ? held : value
+    signal moved(real to)
+    signal muteTapped()
 
     radius: 18
     color: "#1b1d26"
@@ -40,25 +42,43 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
 
-        // Meter: -60 dB at the bottom, 0 at the top.
+        // Meter: -60 dB at the bottom, 0 at the top. The colours stay where they are and the
+        // level uncovers them, as in OBS.
         Rectangle {
+            id: meter
+
+            visible: !isNaN(strip.peak)
             x: 24
             width: 14
             height: parent.height
             radius: 7
             color: "#2a2d37"
 
-            Rectangle {
+            Item {
                 anchors.bottom: parent.bottom
                 width: parent.width
                 height: parent.height * Math.max(0, Math.min(1, (strip.peak + 60) / 60))
-                radius: parent.radius
-                color: strip.muted ? "#5a5d68" : strip.peak > -9 ? "#d9483f" : strip.peak > -20 ? "#d9a441" : "#3fae6a"
+                clip: true
+
+                Repeater {
+                    model: [{ from: -60, to: -20, colour: "#3fae6a" }, { from: -20, to: -9, colour: "#d9a441" },
+                            { from: -9, to: 0, colour: "#d9483f" }]
+
+                    Rectangle {
+                        required property var modelData
+
+                        width: meter.width
+                        // Measured from the foot, which the uncovering part shares with the meter.
+                        y: parent.height - meter.height * (modelData.to + 60) / 60
+                        height: meter.height * (modelData.to - modelData.from) / 60
+                        color: strip.muted ? "#5a5d68" : modelData.colour
+                    }
+                }
             }
         }
 
         Rectangle {
-            x: 86
+            x: isNaN(strip.peak) ? (parent.width - width) / 2 : 86
             width: 10
             height: parent.height
             radius: 5
@@ -74,7 +94,7 @@ Rectangle {
         }
 
         Rectangle {
-            x: 91 - width / 2
+            x: (isNaN(strip.peak) ? parent.width / 2 : 91) - width / 2
             y: parent.height * (1 - strip.position) - height / 2
             width: 66
             height: 30
@@ -85,7 +105,7 @@ Rectangle {
         MouseArea {
             function move(at) {
                 strip.held = Math.max(0, Math.min(1, 1 - at / height));
-                obsMixer.setVolume(strip.name, strip.held * strip.held * strip.held);
+                strip.moved(strip.held);
             }
 
             anchors.fill: parent
@@ -111,7 +131,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: strip.muted ? "Muted" : strip.position > 0 ? (strip.input.db ?? 0).toFixed(0) + " dB" : "Off"
+            text: strip.muted ? "Muted" : strip.reading
             color: "#f4f4f6"
             font.family: strip.theme.font
             font.pixelSize: 24
@@ -121,7 +141,7 @@ Rectangle {
             id: tap
 
             anchors.fill: parent
-            onClicked: obsMixer.toggleMute(strip.name)
+            onClicked: strip.muteTapped()
         }
     }
 }

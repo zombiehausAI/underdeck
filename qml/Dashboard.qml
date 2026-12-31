@@ -96,7 +96,7 @@ Item {
         }
         Piece {
             name: "sound"
-            SoundBar { anchors.fill: parent; theme: skin; onPickOutput: outputs.visible = true }
+            SoundBar { anchors.fill: parent; theme: skin; onPickOutput: outputs.visible = true; onOpenMixer: appMixer.visible = true }
         }
 
         Repeater {
@@ -302,6 +302,13 @@ Item {
             anchors.fill: parent
             wide: dashboard.wide
             onPickReplay: replays.visible = true
+        }
+
+        AppMixer {
+            id: appMixer
+
+            theme: skin
+            anchors.fill: parent
         }
 
         PickList {

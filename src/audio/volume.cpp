@@ -47,18 +47,23 @@ void Volume::onState(pa_context *context, void *self) {
     if (state == PA_CONTEXT_READY) {
         pa_context_set_subscribe_callback(context, &Volume::onEvent, self);
         release(pa_context_subscribe(context,
-            pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SOURCE | PA_SUBSCRIPTION_MASK_SERVER), nullptr, nullptr));
+            pa_subscription_mask_t(PA_SUBSCRIPTION_MASK_SINK | PA_SUBSCRIPTION_MASK_SOURCE | PA_SUBSCRIPTION_MASK_SERVER
+                | PA_SUBSCRIPTION_MASK_SINK_INPUT), nullptr, nullptr));
         volume->refresh();
+        emit volume->serverChanged();
     } else if (state == PA_CONTEXT_FAILED || state == PA_CONTEXT_TERMINATED) {
         volume->m_current.clear();
         volume->m_source.clear();
         emit volume->changed();
+        emit volume->serverChanged();
         volume->m_retry.start();
     }
 }
 
 void Volume::onEvent(pa_context *, pa_subscription_event_type_t, uint32_t, void *self) {
-    static_cast<Volume *>(self)->refresh();
+    auto *volume = static_cast<Volume *>(self);
+    volume->refresh();
+    emit volume->serverChanged();
 }
 
 void Volume::refresh() {
