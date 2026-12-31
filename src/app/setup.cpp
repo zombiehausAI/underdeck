@@ -52,8 +52,10 @@ QVariantList Setup::screens() const {
 }
 
 bool Setup::needsScreen() const {
-    // Someone who chose a screen that is now unplugged is not asked again.
-    return current() < 0 && savedModel().isEmpty() && savedConnector().isEmpty();
+    // Asked once, with an Edge already marked; and where there is only one screen, only if
+    // there is no Edge. Someone whose chosen screen is now unplugged is not asked again.
+    return savedModel().isEmpty() && savedConnector().isEmpty()
+        && (current() < 0 || QGuiApplication::screens().size() > 1);
 }
 
 bool Setup::needsTouch() const {

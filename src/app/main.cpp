@@ -226,7 +226,7 @@ int main(int argc, char *argv[]) {
             setup.autoTouch();
             QObject::connect(&setup, &Setup::changed, &setup, &Setup::autoTouch, Qt::QueuedConnection);
         }
-        // Ask for a screen on first run; offer touch again only if setting it failed.
+        // Ask for a screen on first run, even with an Edge found; offer touch again only if setting it failed.
         if (single && parser.value(screen).isEmpty() && (setup.needsScreen() || setup.needsTouch())) {
             welcome = std::make_unique<QQuickView>();
             welcome->setTitle(QStringLiteral("Set up Underdeck"));

@@ -29,6 +29,11 @@ for kind in platforms wayland-shell-integration wayland-graphics-integration-cli
   wayland-decoration-client imageformats iconengines tls; do
   [[ -d "$plugins/$kind" ]] && cp -rL "$plugins/$kind" "$stage/plugins/"
 done
+# Without this one the dashboard is an ordinary window that no screen can be chosen for.
+if [[ ! -f "$stage/plugins/wayland-shell-integration/liblayer-shell.so" ]]; then
+  echo "LayerShellQt's Wayland plugin is not installed (Debian: layer-shell-qt)." >&2
+  exit 1
+fi
 # Only the Wayland and offscreen platforms are used.
 find "$stage/plugins/platforms" -type f ! -name 'libqwayland*' ! -name 'libqoffscreen*' -delete
 # KDE's image formats pull in large codec libraries; keep Qt's own.

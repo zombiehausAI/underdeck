@@ -65,6 +65,9 @@ LayerShellQt, lm_sensors, libpulse, CMake, a C++20 compiler and Python 3 for plu
 ./underdeck.sh uninstall    # remove it (--purge also removes settings)
 ```
 
+The first start asks which screen to use, with a connected Edge marked; change it later under
+Customise, App.
+
 On KDE, installing assigns a connected Edge's touchscreen to the Edge;
 `./underdeck.sh touch undo` reverses it.
 
