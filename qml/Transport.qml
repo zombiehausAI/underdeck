@@ -35,4 +35,27 @@ Row {
         enabled: transport.player !== null && transport.player.canNext
         onTapped: transport.player.next()
     }
+
+    // This player's own volume, apart from the system's.
+    Column {
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(260, transport.width - 448)
+        visible: width >= 120 && transport.player !== null && transport.player.volume >= 0
+
+        Label {
+            theme: transport.theme
+            width: parent.width
+            text: transport.player ? transport.player.name + " volume" : ""
+            color: transport.theme.dim
+            font.pixelSize: 20
+        }
+
+        Slide {
+            width: parent.width
+            height: 60
+            theme: transport.theme
+            value: transport.player ? Math.max(0, Math.min(1, transport.player.volume)) : 0
+            onMoved: at => transport.player.setVolume(at)
+        }
+    }
 }

@@ -32,6 +32,5 @@ A Python file uses the `underdeck` module that comes with the app; see its docst
 
 and reads lines such as `{"action": "tap"}`. It should exit when its input closes.
 
-For Python packages, make an environment in the plugin's folder; it is used when present:
-
-    python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+For Python packages, list them in `requirements.txt`. Once the plugin is on, Customise, Plugins
+offers to install them into a private `.venv` in the plugin's folder.

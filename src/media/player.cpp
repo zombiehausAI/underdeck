@@ -42,6 +42,17 @@ void Player::seek(qint64 milliseconds) {
     setPosition(target);
 }
 
+void Player::setVolume(double volume) {
+    if (m_volume < 0) {
+        return;
+    }
+    m_volume = std::clamp(volume, 0.0, 1.0);
+    QDBusMessage message = QDBusMessage::createMethodCall(m_service, kPath, kProperties, QStringLiteral("Set"));
+    message << kPlayer << QStringLiteral("Volume") << QVariant::fromValue(QDBusVariant(m_volume));
+    m_bus.asyncCall(message);
+    emit changed();
+}
+
 void Player::call(const QString &method, const QVariantList &arguments) {
     QDBusMessage message = QDBusMessage::createMethodCall(m_service, kPath, kPlayer, method);
     message.setArguments(arguments);
@@ -94,6 +105,9 @@ void Player::apply(const QVariantMap &values) {
         }
     };
     text("Identity", m_name);
+    if (values.contains(QStringLiteral("Volume"))) {
+        m_volume = values.value(QStringLiteral("Volume")).toDouble();
+    }
     text("PlaybackStatus", m_status);
     flag("CanGoPrevious", m_canPrevious);
     flag("CanGoNext", m_canNext);

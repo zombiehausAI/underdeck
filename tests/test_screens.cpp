@@ -17,6 +17,15 @@ private slots:
         QCOMPARE(chooseScreen({}, {}), -1);
     }
 
+    void remembersTheChosenScreen() {
+        const QList<ScreenInfo> screens{{"DP-1", "Monitor"}, {"DP-2", "Monitor"}, {"HDMI-A-1", "XENEON EDGE"}};
+        QCOMPARE(chooseScreen(screens, {}, "Monitor", "DP-2"), 1);
+        // Moved to another port: still the same model.
+        QCOMPARE(chooseScreen(screens, {}, "Monitor", "DP-9"), 0);
+        // Unplugged: wait for it, even with an Edge present.
+        QCOMPARE(chooseScreen(screens, {}, "Television", "DP-9"), -1);
+    }
+
     void aNamedConnectorWins() {
         const QList<ScreenInfo> screens{{"DP-1", "Monitor"}, {"HDMI-A-1", "XENEON EDGE"}};
         QCOMPARE(chooseScreen(screens, "DP-1"), 0);

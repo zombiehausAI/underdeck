@@ -84,6 +84,7 @@ Item {
         onLoaded: {
             item.path = Qt.binding(() => back.file);
             item.fit = Qt.binding(() => back.fit);
+            item.held = Qt.binding(() => games.running.name !== undefined);
         }
     }
 

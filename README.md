@@ -18,13 +18,15 @@ LayerShellQt, lm_sensors, libpulse, CMake, a C++20 compiler and Python 3 for plu
 ./underdeck.sh uninstall    # remove it (--purge also removes settings)
 ```
 
-On KDE, `./underdeck.sh touch` assigns the Edge's touchscreen to the Edge.
+On KDE, installing assigns a connected Edge's touchscreen to the Edge;
+`./underdeck.sh touch undo` reverses it.
 
 ## Using it
 
 - **Customise:** style, background (your own picture or video), colours, transparency,
   fonts, and moving or resizing every part.
 - **Games:** your recently played Steam games. A running game appears among the stats.
+- **First run:** without an Edge, a window asks which screen to use.
 - **Hide:** frees the screen. Use the tray icon, or start Underdeck again, to bring it back.
 
 [Writing a plugin](docs/plugins.md) · [Design](docs/design.md)

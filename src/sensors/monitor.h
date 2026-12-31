@@ -20,6 +20,7 @@ public:
     QStringList ids() const { return m_ids; }          // only what can be read
     QVariantMap readings() const { return m_readings; } // id: name, value, unit, detail, history, ceiling
     void sample();
+    void setFahrenheit(bool on) { m_fahrenheit = on; }
 
 signals:
     void idsChanged();
@@ -29,7 +30,10 @@ private:
     void add(const QString &id, const QString &name, double value, const QString &unit, const QString &detail,
              bool percent);
 
+    QString degrees(double celsius) const;
+
     const Chips &m_chips;
+    bool m_fahrenheit = false;
     QString m_root;
     QTimer m_timer;
     QElapsedTimer m_since;

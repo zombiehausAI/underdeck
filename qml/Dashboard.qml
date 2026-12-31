@@ -8,8 +8,11 @@ Item {
     readonly property bool wide: width >= height
     // Designed for the Edge; other sizes scale from these two layouts.
     readonly property real zoom: wide ? Math.min(width / 2560, height / 720) : Math.min(width / 720, height / 2560)
-    readonly property var tiles: (games.running.name ? ["game"] : []).concat(monitor.ids, plugins.active.map(id => "plugin-" + id))
-        .filter(id => look.values["hide." + id] !== true)
+    // Through a string, so that the tiles are rebuilt only when the list really changes.
+    readonly property string tileKey: (games.running.name ? ["game"] : [])
+        .concat(monitor.ids, plugins.active.map(id => "plugin-" + id))
+        .filter(id => look.values["hide." + id] !== true).join(" ")
+    readonly property var tiles: tileKey ? tileKey.split(" ") : []
     readonly property var rects: Layouts.rects(skin.style, wide, stage.width, stage.height, tiles)
     readonly property string prefix: "place." + skin.style + "." + (wide ? "wide" : "tall") + "."
     property bool arranging: false
@@ -73,7 +76,7 @@ Item {
         }
         Piece {
             name: "transport"
-            Transport { theme: skin }
+            Transport { anchors.fill: parent; theme: skin }
         }
         Piece {
             name: "sound"
@@ -203,7 +206,7 @@ Item {
 
             theme: skin
             prefix: dashboard.prefix
-            width: dashboard.wide ? 1560 : parent.width
+            width: dashboard.wide ? 1720 : parent.width
             height: dashboard.wide ? parent.height : 1500
             anchors.right: parent.right
             anchors.bottom: parent.bottom

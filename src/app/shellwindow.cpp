@@ -1,6 +1,7 @@
 #include "app/shellwindow.h"
 
 #include "app/screens.h"
+#include "app/setup.h"
 
 #include <LayerShellQt/window.h>
 #include <QGuiApplication>
@@ -10,8 +11,9 @@
 
 using LayerShellQt::Window;
 
-ShellWindow::ShellWindow(QString wantedConnector, std::function<void(QQuickView *)> prepare, QObject *parent)
-    : QObject(parent), m_wanted(std::move(wantedConnector)), m_prepare(std::move(prepare)) {
+ShellWindow::ShellWindow(QString wantedConnector, const Setup &setup, std::function<void(QQuickView *)> prepare,
+                         QObject *parent)
+    : QObject(parent), m_wanted(std::move(wantedConnector)), m_setup(setup), m_prepare(std::move(prepare)) {
     // Queued, so that Qt has finished adding or removing the screen before we look.
     connect(qGuiApp, &QGuiApplication::screenAdded, this, &ShellWindow::refresh, Qt::QueuedConnection);
     connect(qGuiApp, &QGuiApplication::screenRemoved, this, &ShellWindow::refresh, Qt::QueuedConnection);
@@ -24,7 +26,7 @@ void ShellWindow::refresh() {
     for (const QScreen *screen : screens) {
         infos.append({screen->name(), screen->model()});
     }
-    const int index = chooseScreen(infos, m_wanted);
+    const int index = chooseScreen(infos, m_wanted, m_setup.savedModel(), m_setup.savedConnector());
     QScreen *target = index < 0 || m_hidden ? nullptr : screens.at(index);
     if (target && target == m_screen && m_view) {
         return;

@@ -131,3 +131,48 @@ void Plugin::action(const QString &name) {
         m_process->write(QJsonDocument(QJsonObject{{"action", name}}).toJson(QJsonDocument::Compact) + '\n');
     }
 }
+
+bool Plugin::needsPackages() const {
+    return QFile::exists(m_directory + "/requirements.txt") && !QFile::exists(m_directory + "/.venv/.ready");
+}
+
+void Plugin::step(const QString &program, const QStringList &arguments, std::function<void()> then) {
+    m_install = new QProcess(this);
+    m_install->setWorkingDirectory(m_directory);
+    m_install->setProcessChannelMode(QProcess::ForwardedChannels);
+    const auto done = [this, then = std::move(then)](bool ok) {
+        m_install->deleteLater();
+        m_install = nullptr;
+        if (ok) {
+            then();
+        } else {
+            m_error = QStringLiteral("Installing its packages failed.");
+        }
+        emit stateChanged();
+    };
+    connect(m_install, &QProcess::finished, this,
+            [done](int code, QProcess::ExitStatus status) { done(code == 0 && status == QProcess::NormalExit); });
+    connect(m_install, &QProcess::errorOccurred, this, [done](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            done(false);
+        }
+    });
+    m_install->start(program, arguments);
+    emit stateChanged();
+}
+
+void Plugin::installPackages() {
+    if (m_install || !needsPackages()) {
+        return;
+    }
+    m_error.clear();
+    step("python3", {"-m", "venv", ".venv"}, [this] {
+        step(m_directory + "/.venv/bin/pip", {"install", "-r", "requirements.txt"}, [this] {
+            QFile ready(m_directory + "/.venv/.ready");
+            if (ready.open(QIODevice::WriteOnly) && m_enabled) {
+                stop();
+                start();
+            }
+        });
+    });
+}

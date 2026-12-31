@@ -8,23 +8,24 @@ Item {
     property real value: 0 // 0 to 1
     property bool live: true // report while dragging, or only on release
     readonly property real shown: area.pressed ? area.at : value
+    property bool onSheet: false // on a dark panel, whatever the style
     signal moved(real value)
 
     implicitHeight: 80
-    opacity: (enabled ? 1 : 0.35) * theme.alpha("sliders")
+    opacity: (enabled ? 1 : 0.35) * (onSheet ? 1 : theme.alpha("sliders"))
 
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
         height: 12
         radius: 6
-        color: slide.theme.rail
+        color: slide.onSheet ? "#3a3e4c" : slide.theme.rail
 
         Rectangle {
             width: parent.width * slide.shown
             height: parent.height
             radius: 6
-            color: slide.theme.accent
+            color: slide.onSheet ? "#7d9ef0" : slide.theme.accent
         }
     }
 
@@ -34,7 +35,7 @@ Item {
         width: area.pressed ? 44 : 32
         height: width
         radius: width / 2
-        color: slide.theme.ink
+        color: slide.onSheet ? "#f4f4f6" : slide.theme.ink
 
         Behavior on width { NumberAnimation { duration: 80 } }
     }

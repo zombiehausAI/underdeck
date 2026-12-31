@@ -8,17 +8,17 @@ Status: approved by the owner and largely built; see "Built so far".
 
 ## Built so far (2026-12-30)
 
-Built: the focus-free window, media and volume, the system monitor, the three styles, the
-Customise panel with move and resize, saved looks, tray and autostart, install from source,
-Steam recognition and launching, plugins with Python backends.
+Built: the focus-free window, media with system and per-player volume, the system monitor, the
+three styles, the Customise panel with move and resize, saved looks, first-run setup (screen
+and touch), tray and autostart, install from source, Steam recognition and launching, plugins
+with Python backends.
 
 Not built yet:
-- The tar package that carries Qt, and updates from GitHub (there is no repository yet).
-- First-run setup: choosing a screen when there is no Edge, and offering to assign touch.
-- Per-player volume, renaming fans, choosing the GPU, units.
+- The tar package that carries Qt. It has to be built on an old system, in a container or on a
+  build service; neither is set up.
+- Updates from GitHub: there is no repository yet.
+- Renaming fans and choosing the GPU.
 - GameMode and hand-added games, Steam friends and achievements.
-- Video backgrounds do not yet pause for games.
-- A Python environment for a plugin has to be made by hand.
 - Everything under "Later" other than the above.
 
 ## Choices
@@ -135,8 +135,9 @@ changed or mixed.
 ### Finding the screen
 1. Pick the Edge by its display identity (EDID), not by connector name. If there is no Edge,
    ask which screen to use and remember it.
-2. Check where touch is assigned. The Edge's controller (USB `27c0:0859`) is not matched to
-   its display on its own. Offer to assign it.
+2. The Edge's touchscreen (USB `27c0:0859`) is not matched to its display on its own. The
+   installer assigns it, and so does the app if an Edge appears later. A later change by the
+   user is left alone.
 
 ### Media
 Media controls are a priority: they stay on screen in both layouts.

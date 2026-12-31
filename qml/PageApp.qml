@@ -35,6 +35,48 @@ ColumnLayout {
 
     Setting {
         theme: page.theme
+        title: "Temperature"
+
+        Choice {
+            theme: page.theme
+            label: app.fahrenheit ? "°F" : "°C"
+            onTapped: app.fahrenheit = !app.fahrenheit
+        }
+    }
+
+    Setting {
+        theme: page.theme
+        title: "Screen"
+
+        Repeater {
+            model: setup.screens
+
+            Choice {
+                required property var modelData
+
+                theme: page.theme
+                Layout.maximumWidth: 300
+                label: modelData.label
+                on: modelData.chosen
+                onTapped: setup.choose(modelData.connector)
+            }
+        }
+    }
+
+    Setting {
+        visible: setup.needsTouch
+        theme: page.theme
+        title: "Touch"
+
+        Choice {
+            theme: page.theme
+            label: "Match to the Edge"
+            onTapped: setup.setUpTouch()
+        }
+    }
+
+    Setting {
+        theme: page.theme
         title: "Underdeck"
 
         Choice {

@@ -12,6 +12,7 @@ class Control : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool autostart READ autostart WRITE setAutostart NOTIFY autostartChanged)
     Q_PROPERTY(bool covers READ covers WRITE setCovers NOTIFY coversChanged)
+    Q_PROPERTY(bool fahrenheit READ fahrenheit WRITE setFahrenheit NOTIFY fahrenheitChanged)
 
 public:
     explicit Control(QObject *parent = nullptr);
@@ -24,6 +25,8 @@ public:
     void setAutostart(bool on);
     bool covers() const;
     void setCovers(bool on);
+    bool fahrenheit() const;
+    void setFahrenheit(bool on);
 
     Q_INVOKABLE void hide() { apply(true); }
     Q_INVOKABLE void quit();
@@ -31,6 +34,7 @@ public:
 signals:
     void autostartChanged();
     void coversChanged();
+    void fahrenheitChanged();
 
 private:
     void apply(bool hidden);

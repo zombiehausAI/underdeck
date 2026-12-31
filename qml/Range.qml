@@ -28,7 +28,7 @@ RowLayout {
     Slide {
         Layout.fillWidth: true
         theme: range.theme
-        opacity: 1
+        onSheet: true
         value: (range.value - range.from) / (range.to - range.from)
         onMoved: at => look.set(range.key, Math.round(range.from + at * (range.to - range.from)))
     }

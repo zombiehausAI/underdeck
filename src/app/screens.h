@@ -9,6 +9,8 @@ struct ScreenInfo {
     QString model;
 };
 
-// Index of the screen to use, or -1 to wait for it. A connector the user named wins;
-// otherwise the Edge is found by the model name in its EDID, never by connector.
-int chooseScreen(const QList<ScreenInfo> &screens, const QString &wantedConnector);
+// Index of the screen to use, or -1 to wait for it. A connector named on the command line
+// wins. Then the screen the user chose, by model and then connector. With no choice made, the
+// Edge is found by the model name in its EDID, never by connector.
+int chooseScreen(const QList<ScreenInfo> &screens, const QString &wantedConnector,
+                 const QString &savedModel = {}, const QString &savedConnector = {});

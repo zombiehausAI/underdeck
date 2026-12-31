@@ -103,3 +103,12 @@ void Control::setCovers(bool on) {
     settings().setValue(QStringLiteral("network/covers"), on);
     emit coversChanged();
 }
+
+bool Control::fahrenheit() const {
+    return settings().value(QStringLiteral("units/fahrenheit"), false).toBool();
+}
+
+void Control::setFahrenheit(bool on) {
+    settings().setValue(QStringLiteral("units/fahrenheit"), on);
+    emit fahrenheitChanged();
+}

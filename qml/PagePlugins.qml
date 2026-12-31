@@ -52,6 +52,21 @@ ColumnLayout {
         }
     }
 
+    Repeater {
+        model: plugins.all
+
+        Choice {
+            required property var modelData
+
+            visible: modelData.enabled && modelData.needsPackages
+            theme: page.theme
+            label: modelData.installing ? "Installing packages for " + modelData.name + "…"
+                : "Download and install the packages " + modelData.name + " asks for"
+            enabled: !modelData.installing
+            onTapped: modelData.installPackages()
+        }
+    }
+
     ListView {
         Layout.fillWidth: true
         Layout.fillHeight: true

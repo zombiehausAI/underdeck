@@ -32,7 +32,7 @@ add_library(underdeck_core STATIC
 target_include_directories(underdeck_core PUBLIC src)
 target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6::Quick PkgConfig::PULSE ${SENSORS_LIBRARY})
 
-add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp)
+add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp)
 file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js)
 qt_add_resources(underdeck qml PREFIX / FILES ${qml_files})
 target_compile_definitions(underdeck PRIVATE SOURCE_PYTHON="${CMAKE_CURRENT_SOURCE_DIR}/python")

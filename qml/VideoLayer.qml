@@ -5,6 +5,7 @@ import QtMultimedia
 Video {
     property string path
     property string fit: "fill"
+    property bool held: false // while a game runs
 
     source: path ? "file://" + encodeURI(path).replace(/#/g, "%23") : ""
     fillMode: fit === "stretch" ? VideoOutput.Stretch
@@ -12,6 +13,7 @@ Video {
     loops: MediaPlayer.Infinite
     muted: true
     volume: 0
-    onSourceChanged: play()
-    Component.onCompleted: play()
+    onSourceChanged: held ? pause() : play()
+    onHeldChanged: held ? pause() : play()
+    Component.onCompleted: held ? pause() : play()
 }

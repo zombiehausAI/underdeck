@@ -1,4 +1,5 @@
 #include "app/control.h"
+#include "app/setup.h"
 #include "app/shellwindow.h"
 #include "audio/volume.h"
 #include "games/games.h"
@@ -32,12 +33,18 @@ int main(int argc, char *argv[]) {
     // For checking layouts without the screen they are for.
     const QCommandLineOption preview(QStringLiteral("preview"), QStringLiteral("Draw in a plain window of this size."),
                                      QStringLiteral("WxH"));
-    parser.addOptions({screen, grab, preview});
+    const QCommandLineOption setTouch(QStringLiteral("setup-touch"), QStringLiteral("Match the Edge's touchscreen to it and quit."));
+    const QCommandLineOption resetTouch(QStringLiteral("reset-touch"), QStringLiteral("Undo --setup-touch and quit."));
+    parser.addOptions({screen, grab, preview, setTouch, resetTouch});
     parser.process(app);
 
     if (!parser.isSet(preview) && QGuiApplication::platformName() != QLatin1String("wayland")) {
         qCritical("Underdeck needs a Wayland session.");
         return 1;
+    }
+
+    if (parser.isSet(setTouch) || parser.isSet(resetTouch)) {
+        return Setup::installTouch(parser.isSet(resetTouch));
     }
 
     Control control;
@@ -68,6 +75,11 @@ int main(int argc, char *argv[]) {
     const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/underdeck";
     Plugins plugins(data + "/plugins", data, python);
 
+    monitor.setFahrenheit(control.fahrenheit());
+    QObject::connect(&control, &Control::fahrenheitChanged, &monitor,
+                     [&] { monitor.setFahrenheit(control.fahrenheit()); });
+
+    Setup setup;
     const auto prepare = [&](QQuickView *view) {
         view->engine()->addImageProvider(QStringLiteral("cover"), new CoverProvider(&cover));
         QQmlContext *context = view->rootContext();
@@ -79,10 +91,12 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("app"), &control);
         context->setContextProperty(QStringLiteral("games"), &games);
         context->setContextProperty(QStringLiteral("plugins"), &plugins);
+        context->setContextProperty(QStringLiteral("setup"), &setup);
         context->setContextProperty(QStringLiteral("home"), QDir::homePath());
     };
 
     std::unique_ptr<ShellWindow> window;
+    std::unique_ptr<QQuickView> welcome;
     std::unique_ptr<QQuickView> plain;
     if (parser.isSet(preview)) {
         const QStringList size = parser.value(preview).split(QLatin1Char('x'));
@@ -93,9 +107,30 @@ int main(int argc, char *argv[]) {
         plain->setSource(QUrl(QStringLiteral("qrc:/qml/Dashboard.qml")));
         plain->show();
     } else {
-        window = std::make_unique<ShellWindow>(parser.value(screen), prepare);
+        window = std::make_unique<ShellWindow>(parser.value(screen), setup, prepare);
+        QObject::connect(&setup, &Setup::screenChosen, window.get(), &ShellWindow::refresh);
         if (single) {
             control.manage([&](bool hidden) { window->setHidden(hidden); });
+        }
+        // An Edge's touch is set up without asking, now or when one is plugged in later.
+        if (single) {
+            setup.autoTouch();
+            QObject::connect(&setup, &Setup::changed, &setup, &Setup::autoTouch, Qt::QueuedConnection);
+        }
+        // Ask for a screen on first run; offer touch again only if setting it failed.
+        if (single && parser.value(screen).isEmpty() && (setup.needsScreen() || setup.needsTouch())) {
+            welcome = std::make_unique<QQuickView>();
+            welcome->setTitle(QStringLiteral("Set up Underdeck"));
+            welcome->setResizeMode(QQuickView::SizeRootObjectToView);
+            welcome->resize(640, 460);
+            welcome->rootContext()->setContextProperty(QStringLiteral("setup"), &setup);
+            welcome->setSource(QUrl(QStringLiteral("qrc:/qml/Welcome.qml")));
+            welcome->show();
+            QObject::connect(&setup, &Setup::changed, welcome.get(), [&] {
+                if (!setup.needsScreen() && !setup.needsTouch()) {
+                    welcome->close();
+                }
+            });
         }
     }
 

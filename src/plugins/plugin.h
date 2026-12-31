@@ -14,6 +14,8 @@ class Plugin : public QObject {
     Q_PROPERTY(QUrl widget READ widget CONSTANT)
     Q_PROPERTY(bool enabled READ enabled NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY stateChanged)
+    Q_PROPERTY(bool needsPackages READ needsPackages NOTIFY stateChanged)
+    Q_PROPERTY(bool installing READ installing NOTIFY stateChanged)
     Q_PROPERTY(QVariantMap values READ values NOTIFY valuesChanged)
 
 public:
@@ -31,6 +33,10 @@ public:
     QVariantMap values() const { return m_values; }
 
     void setEnabled(bool enabled);
+    bool needsPackages() const;
+    bool installing() const { return m_install != nullptr; }
+    // Makes a private Python environment from requirements.txt. Only on the user's request.
+    Q_INVOKABLE void installPackages();
     Q_INVOKABLE void action(const QString &name);
 
 signals:
@@ -43,10 +49,12 @@ private:
     void stop();
     void receive();
     void fail(const QString &why);
+    void step(const QString &program, const QStringList &arguments, std::function<void()> then);
 
     QString m_directory, m_pythonPath, m_id, m_name, m_widget, m_backend, m_error;
     QVariantMap m_values;
     std::unique_ptr<QProcess> m_process;
+    QProcess *m_install = nullptr;
     QByteArray m_buffer;
     bool m_enabled = false;
 };

@@ -2,12 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 
 // How solid each part is: 100 is solid, 0 is invisible.
-ColumnLayout {
+GridLayout {
     id: page
 
     required property Theme theme
 
-    spacing: 0
+    columns: width > 1200 ? 2 : 1
+    columnSpacing: 48
+    rowSpacing: 16
 
     Repeater {
         model: [["Background", "background"], ["Cards", "cards"], ["Buttons", "buttons"],
@@ -31,5 +33,8 @@ ColumnLayout {
         fallback: page.theme.base.card
     }
 
-    Item { Layout.fillHeight: true }
+    Item {
+        Layout.fillHeight: true
+        Layout.columnSpan: page.columns
+    }
 }

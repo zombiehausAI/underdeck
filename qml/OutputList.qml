@@ -46,7 +46,7 @@ Item {
                 width: list.width
                 height: 96
                 radius: 24
-                color: modelData.current ? picker.theme.accent : picker.theme.chip
+                color: modelData.current ? "#f4f4f6" : "#2a2d37"
                 opacity: tap.pressed ? 0.7 : 1
 
                 Text {
@@ -57,7 +57,7 @@ Item {
                     text: row.modelData.label
                     textFormat: Text.PlainText
                     elide: Text.ElideRight
-                    color: row.modelData.current ? picker.theme.accentInk : picker.theme.ink
+                    color: row.modelData.current ? "#14130f" : "#f4f4f6"
                     font.family: picker.theme.font
                     font.pixelSize: 34
                 }

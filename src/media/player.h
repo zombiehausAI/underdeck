@@ -17,6 +17,7 @@ class Player : public QObject {
     Q_PROPERTY(bool canSeek READ canSeek NOTIFY changed)
     Q_PROPERTY(qint64 length READ length NOTIFY changed)
     Q_PROPERTY(qint64 position READ position NOTIFY positionChanged)
+    Q_PROPERTY(double volume READ volume NOTIFY changed) // below 0 when the player has none
 
 public:
     Player(QDBusConnection bus, QString service, QObject *parent = nullptr);
@@ -37,6 +38,8 @@ public:
     Q_INVOKABLE void next() { call(QStringLiteral("Next")); }
     Q_INVOKABLE void previous() { call(QStringLiteral("Previous")); }
     Q_INVOKABLE void seek(qint64 milliseconds);
+    double volume() const { return m_volume; }
+    Q_INVOKABLE void setVolume(double volume);
     void pollPosition();
 
 signals:
@@ -59,6 +62,7 @@ private:
     QString m_service, m_name, m_title, m_artist, m_artUrl, m_trackId, m_status;
     qint64 m_length = 0;
     qint64 m_position = 0;
+    double m_volume = -1;
     bool m_canPrevious = false;
     bool m_canNext = false;
     bool m_canSeek = false;

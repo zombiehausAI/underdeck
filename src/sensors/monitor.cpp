@@ -12,10 +12,6 @@ QString gigabytes(double bytes) {
     return QString::number(bytes / (1024.0 * 1024 * 1024), 'f', bytes < 100.0 * 1024 * 1024 * 1024 ? 1 : 0);
 }
 
-QString degrees(double value) {
-    return QStringLiteral("%1 °C").arg(qRound(value));
-}
-
 double megabytesPerSecond(quint64 now, quint64 before, double seconds) {
     return now >= before && seconds > 0 ? (now - before) / seconds / 1e6 : 0;
 }
@@ -26,6 +22,11 @@ Monitor::Monitor(const Chips &chips, QString root, QObject *parent)
     connect(&m_timer, &QTimer::timeout, this, &Monitor::sample);
     m_timer.start(1000);
     sample();
+}
+
+QString Monitor::degrees(double celsius) const {
+    return m_fahrenheit ? QStringLiteral("%1 °F").arg(qRound(celsius * 9 / 5 + 32))
+                        : QStringLiteral("%1 °C").arg(qRound(celsius));
 }
 
 void Monitor::sample() {

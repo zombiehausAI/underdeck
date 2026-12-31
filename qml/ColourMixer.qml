@@ -42,7 +42,7 @@ ColumnLayout {
         Slide {
             Layout.fillWidth: true
             theme: mixer.theme
-            opacity: 1
+            onSheet: true
             value: channel.value
             onMoved: at => channel.picked(at)
         }

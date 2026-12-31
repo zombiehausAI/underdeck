@@ -30,31 +30,12 @@ build() {
 
 # KWin does not know the Edge's touchscreen belongs to the Edge until told.
 touch_screen() {
-  local output="" name device path
-  if [[ "${1:-}" != undo ]]; then
-    for device in /sys/class/drm/card*-*/edid; do
-      if grep -aq "XENEON EDGE" "$device"; then
-        output="${device%/edid}"; output="${output#*card*-}"
-      fi
-    done
-    [[ -n "$output" ]] || { echo "No Xeneon Edge is connected." >&2; return 1; }
+  build
+  if [[ "${1:-}" == undo ]]; then
+    QT_FORCE_STDERR_LOGGING=1 "$root/build/underdeck" --reset-touch
+  else
+    QT_FORCE_STDERR_LOGGING=1 "$root/build/underdeck" --setup-touch
   fi
-  for name in $(qdbus6 org.kde.KWin /org/kde/KWin/InputDevice org.freedesktop.DBus.Properties.Get \
-    org.kde.KWin.InputDeviceManager devicesSysNames); do
-    path="/org/kde/KWin/InputDevice/$name"
-    # USB 27c0:0859, which KWin reports in decimal.
-    if [[ "$(property "$path" vendor)" == 10176 && "$(property "$path" product)" == 2137 ]]; then
-      qdbus6 org.kde.KWin "$path" org.freedesktop.DBus.Properties.Set org.kde.KWin.InputDevice outputName "$output"
-      echo "Touch is now assigned to: ${output:-no particular screen}"
-      return
-    fi
-  done
-  echo "The Edge's touchscreen was not found." >&2
-  return 1
-}
-
-property() {
-  qdbus6 org.kde.KWin "$1" org.freedesktop.DBus.Properties.Get org.kde.KWin.InputDevice "$2" 2>/dev/null || true
 }
 
 install_app() {
@@ -64,6 +45,8 @@ install_app() {
   printf '[Desktop Entry]\nType=Application\nName=Underdeck\nComment=Touch dashboard\nExec="%s"\nIcon=utilities-system-monitor\nCategories=Utility;\n' \
     "$prefix/bin/underdeck" >"$entry"
   echo "Installed to $prefix. Underdeck is in your application menu."
+  # Does nothing without an Edge. A failure here does not undo the install.
+  QT_FORCE_STDERR_LOGGING=1 "$prefix/bin/underdeck" --setup-touch || true
 }
 
 update() {
