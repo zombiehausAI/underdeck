@@ -53,7 +53,7 @@ Rectangle {
             text: "Tap any picture: the frame shows every picture in its folder."
             color: "#f4f4f6"
             opacity: 1
-            font.pixelSize: 28
+            font.pixelSize: 28 * look.textScale
         }
 
         FileBrowser {

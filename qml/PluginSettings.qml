@@ -46,7 +46,7 @@ Sheet {
             textFormat: Text.PlainText
             text: panel.plugin?.values.status?.text ?? ""
             color: "#ffb020"
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
 
         Repeater {

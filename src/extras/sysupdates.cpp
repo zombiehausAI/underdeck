@@ -13,6 +13,35 @@ namespace {
 constexpr qint64 kEvery = 3 * 60 * 60 * 1000;
 }
 
+QStringList updateWindow(const std::function<bool(const QString &)> &has) {
+    if (has(QStringLiteral("arch-ui"))) { // Arch Control, from arch-installer
+        return {"arch-ui", "--screen", "updates"};
+    }
+    if (has(QStringLiteral("plasma-discover"))) {
+        return {"plasma-discover", "--mode", "update"};
+    }
+    return {};
+}
+
+namespace {
+QStringList installedWindow() {
+    return updateWindow([](const QString &tool) { return !QStandardPaths::findExecutable(tool).isEmpty(); });
+}
+}
+
+QString SystemUpdates::installer() const {
+    const QStringList window = installedWindow();
+    return window.isEmpty() ? QString() : window.first();
+}
+
+void SystemUpdates::openInstaller() {
+    const QStringList window = installedWindow();
+    if (!window.isEmpty()) {
+        emit opening();
+        QProcess::startDetached(window.first(), window.mid(1));
+    }
+}
+
 int countUpdates(const QString &tool, const QByteArray &output) {
     int count = 0;
     for (const QByteArray &raw : output.split('\n')) {

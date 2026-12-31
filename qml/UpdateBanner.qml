@@ -34,7 +34,7 @@ Rectangle {
             elide: Text.ElideRight
             color: "#f4f4f6"
             opacity: 1
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
 
         // Kept narrow enough to stay over the cover art: title above, buttons below.
@@ -47,7 +47,7 @@ Rectangle {
             wrapMode: Text.Wrap
             color: "#f4f4f6"
             opacity: 1
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
 
         Row {

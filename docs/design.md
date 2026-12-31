@@ -200,6 +200,17 @@ Media controls are a priority: they stay on screen in both layouts.
 ### Clock
 Time and date.
 
+## Built 2026-12-31: shortcuts, audio devices, downloads, power, storage
+Five more tiles, off until turned on. Tried in screenshots and unit tests only: not by touch,
+and the power buttons have not been pressed. Three shortcut pads rather than any number, so
+each is an ordinary tile. No key presses into other programs, which Wayland does not allow
+in one way that works everywhere.
+
+Also built the same day: the user picks which drive the Disk card shows; the updates tile opens
+Arch Control or Discover when updates wait; and one text-size setting (85 to 145 %) scales
+every size of text, held back where a tile has no more height. Large text has only been checked
+on the wide dashboard in screenshots.
+
 ## Later
 The aim is as many features as fit, without giving up polish: each is a widget that can be
 turned off, costs nothing while off, and ships only when it is finished.

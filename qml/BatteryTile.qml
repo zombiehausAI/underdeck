@@ -36,7 +36,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: line.modelData.name
                     color: line.modelData.low ? line.ink : tile.theme.dim
-                    font.pixelSize: 21
+                    font.pixelSize: 21 * look.textScale
                 }
 
                 Label {
@@ -47,7 +47,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: (line.modelData.charging ? "⚡ " : "") + (line.modelData.rough || line.modelData.level + " %")
                     color: line.ink
-                    font.pixelSize: 26
+                    font.pixelSize: 26 * look.textScale
                 }
             }
         }

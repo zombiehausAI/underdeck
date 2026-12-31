@@ -8,6 +8,7 @@ Rectangle {
     required property string icon
     required property string label
     property bool on: false
+    property bool beside: false // the word beside the icon, where there is no height for both
     readonly property color ink: on ? "#14130f" : theme.ink
     signal tapped()
     signal held()
@@ -25,28 +26,36 @@ Rectangle {
         opacity: area.pressed ? 0.18 : 0
     }
 
-    Column {
+    Grid {
         anchors.centerIn: parent
-        width: parent.width
+        columns: button.beside ? 2 : 1
         spacing: 6
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
 
-        Icon {
-            anchors.horizontalCenter: parent.horizontalCenter
-            path: button.icon
-            color: button.ink
-            size: 38
+        Item {
+            width: button.beside ? 24 : 38
+            height: width
+
+            Icon {
+                anchors.centerIn: parent
+                path: button.icon
+                color: button.ink
+                size: parent.width
+            }
         }
 
         Text {
-            width: parent.width
+            width: button.beside ? button.width - 30 : button.width
+            visible: button.label !== ""
             text: button.label
             elide: Text.ElideRight
             fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 14
-            horizontalAlignment: Text.AlignHCenter
+            minimumPixelSize: 11
+            horizontalAlignment: button.beside ? Text.AlignLeft : Text.AlignHCenter
             color: button.ink
             font.family: button.theme.font
-            font.pixelSize: 20
+            font.pixelSize: (button.beside ? 18 : 20) * look.textScale
         }
     }
 

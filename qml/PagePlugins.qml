@@ -21,7 +21,7 @@ ColumnLayout {
         wrapMode: Text.WrapAnywhere
         color: "#a9abb6"
         opacity: 1
-        font.pixelSize: 24
+        font.pixelSize: 24 * look.textScale
     }
 
     Setting {
@@ -36,7 +36,7 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             color: "#ffb020"
             opacity: 1
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
 
         Choice {
@@ -156,7 +156,7 @@ ColumnLayout {
                 text: "Widgets on its screen. " + screen.modelData.name + " decides where they go."
                 color: "#a9abb6"
                 opacity: 1
-                font.pixelSize: 22
+                font.pixelSize: 22 * look.textScale
             }
 
             Flow {

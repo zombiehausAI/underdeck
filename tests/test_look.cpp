@@ -16,6 +16,7 @@ private slots:
         QVERIFY(!Look::clean("accent", "not a colour").isValid());
         QVERIFY(!Look::clean("style", "other").isValid());
         QCOMPARE(Look::clean("alpha.cards", 500).toInt(), 100);
+        QCOMPARE(Look::clean("font.scale", 9).toDouble(), 1.5);
     }
 
     void remembersChoices() {

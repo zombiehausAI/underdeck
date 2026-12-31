@@ -94,7 +94,7 @@ GridLayout {
             Math.round(stats.disk) + " GB free"].filter(part => part).join("   ")
         color: "#c9cbd6"
         opacity: 1
-        font.pixelSize: 26
+        font.pixelSize: 26 * look.textScale
     }
 
     Choice {

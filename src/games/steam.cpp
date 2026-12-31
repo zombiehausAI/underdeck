@@ -28,7 +28,7 @@ QString vdfValue(const QString &text, const QString &key) {
     return line.match(text).captured(1);
 }
 
-QList<SteamGame> installedGames(const QString &steam) {
+QStringList steamLibraries(const QString &steam) {
     QStringList libraries{steam};
     static const QRegularExpression path(QStringLiteral("\"path\"\\s+\"([^\"]*)\""));
     auto found = path.globalMatch(readText(steam + "/steamapps/libraryfolders.vdf"));
@@ -36,10 +36,14 @@ QList<SteamGame> installedGames(const QString &steam) {
         libraries << found.next().captured(1);
     }
     libraries.removeDuplicates();
+    return libraries;
+}
 
+QList<SteamGame> installedGames(const QString &steam) {
+    const QStringList libraries = steamLibraries(steam);
     QList<SteamGame> games;
     static const QRegularExpression tool(QStringLiteral("^(Proton|Steam Linux Runtime|Steamworks)"));
-    for (const QString &library : std::as_const(libraries)) {
+    for (const QString &library : libraries) {
         const QDir apps(library + "/steamapps");
         for (const QString &file : apps.entryList({"appmanifest_*.acf"}, QDir::Files)) {
             const QString text = readText(apps.filePath(file));

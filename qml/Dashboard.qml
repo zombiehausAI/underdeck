@@ -51,7 +51,14 @@ Item {
                 connectedViews.open(what.slice(10));
                 return;
             }
+            if (what.startsWith("pad:")) {
+                shortcutView.open(Number(what.slice(4)));
+                return;
+            }
             switch (what) {
+            case "audio": audioView.visible = true; break;
+            case "downloads": rowsView.open(downloads, "Steam downloads", "Nothing is downloading"); break;
+            case "drives": rowsView.open(drives, "Storage", "No drives"); break;
             case "scenes": scenes.visible = true; break;
             case "replays": replays.visible = true; break;
             case "mixer": appMixer.visible = true; break;
@@ -298,6 +305,27 @@ Item {
 
         TodoList {
             id: todoList
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        AudioView {
+            id: audioView
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        RowsView {
+            id: rowsView
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        ShortcutView {
+            id: shortcutView
 
             theme: skin
             anchors.fill: parent

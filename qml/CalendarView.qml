@@ -50,7 +50,7 @@ Rectangle {
             text: month.first.toLocaleDateString(Qt.locale(), "MMMM yyyy")
             color: "#f4f4f6"
             opacity: 1
-            font.pixelSize: 40
+            font.pixelSize: 40 * look.textScale
         }
 
         Grid {
@@ -90,7 +90,7 @@ Rectangle {
                             : cell.date.getDate()
                         color: cell.heading ? "#a9abb6" : cell.inside ? "#f4f4f6" : "#4a4d58"
                         font.family: view.theme.font
-                        font.pixelSize: cell.heading ? 20 : 30
+                        font.pixelSize: (cell.heading ? 20 : 30) * look.textScale
                     }
 
                     Rectangle {
@@ -172,7 +172,7 @@ Rectangle {
                     : "  " + Qt.formatTime(card.modelData.start, look.values["clock.12h"] ? "h:mm ap" : "HH:mm"))
                 color: "#a9abb6"
                 font.family: view.theme.font
-                font.pixelSize: 24
+                font.pixelSize: 24 * look.textScale
                 elide: Text.ElideRight
             }
 
@@ -185,7 +185,7 @@ Rectangle {
                 textFormat: Text.PlainText
                 color: "#f4f4f6"
                 font.family: view.theme.font
-                font.pixelSize: 28
+                font.pixelSize: 28 * look.textScale
                 elide: Text.ElideRight
             }
         }
@@ -202,7 +202,7 @@ Rectangle {
             + "both show one in the calendar's settings, ending in .ics."
         color: "#f4f4f6"
         opacity: 1
-        font.pixelSize: 28
+        font.pixelSize: 28 * look.textScale
     }
 
     AskSheet {

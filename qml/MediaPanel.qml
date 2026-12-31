@@ -31,7 +31,7 @@ Item {
             width: parent.width - 32
             horizontalAlignment: Text.AlignHCenter
             text: panel.player && panel.player.title ? panel.player.title : "Nothing playing"
-            font.pixelSize: 34
+            font.pixelSize: 34 * look.textScale
             font.weight: Font.Bold
         }
 
@@ -42,7 +42,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             text: panel.player ? panel.player.artist : ""
             color: panel.theme.dim
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
 
         // Narrower than a player's own volume needs, so only the buttons show.

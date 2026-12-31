@@ -7,6 +7,9 @@ Item {
 
     required property Theme theme
     readonly property var player: media.current
+    readonly property int titleSize: theme.style === "cockpit" ? 56 : 72
+    // Larger text only as far as both lines still fit, so the artist stays off the buttons.
+    readonly property real grow: Math.min(look.textScale, Math.max(1, height / (titleSize * 1.1 + 34 * 1.6 + 8)))
 
     Label {
         id: title
@@ -15,7 +18,7 @@ Item {
         y: font.pixelSize * 1.1 - baselineOffset
         width: parent.width
         text: block.player && block.player.title ? block.player.title : "Nothing playing"
-        font.pixelSize: block.theme.style === "cockpit" ? 56 : 72
+        font.pixelSize: block.titleSize * block.grow
         font.weight: Font.Bold
         // A long title gets smaller before it is cut off.
         fontSizeMode: Text.HorizontalFit
@@ -28,6 +31,6 @@ Item {
         width: parent.width
         text: block.player ? block.player.artist : "Start something and it appears here."
         color: block.theme.dim
-        font.pixelSize: 34
+        font.pixelSize: 34 * block.grow
     }
 }

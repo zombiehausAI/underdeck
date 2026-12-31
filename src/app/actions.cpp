@@ -20,6 +20,22 @@ QDBusInterface notifications() {
                           QStringLiteral("/org/freedesktop/Notifications"),
                           QStringLiteral("org.freedesktop.Notifications"));
 }
+
+// KDE closes programs properly first, so it is asked before the system is.
+bool askKde(const QString &method) {
+    const QDBusMessage ask = QDBusMessage::createMethodCall(
+        QStringLiteral("org.kde.Shutdown"), QStringLiteral("/Shutdown"), QStringLiteral("org.kde.Shutdown"), method);
+    return QDBusConnection::sessionBus().call(ask).type() != QDBusMessage::ErrorMessage;
+}
+
+// logind, which lets whoever sits at the machine do these without a password.
+void askSystem(const QString &method) {
+    QDBusMessage ask = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.login1"), QStringLiteral("/org/freedesktop/login1"),
+        QStringLiteral("org.freedesktop.login1.Manager"), method);
+    ask << true; // let the system ask for a password if it must
+    QDBusConnection::systemBus().asyncCall(ask);
+}
 }
 
 Actions::Actions(QObject *parent) : QObject(parent) {
@@ -69,6 +85,29 @@ void Actions::lock() {
     const QDBusMessage reply = screenSaver().call(QStringLiteral("Lock"));
     if (reply.type() == QDBusMessage::ErrorMessage) {
         QProcess::startDetached(QStringLiteral("loginctl"), {"lock-session"});
+    }
+}
+
+void Actions::suspend() {
+    askSystem(QStringLiteral("Suspend"));
+}
+
+void Actions::restart() {
+    if (!askKde(QStringLiteral("logoutAndReboot"))) {
+        askSystem(QStringLiteral("Reboot"));
+    }
+}
+
+void Actions::shutDown() {
+    if (!askKde(QStringLiteral("logoutAndShutdown"))) {
+        askSystem(QStringLiteral("PowerOff"));
+    }
+}
+
+void Actions::logOut() {
+    if (!askKde(QStringLiteral("logout"))) {
+        QProcess::startDetached(QStringLiteral("loginctl"),
+                                {"terminate-session", qEnvironmentVariable("XDG_SESSION_ID")});
     }
 }
 

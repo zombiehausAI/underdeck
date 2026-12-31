@@ -105,7 +105,7 @@ Item {
                 text: gauge.value.toFixed(gauge.decimals)
                 color: gauge.theme.ink
                 font.family: gauge.theme.font
-                font.pixelSize: gauge.size * 0.22
+                font.pixelSize: (gauge.size * 0.22) * look.textScale
                 font.weight: Font.Bold
             }
 
@@ -116,7 +116,7 @@ Item {
                 textFormat: Text.PlainText
                 color: gauge.theme.dim
                 font.family: gauge.theme.font
-                font.pixelSize: gauge.size * 0.08
+                font.pixelSize: (gauge.size * 0.08) * look.textScale
             }
         }
 
@@ -128,7 +128,7 @@ Item {
             textFormat: Text.PlainText
             color: gauge.shade
             font.family: gauge.theme.font
-            font.pixelSize: gauge.size * 0.08
+            font.pixelSize: (gauge.size * 0.08) * look.textScale
             font.letterSpacing: 2
         }
     }

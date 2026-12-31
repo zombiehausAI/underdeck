@@ -50,7 +50,7 @@ ColumnLayout {
         text: "The number is the tile's page. On the dashboard, swipe across the tiles or tap the dots."
         color: "#a9abb6"
         opacity: 1
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     Flow {

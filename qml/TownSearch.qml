@@ -39,7 +39,7 @@ GridLayout {
                 text: search.typed || "Town, or town, country"
                 color: "#f4f4f6"
                 opacity: search.typed ? 1 : 0.5
-                font.pixelSize: 30
+                font.pixelSize: 30 * look.textScale
             }
 
             Choice {
@@ -95,7 +95,7 @@ GridLayout {
             wrapMode: Text.WordWrap
             color: "#a9abb6"
             opacity: 1
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
 
         // Scrolls: a common name has many matches.

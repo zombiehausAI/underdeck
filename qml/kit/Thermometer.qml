@@ -79,7 +79,7 @@ Item {
             textFormat: Text.PlainText
             color: meter.theme.ink
             font.family: meter.theme.font
-            font.pixelSize: 30
+            font.pixelSize: 30 * look.textScale
             font.weight: Font.Bold
         }
 
@@ -90,7 +90,7 @@ Item {
             text: meter.label.toUpperCase()
             color: meter.theme.dim
             font.family: meter.theme.font
-            font.pixelSize: 18
+            font.pixelSize: 18 * look.textScale
             font.letterSpacing: 2
         }
     }

@@ -20,7 +20,7 @@ Item {
         textFormat: Text.PlainText
         color: bar.theme.dim
         font.family: bar.theme.font
-        font.pixelSize: 20
+        font.pixelSize: 20 * look.textScale
         font.letterSpacing: 2
     }
 
@@ -29,7 +29,7 @@ Item {
         text: Math.round(bar.value * 100) + "%"
         color: bar.shade
         font.family: bar.theme.font
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
         font.weight: Font.Bold
     }
 

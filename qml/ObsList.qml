@@ -18,7 +18,7 @@ ColumnLayout {
         text: column.title
         color: "#a9abb6"
         opacity: 1
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
         elide: Text.ElideRight
     }
 
@@ -53,7 +53,7 @@ ColumnLayout {
                 elide: Text.ElideRight
                 color: row.modelData.on ? "#14130f" : "#f4f4f6"
                 font.family: column.theme.font
-                font.pixelSize: 28
+                font.pixelSize: 28 * look.textScale
             }
 
             MouseArea {

@@ -22,5 +22,15 @@
  "hide.friends": false,
  "page.friends": 1,
  "hide.rgb": false,
- "page.rgb": 1
+ "page.rgb": 1,
+ "hide.shortcuts": false,
+ "page.shortcuts": 1,
+ "hide.audio": false,
+ "page.audio": 1,
+ "hide.downloads": false,
+ "page.downloads": 1,
+ "hide.power": false,
+ "page.power": 1,
+ "hide.drives": false,
+ "page.drives": 1
 }

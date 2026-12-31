@@ -27,7 +27,7 @@ Rectangle {
         visible: tile.shown.length === 0
         text: tile.prompt
         color: tile.theme.dim
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     MouseArea {

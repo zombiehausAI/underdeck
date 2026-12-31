@@ -26,7 +26,7 @@ Item {
         width: parent.width
         text: Qt.formatTime(clock.now, clock.format)
         color: clock.ink
-        font.pixelSize: clock.stacked ? 150 : clock.narrow ? 64 : 80
+        font.pixelSize: (clock.stacked ? 150 : clock.narrow ? 64 : 80) * look.textScale
         font.weight: clock.stacked ? Font.ExtraLight : Font.Light
         fontSizeMode: Text.HorizontalFit
     }
@@ -41,7 +41,7 @@ Item {
         text: weather.text ? Qt.formatDate(clock.now, "ddd d MMM") + " · " + weather.text
             : Qt.formatDate(clock.now, "ddd d MMMM")
         color: clock.theme.fade(clock.ink, 0.72)
-        font.pixelSize: clock.narrow ? 24 : 30
+        font.pixelSize: (clock.narrow ? 24 : 30) * look.textScale
         fontSizeMode: Text.HorizontalFit // the weather can make it long
         minimumPixelSize: 18
     }

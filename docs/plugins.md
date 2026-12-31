@@ -109,6 +109,10 @@ rather follow them. A page that sets `ownAlerts: true` draws the alerts itself, 
 `pluginScreen.alerts` (each has `plugin`, `id`, `level`, `title`, `text`; put one away with
 `pluginScreen.dismiss(plugin, id)`).
 
+## Text size
+Users choose how large text is. Multiply your sizes by it, so your screen follows:
+`font.pixelSize: 24 * (look.textScale ?? 1)`. The kit's parts already do.
+
 ## Settings of your own
 
 `plugin.save("colour", 2)` keeps a value, and `plugin.settings` reads them back, so a plugin can

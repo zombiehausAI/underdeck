@@ -101,7 +101,7 @@ Item {
             text: gauge.known ? Math.round(gauge.value * 100) + "%" : "—"
             color: gauge.low ? gauge.theme.danger : gauge.theme.ink
             font.family: gauge.theme.font
-            font.pixelSize: 34
+            font.pixelSize: 34 * look.textScale
             font.weight: Font.Bold
         }
 
@@ -112,7 +112,7 @@ Item {
             text: gauge.label.toUpperCase()
             color: gauge.theme.dim
             font.family: gauge.theme.font
-            font.pixelSize: 18
+            font.pixelSize: 18 * look.textScale
             font.letterSpacing: 2
         }
     }

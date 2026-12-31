@@ -43,7 +43,7 @@ ColumnLayout {
             opacity: 1
             style: Text.Outline
             styleColor: "black"
-            font.pixelSize: 22
+            font.pixelSize: 22 * look.textScale
         }
     }
 

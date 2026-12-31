@@ -43,7 +43,7 @@ Sheet {
             textFormat: Text.PlainText
             text: installer.status
             color: "#f4f4f6"
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
 
         Text {
@@ -57,7 +57,7 @@ Sheet {
                     + "A plugin can do anything you can do on this computer. Install it only if you trust "
                     + "whoever publishes it. Python packages it asks for are downloaded too."
             color: "#ffb020"
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
 
         Row {

@@ -77,6 +77,9 @@ QVariant Look::clean(const QString &key, const QVariant &value) {
     if (key == "font") {
         return !text.isEmpty() && text.size() < 100 ? QVariant(text) : QVariant();
     }
+    if (key == "font.scale") {
+        return number(value, 0.8, 1.5);
+    }
     if (key == "corner") {
         return number(value, 0, 80);
     }

@@ -38,7 +38,7 @@ Item {
         textFormat: Text.PlainText
         color: frame.tone
         font.family: frame.theme.font
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
         font.letterSpacing: 3
     }
 

@@ -99,7 +99,7 @@ ColumnLayout {
                 + (updater.canInstall ? "" : " · built from source")
             color: "#a9abb6"
             opacity: 1
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
     }
 
@@ -113,7 +113,7 @@ ColumnLayout {
             text: obs.help || (obs.connected ? "Connected." : "Waiting for OBS to start.")
             color: "#a9abb6"
             opacity: 1
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
     }
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.6 LANGUAGES CXX)
+project(underdeck VERSION 0.1.7 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -35,6 +35,10 @@ add_library(underdeck_core STATIC
     src/extras/sysupdates.cpp
     src/games/gamemode.cpp
     src/extras/todos.cpp
+    src/extras/pads.cpp
+    src/audio/miclevel.cpp
+    src/games/downloads.cpp
+    src/sensors/drives.cpp
     src/extras/notes.cpp
     src/games/friends.cpp
     src/home/assistant.cpp
@@ -111,7 +115,7 @@ add_test(NAME placement COMMAND test_placement)
 add_executable(test_actions tests/test_actions.cpp src/app/actions.cpp)
 target_link_libraries(test_actions PRIVATE underdeck_core Qt6::Test)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
-foreach(name connected extras notifications obs obsstudio package streams tools weather)
+foreach(name connected extras notifications obs obsstudio package pads streams tools weather)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
     add_test(NAME ${name} COMMAND test_${name})

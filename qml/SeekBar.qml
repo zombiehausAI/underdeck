@@ -20,7 +20,7 @@ RowLayout {
         theme: bar.theme
         text: bar.time(seek.shown * bar.length)
         color: bar.theme.dim
-        font.pixelSize: 26
+        font.pixelSize: 26 * look.textScale
     }
 
     Slide {
@@ -38,6 +38,6 @@ RowLayout {
         theme: bar.theme
         text: bar.time(bar.length)
         color: bar.theme.dim
-        font.pixelSize: 26
+        font.pixelSize: 26 * look.textScale
     }
 }

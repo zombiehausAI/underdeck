@@ -30,7 +30,7 @@ Item {
             text: tile.plugin.name + ": " + (tile.plugin.error || "its widget has an error.")
             color: "#f4f4f6"
             opacity: 1
-            font.pixelSize: 22
+            font.pixelSize: 22 * look.textScale
         }
     }
 }

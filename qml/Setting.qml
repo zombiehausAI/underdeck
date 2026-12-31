@@ -17,6 +17,6 @@ RowLayout {
         text: setting.title
         color: "#a9abb6"
         opacity: 1
-        font.pixelSize: 26
+        font.pixelSize: 26 * look.textScale
     }
 }

@@ -17,7 +17,7 @@ Rectangle {
         visible: notifications.items.length === 0
         text: "No notifications"
         color: tile.theme.dim
-        font.pixelSize: 24
+        font.pixelSize: 24 * look.textScale
     }
 
     Column {

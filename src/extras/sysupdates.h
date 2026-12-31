@@ -5,7 +5,13 @@
 #include <QStringList>
 #include <QTimer>
 
+#include <functional>
+
 // How many packages a list of updates, as the given tool prints it, holds.
+// The program to open for installing updates and what to tell it, from those that are
+// installed; empty when there is none.
+QStringList updateWindow(const std::function<bool(const QString &)> &has);
+
 int countUpdates(const QString &tool, const QByteArray &output);
 
 // What arch-check-updates last found besides repository packages, which are counted here:
@@ -20,6 +26,7 @@ class SystemUpdates : public QObject {
     Q_PROPERTY(int system READ system NOTIFY changed)   // -1 when not known
     Q_PROPERTY(int flatpak READ flatpak NOTIFY changed) // -1 when there is no Flatpak
     Q_PROPERTY(bool checking READ checking NOTIFY changed)
+    Q_PROPERTY(QString installer READ installer CONSTANT) // what can install them, or empty
     Q_PROPERTY(QStringList notes READ notes NOTIFY changed) // from arch-check-updates, when installed
 
 public:
@@ -32,9 +39,13 @@ public:
     QStringList notes() const { return m_notes; }
     Q_INVOKABLE void watch(bool on); // counted
     Q_INVOKABLE void check();
+    QString installer() const;
+    // Opens Arch Control on its updates, or KDE's Discover. Installs nothing itself.
+    Q_INVOKABLE void openInstaller();
 
 signals:
     void changed();
+    void opening(); // just before a window is started
 
 private:
     void readNotes();

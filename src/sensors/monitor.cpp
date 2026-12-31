@@ -1,9 +1,12 @@
 #include "sensors/monitor.h"
 
+#include "sensors/drives.h"
+
 #include "sensors/gpu.h"
 #include "sensors/nvidia.h"
 
 #include <QSettings>
+#include <QFileInfo>
 #include <QStorageInfo>
 
 namespace {
@@ -89,21 +92,7 @@ void Monitor::sample() {
     }
     m_network = network;
 
-    const QStorageInfo storage(m_root + "/");
-    const auto disks = readDisks(m_root);
-    if (storage.isValid() && storage.bytesTotal() > 0) {
-        QStringList detail{QStringLiteral("%1 GB free").arg(gigabytes(storage.bytesAvailable()))};
-        if (const auto temperature = m_chips.driveTemperature()) {
-            detail << degrees(*temperature);
-        }
-        if (disks && m_disks) {
-            detail << QStringLiteral("%1 MB/s").arg(megabytesPerSecond(disks->in + disks->out,
-                                                    m_disks->in + m_disks->out, seconds), 0, 'f', 1);
-        }
-        add("disk", "Disk", 100.0 - 100.0 * storage.bytesAvailable() / storage.bytesTotal(), "%",
-            detail.join(" · "), true);
-    }
-    m_disks = disks;
+    sampleDisk(seconds);
 
     sampleFans();
 
@@ -112,6 +101,49 @@ void Monitor::sample() {
         emit idsChanged();
     }
     emit sampled();
+}
+
+void Monitor::sampleDisk(double seconds) {
+    const QString chosen = chosenDrive();
+    // The chosen drive may be unplugged, leaving only the folder it was mounted on.
+    QStorageInfo storage(m_root + chosen);
+    const bool there = chosen != "/" && storage.isValid() && storage.rootPath() == chosen;
+    if (!there) {
+        storage.setPath(m_root + "/");
+    }
+    const QString shown = there ? chosen : QStringLiteral("/");
+    m_drives.clear();
+    if (m_root.isEmpty()) {
+        for (const Mount &mount : mountedDrives(shown)) {
+            m_drives << QVariantMap{{"key", mount.path}, {"label", mount.name + " (" + mount.path + ")"},
+                                    {"current", mount.path == shown}};
+        }
+    }
+    const auto disks = readDisks(m_root);
+    if (storage.isValid() && storage.bytesTotal() > 0) {
+        QStringList detail{QStringLiteral("%1 GB free").arg(gigabytes(storage.bytesAvailable()))};
+        auto temperature = blockTemperature(m_root, QFileInfo(QString::fromUtf8(storage.device())).canonicalFilePath());
+        if (!temperature) {
+            temperature = m_chips.driveTemperature();
+        }
+        if (temperature) {
+            detail << degrees(*temperature);
+        }
+        if (disks && m_disks) {
+            detail << QStringLiteral("%1 MB/s").arg(megabytesPerSecond(disks->in + disks->out,
+                                                    m_disks->in + m_disks->out, seconds), 0, 'f', 1);
+        }
+        const QString name = shown == "/" ? QStringLiteral("Disk")
+            : shown == "/home" ? QStringLiteral("Home") : QFileInfo(shown).fileName();
+        add("disk", name, 100.0 - 100.0 * storage.bytesAvailable() / storage.bytesTotal(), "%",
+            detail.join(" · "), true);
+    }
+    m_disks = disks;
+}
+
+void Monitor::chooseDisk(const QString &mount) {
+    settings().setValue("sensors/disk", mount);
+    sample();
 }
 
 std::optional<Gpu> Monitor::graphics() {

@@ -30,7 +30,7 @@ Rectangle {
             theme: tile.theme
             text: games.gameMode ? "PLAYING · GAMEMODE" : "PLAYING"
             color: tile.theme.accent
-            font.pixelSize: 22
+            font.pixelSize: 22 * look.textScale
             font.weight: Font.DemiBold
             font.letterSpacing: 2
         }
@@ -41,7 +41,7 @@ Rectangle {
             text: tile.game.name ?? ""
             wrapMode: Text.WordWrap
             maximumLineCount: 2
-            font.pixelSize: Math.min(34, tile.height * 0.22)
+            font.pixelSize: (Math.min(34, tile.height * 0.22)) * look.textScale
             font.weight: Font.Bold
         }
 
@@ -51,7 +51,7 @@ Rectangle {
             text: (minutes < 60 ? minutes + " min" : Math.floor(minutes / 60) + " h " + minutes % 60 + " min")
                 + (friends.achievements ? " · " + friends.achievements + " achievements" : "")
             color: tile.theme.dim
-            font.pixelSize: 23
+            font.pixelSize: 23 * look.textScale
         }
     }
 }

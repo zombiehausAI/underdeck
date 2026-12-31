@@ -26,7 +26,7 @@ Rectangle {
         text: "Friends on Steam"
         color: "#f4f4f6"
         opacity: 1
-        font.pixelSize: 36
+        font.pixelSize: 36 * look.textScale
     }
 
     Row {
@@ -57,7 +57,7 @@ Rectangle {
         visible: friends.online.length === 0
         text: friends.status
         color: "#f4f4f6"
-        font.pixelSize: 32
+        font.pixelSize: 32 * look.textScale
     }
 
     ListView {
@@ -89,7 +89,7 @@ Rectangle {
                 elide: Text.ElideRight
                 color: card.modelData.game ? "#f4f4f6" : "#a9abb6"
                 font.family: view.theme.font
-                font.pixelSize: 30
+                font.pixelSize: 30 * look.textScale
             }
         }
     }

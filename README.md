@@ -22,6 +22,8 @@
 A touch dashboard for Linux on a second screen, made for the Corsair Xeneon Edge: media
 controls, system stats, your Steam games, and plugins. Built with C++ and Qt 6.
 
+![The Underdeck dashboard on a Xeneon Edge: CPU and GPU dials, media controls with cover art, and tiles for memory, network, disk, a visualiser and quick actions](docs/screenshot.png)
+
 > [!NOTE]
 > **Project Context & Disclaimer**:
 > - **Early software**: It is tested on one machine: Arch Linux, KDE Plasma on Wayland, AMD CPU and GPU. NVIDIA readings are untested, and so are other desktops and distributions.
@@ -74,7 +76,18 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
 ## Using it
 
 - **Customise:** style, background (your own picture or video), colours, transparency,
-  fonts, and moving or resizing every part.
+  fonts and text size, and moving or resizing every part.
+- **Shortcuts:** three pads of your own buttons. Each has a name, an icon and a colour, and
+  opens a program or web page, runs a command, waits, or several of those in turn. They are
+  kept in their own file and are never part of a saved look. Buttons cannot send key presses
+  into a game.
+- **Audio devices:** switch speakers or microphone in one tap, with a live level while the
+  panel is open.
+- **Steam downloads:** what is downloading or waiting, with speed and time left. It follows
+  what Steam writes down, which lags the Steam window.
+- **Storage:** every drive's filesystems, how full each is and the drive's temperature. Tap
+  one to put it on the Disk card instead of `/` (also under Customise, Sensors).
+- **Power:** sleep, restart, shut down and log out. Each has to be held.
 - **Volume for every program:** the mixer button beside the system volume opens a fader and a
   mute button for each program that is making sound.
 - **Launch:** your games and your installed applications, with favourites first. The games
@@ -89,8 +102,9 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   Also **World clocks** (tap the tile to choose places), a **To-do list** (tap to tick things
   off; adding opens a small window on your main screen) and a **Photo frame** (tap, then tap
   any picture to show its whole folder).
-  **System updates** counts the packages and Flatpaks waiting (tap to check again); it never
-  installs anything. With the update checker from
+  **System updates** counts the packages and Flatpaks waiting; it never installs anything
+  itself. With updates waiting, a tap opens Arch Control or KDE Discover, whichever you have;
+  otherwise a tap (or a long press) checks again. With the update checker from
   [arch-installer](https://github.com/zombiehausAI/arch-installer), the tile also shows the
   AUR updates, Arch news and helper command updates it last found.
   A **Sound board** plays the sounds in a folder you choose, through your speakers or headset
@@ -137,7 +151,7 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   [Star Citizen screen](https://github.com/zombiehausAI/underdeck-starcitizen) (its own project).
 - **Weather** beside the date, for a town you choose (Open-Meteo), and **night dimming**
   between hours you set.
-- **First run:** without an Edge, a window asks which screen to use.
+- **First run:** a window asks which screen to use, with a connected Edge marked.
 - **Hide:** frees the screen. Use the tray icon, or start Underdeck again, to bring it back.
 
 [Writing a plugin](docs/plugins.md) · [Design](docs/design.md)

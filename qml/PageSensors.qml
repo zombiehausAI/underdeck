@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Which graphics card to show, and names for the fans.
+// Which graphics card and drive to show, and names for the fans.
 ColumnLayout {
     id: page
 
@@ -32,7 +32,35 @@ ColumnLayout {
             text: "None that can be read."
             color: "#a9abb6"
             opacity: 1
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
+        }
+    }
+
+    Setting {
+        theme: page.theme
+        title: "Disk card shows"
+
+        Flow {
+            Layout.fillWidth: true
+            spacing: 12
+
+            Repeater {
+                // By count, so that the buttons stay put while the figures change.
+                model: monitor.disks.length
+
+                Choice {
+                    required property int index
+                    readonly property var disk: monitor.disks[index] ?? ({ key: "", label: "", current: false })
+
+                    theme: page.theme
+                    label: disk.label
+                    on: disk.current
+                    onTapped: {
+                        monitor.chooseDisk(disk.key);
+                        drives.refresh();
+                    }
+                }
+            }
         }
     }
 
@@ -48,7 +76,7 @@ ColumnLayout {
                 : "No fans are reported. The motherboard may need its sensor driver loaded."
             color: "#a9abb6"
             opacity: 1
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
     }
 
@@ -76,17 +104,22 @@ ColumnLayout {
 
     Item { Layout.fillHeight: true }
 
-    AskSheet {
-        id: naming
-        title: "Fan name"
+    // In an Item of its own: the sheet lays itself out, which a layout would not allow.
+    Item {
+        Layout.preferredHeight: 0
 
-        property string key: ""
+        AskSheet {
+            id: naming
+            title: "Fan name"
 
-        theme: page.theme
-        question: "A name for this fan (leave empty for its own):"
-        accept: text => {
-            monitor.renameFan(key, text);
-            return true;
+            property string key: ""
+
+            theme: page.theme
+            question: "A name for this fan (leave empty for its own):"
+            accept: text => {
+                monitor.renameFan(key, text);
+                return true;
+            }
         }
     }
 }

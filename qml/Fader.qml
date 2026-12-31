@@ -30,7 +30,7 @@ Rectangle {
         elide: Text.ElideRight
         color: "#f4f4f6"
         font.family: strip.theme.font
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     Item {
@@ -134,7 +134,7 @@ Rectangle {
             text: strip.muted ? "Muted" : strip.reading
             color: "#f4f4f6"
             font.family: strip.theme.font
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
 
         MouseArea {

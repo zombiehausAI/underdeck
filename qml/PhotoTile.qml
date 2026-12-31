@@ -28,7 +28,7 @@ Rectangle {
         visible: photos.current.toString() === ""
         text: "Tap to choose pictures"
         color: tile.theme.dim
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     MouseArea {

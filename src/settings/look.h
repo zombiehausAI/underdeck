@@ -10,6 +10,7 @@
 class Look : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantMap values READ values NOTIFY changed)
+    Q_PROPERTY(double textScale READ textScale NOTIFY changed) // every size of text is multiplied by it
 
 public:
     // directory holds look.json, saved looks and imported pictures.
@@ -17,6 +18,7 @@ public:
     ~Look() override;
 
     QVariantMap values() const { return m_values; }
+    double textScale() const { return qBound(0.8, m_values.value("font.scale", 1.0).toDouble(), 1.5); }
 
     Q_INVOKABLE void set(const QString &key, const QVariant &value);
     Q_INVOKABLE void unset(const QString &key) { removePrefix(key, true); }

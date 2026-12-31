@@ -17,7 +17,7 @@ Column {
         text: (width > 360 ? Qt.formatTime(row.item.time, look.values["clock.12h"] ? "h:mm ap" : "HH:mm") + "  " : "")
             + (row.item.app ? row.item.app + " · " : "") + row.item.title
         color: row.ink
-        font.pixelSize: row.size
+        font.pixelSize: row.size * look.textScale
         font.weight: Font.DemiBold
     }
 
@@ -30,6 +30,6 @@ Column {
         opacity: 0.75
         wrapMode: Text.Wrap
         maximumLineCount: row.lines
-        font.pixelSize: row.size - 3
+        font.pixelSize: (row.size - 3) * look.textScale
     }
 }

@@ -36,7 +36,7 @@ Sheet {
                     width: scroll.width
                     height: Math.max(implicitHeight, scroll.height)
                     color: "#f4f4f6"
-                    font.pixelSize: 26
+                    font.pixelSize: 26 * look.textScale
                     textFormat: TextEdit.PlainText
                     wrapMode: TextEdit.Wrap
                     selectByMouse: true

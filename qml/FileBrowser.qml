@@ -39,7 +39,7 @@ ColumnLayout {
             color: "#a9abb6"
             opacity: 1
             elide: Text.ElideMiddle
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
 
         Choice {
@@ -110,7 +110,7 @@ ColumnLayout {
                     color: "#f4f4f6"
                     opacity: 1
                     elide: Text.ElideMiddle
-                    font.pixelSize: 20
+                    font.pixelSize: 20 * look.textScale
                 }
 
                 MouseArea {

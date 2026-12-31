@@ -1,3 +1,4 @@
+#include "sensors/drives.h"
 #include "sensors/gpu.h"
 #include "sensors/monitor.h"
 
@@ -24,6 +25,24 @@ class SensorsTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void readsTheTemperatureOfAPartitionsDrive() {
+        QTemporaryDir root;
+        const QString disk = root.path() + "/sys/devices/nvme0n1";
+        QDir().mkpath(disk + "/nvme0n1p2");
+        QDir().mkpath(disk + "/device/hwmon3");
+        QDir().mkpath(root.path() + "/sys/class/block");
+        const auto put = [](const QString &path, const QByteArray &text) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(text);
+        };
+        put(disk + "/nvme0n1p2/partition", "2\n");
+        put(disk + "/device/hwmon3/temp1_input", "41850\n");
+        QVERIFY(QFile::link(disk + "/nvme0n1p2", root.path() + "/sys/class/block/nvme0n1p2"));
+        QCOMPARE(blockTemperature(root.path(), "/dev/nvme0n1p2").value_or(0), 41.85);
+        QVERIFY(!blockTemperature(root.path(), "/dev/sdz1"));
+    }
+
     void readsProc() {
         QTemporaryDir dir;
         write(dir.path(), "/proc/stat", "cpu  100 0 100 700 100 0 0 0 5 0\ncpu0 1 1 1 1 1 1 1 1 0 0\n");

@@ -18,7 +18,7 @@ Rectangle {
         visible: tile.pending.length === 0
         text: todos.items.length ? "All done" : "Tap to start a list"
         color: tile.theme.dim
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     Column {
@@ -42,7 +42,7 @@ Rectangle {
                     width: parent.width
                     anchors.verticalCenter: parent.verticalCenter
                     text: "•  " + line.modelData.text
-                    font.pixelSize: 22
+                    font.pixelSize: 22 * look.textScale
                 }
             }
         }

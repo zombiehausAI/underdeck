@@ -44,7 +44,7 @@ Rectangle {
         anchors.centerIn: parent
         visible: view.failed
         text: view.plugin ? view.plugin.name + ": " + (view.plugin.error || "this page has an error.") : ""
-        font.pixelSize: 28
+        font.pixelSize: 28 * look.textScale
     }
 
     Btn {

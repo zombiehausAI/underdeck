@@ -47,7 +47,7 @@ Rectangle {
         elide: Text.ElideRight
         color: button.ink
         font.family: button.theme.font
-        font.pixelSize: 26
+        font.pixelSize: 26 * look.textScale
     }
 
     MouseArea {

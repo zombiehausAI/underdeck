@@ -13,6 +13,13 @@ class ToolsTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void opensWhatCanInstallUpdates() {
+        const auto only = [](const QString &name) { return [name](const QString &tool) { return tool == name; }; };
+        QCOMPARE(updateWindow(only("arch-ui")), QStringList({"arch-ui", "--screen", "updates"}));
+        QCOMPARE(updateWindow(only("plasma-discover")).first(), QStringLiteral("plasma-discover"));
+        QVERIFY(updateWindow(only("other")).isEmpty());
+    }
+
     void initTestCase() {
         static QTemporaryDir home; // keeps the user's own settings out of the test
         QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, home.path());

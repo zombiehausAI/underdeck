@@ -34,7 +34,7 @@ Sheet {
             textFormat: Text.PlainText
             text: asking.complaint || asking.question
             color: asking.complaint ? "#ffb020" : "#f4f4f6"
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
 
         Repeater {

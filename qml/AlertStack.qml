@@ -53,7 +53,7 @@ Column {
                     text: card.modelData.title
                     color: card.tone
                     font.family: stack.theme.font
-                    font.pixelSize: 34
+                    font.pixelSize: 34 * look.textScale
                     font.weight: Font.Bold
                 }
 
@@ -65,7 +65,7 @@ Column {
                     text: card.modelData.text
                     color: "#f4f4f6"
                     font.family: stack.theme.font
-                    font.pixelSize: 24
+                    font.pixelSize: 24 * look.textScale
                 }
             }
 

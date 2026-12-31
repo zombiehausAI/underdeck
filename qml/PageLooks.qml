@@ -43,7 +43,7 @@ ColumnLayout {
         elide: Text.ElideMiddle
         color: "#a9abb6"
         opacity: 1
-        font.pixelSize: 24
+        font.pixelSize: 24 * look.textScale
     }
 
     ListView {

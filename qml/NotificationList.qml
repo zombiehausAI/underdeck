@@ -37,7 +37,7 @@ Rectangle {
         text: "Notifications"
         color: "#f4f4f6"
         opacity: 1
-        font.pixelSize: 36
+        font.pixelSize: 36 * look.textScale
     }
 
     ListView {

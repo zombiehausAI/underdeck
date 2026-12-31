@@ -23,7 +23,7 @@ Rectangle {
         visible: clocks.chosen.length === 0
         text: "Tap to add a place"
         color: tile.theme.dim
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     Column {
@@ -50,7 +50,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     text: line.modelData.city + (line.modelData.days > 0 ? " +1" : line.modelData.days < 0 ? " −1" : "")
                     color: tile.theme.dim
-                    font.pixelSize: 21
+                    font.pixelSize: 21 * look.textScale
                 }
 
                 Label {
@@ -60,7 +60,7 @@ Rectangle {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     text: tile.time(line.modelData)
-                    font.pixelSize: 26
+                    font.pixelSize: 26 * look.textScale
                 }
             }
         }

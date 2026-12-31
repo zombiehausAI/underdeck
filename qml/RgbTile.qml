@@ -46,7 +46,7 @@ Rectangle {
                     visible: dot.modelData === "#000000"
                     text: "Off"
                     color: "#f4f4f6"
-                    font.pixelSize: Math.max(12, dot.width * 0.3)
+                    font.pixelSize: (Math.max(12, dot.width * 0.3)) * look.textScale
                 }
 
                 MouseArea {
@@ -71,6 +71,6 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         text: rgb.status
         color: tile.theme.dim
-        font.pixelSize: 18
+        font.pixelSize: 18 * look.textScale
     }
 }

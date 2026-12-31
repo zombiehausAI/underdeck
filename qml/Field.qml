@@ -33,7 +33,7 @@ Row {
             verticalAlignment: Text.AlignVCenter
             text: field.label
             color: "#777a85"
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
 
         TextInput {
@@ -44,7 +44,7 @@ Row {
             anchors.rightMargin: 20
             verticalAlignment: TextInput.AlignVCenter
             color: "#f4f4f6"
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
             clip: true
             selectByMouse: true
             echoMode: field.secret ? TextInput.Password : TextInput.Normal

@@ -14,7 +14,7 @@ ColumnLayout {
         text: "Audio mixer"
         color: "#a9abb6"
         opacity: 1
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     ListView {

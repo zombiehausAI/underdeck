@@ -41,7 +41,7 @@ ColumnLayout {
                 : "Shown beside the date."
             color: "#a9abb6"
             opacity: 1
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
     }
 
@@ -70,7 +70,7 @@ ColumnLayout {
             text: "Anyone who can see this screen can read them."
             color: "#a9abb6"
             opacity: 1
-            font.pixelSize: 24
+            font.pixelSize: 24 * look.textScale
         }
     }
 
@@ -115,7 +115,7 @@ ColumnLayout {
                 theme: page.theme
                 text: String(app[hours.modelData[1]]).padStart(2, "0") + ":00"
                 color: "#f4f4f6"
-                font.pixelSize: 32
+                font.pixelSize: 32 * look.textScale
             }
 
             Choice {

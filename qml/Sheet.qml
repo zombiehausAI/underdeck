@@ -65,7 +65,7 @@ Rectangle {
             elide: Text.ElideRight
             text: sheet.title
             color: "#f4f4f6"
-            font.pixelSize: 30
+            font.pixelSize: 30 * look.textScale
             font.weight: Font.Bold
         }
 

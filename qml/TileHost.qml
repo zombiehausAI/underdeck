@@ -17,7 +17,9 @@ Item {
             : ({ game: gameTile, actions: actionsTile, obs: obsTile, batteries: batteryTile,
                 notifications: notificationTile, processes: processTile, calendar: calendarTile,
                 spectrum: spectrumTile, clocks: clockTile, todo: todoTile, photos: photoTile,
-                updates: updatesTile, sounds: soundTile })[host.kind]
+                updates: updatesTile, sounds: soundTile, shortcuts: padTile, shortcuts2: padTile,
+                shortcuts3: padTile, audio: audioTile, downloads: downloadTile, power: powerTile,
+                drives: driveTile })[host.kind]
             ?? statTile
     }
 
@@ -117,6 +119,48 @@ Item {
         SoundTile {
             theme: host.theme
             onOpen: pluginScreen.ask("sounds")
+        }
+    }
+    Component {
+        id: audioTile
+
+        AudioTile {
+            theme: host.theme
+            onOpen: pluginScreen.ask("audio")
+        }
+    }
+    Component {
+        id: downloadTile
+
+        RowsTile {
+            theme: host.theme
+            source: downloads
+            empty: "Nothing is downloading"
+            onOpen: pluginScreen.ask("downloads")
+        }
+    }
+    Component {
+        id: driveTile
+
+        RowsTile {
+            theme: host.theme
+            source: drives
+            empty: "No drives"
+            onOpen: pluginScreen.ask("drives")
+        }
+    }
+    Component {
+        id: powerTile
+
+        PowerTile { theme: host.theme }
+    }
+    Component {
+        id: padTile
+
+        ShortcutTile {
+            theme: host.theme
+            pad: Math.max(0, Number(host.kind.slice(9) || 1) - 1)
+            onOpen: pluginScreen.ask("pad:" + pad)
         }
     }
     Component {

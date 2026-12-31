@@ -29,7 +29,7 @@ Rectangle {
         theme: tile.theme
         text: tile.reading ? tile.reading.name.toUpperCase() : ""
         color: tile.theme.dim
-        font.pixelSize: 24
+        font.pixelSize: 24 * look.textScale
         font.weight: Font.DemiBold
         font.letterSpacing: 2
     }
@@ -38,7 +38,7 @@ Rectangle {
         theme: tile.theme
         text: tile.reading ? tile.reading.detail : ""
         color: tile.theme.dim
-        font.pixelSize: 23
+        font.pixelSize: 23 * look.textScale
     }
 
     component Value: Row {
@@ -51,7 +51,7 @@ Rectangle {
 
             theme: tile.theme
             text: tile.value
-            font.pixelSize: parent.size
+            font.pixelSize: parent.size * look.textScale
             font.weight: Font.Light
         }
 
@@ -60,7 +60,7 @@ Rectangle {
             anchors.baseline: number.baseline
             text: tile.reading ? tile.reading.unit : ""
             color: tile.theme.dim
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
     }
 
@@ -115,8 +115,18 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - value.width - 56
 
-                Name { width: parent.width; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 16 }
-                Detail { width: parent.width; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 16 }
+                Name {
+                    width: parent.width
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 16
+                    font.pixelSize: Math.min(24 * look.textScale, value.parent.height * 0.26)
+                }
+                Detail {
+                    width: parent.width
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 16
+                    font.pixelSize: Math.min(23 * look.textScale, value.parent.height * 0.24)
+                }
             }
 
             Value {
@@ -125,7 +135,7 @@ Rectangle {
                 anchors.right: parent.right
                 anchors.rightMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
-                size: Math.min(48, parent.height * 0.5)
+                size: Math.min(48, parent.height * 0.5 / Math.max(1, look.textScale))
             }
         }
     }
@@ -185,7 +195,7 @@ Rectangle {
             Value {
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                size: Math.min(56, parent.height * 0.6)
+                size: Math.min(56, parent.height * 0.6 / Math.max(1, look.textScale))
             }
 
             Rectangle {

@@ -33,7 +33,7 @@ Rectangle {
                     : "Sounds play through your speakers or headset."
                 color: "#f4f4f6"
                 opacity: 1
-                font.pixelSize: 28
+                font.pixelSize: 28 * look.textScale
             }
 
             Choice {

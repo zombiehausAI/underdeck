@@ -17,7 +17,7 @@ Rectangle {
         visible: notes.text.trim() === ""
         text: "Tap to write a note"
         color: tile.theme.dim
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     Text {
@@ -30,7 +30,7 @@ Rectangle {
         color: tile.theme.ink
         opacity: tile.theme.alpha("text")
         font.family: tile.theme.font
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     MouseArea {

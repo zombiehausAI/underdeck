@@ -18,7 +18,7 @@ Rectangle {
         text: "To do"
         color: "#f4f4f6"
         opacity: 1
-        font.pixelSize: 36
+        font.pixelSize: 36 * look.textScale
     }
 
     Row {
@@ -79,7 +79,7 @@ Rectangle {
                 elide: Text.ElideRight
                 color: card.modelData.done ? "#6b6e7a" : "#f4f4f6"
                 font.family: list.theme.font
-                font.pixelSize: 30
+                font.pixelSize: 30 * look.textScale
                 font.strikeout: card.modelData.done
             }
 

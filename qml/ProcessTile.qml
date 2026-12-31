@@ -36,7 +36,7 @@ Rectangle {
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     text: line.modelData.name
-                    font.pixelSize: 22
+                    font.pixelSize: 22 * look.textScale
                 }
 
                 Label {
@@ -49,7 +49,7 @@ Rectangle {
                     text: (tile.width > 380 ? (line.modelData.bytes / 1073741824).toFixed(1) + " GB   " : "")
                         + Math.round(line.modelData.cpu) + " %"
                     color: tile.theme.dim
-                    font.pixelSize: 22
+                    font.pixelSize: 22 * look.textScale
                 }
             }
         }

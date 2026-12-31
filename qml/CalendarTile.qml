@@ -29,7 +29,7 @@ Rectangle {
         visible: tile.coming.length === 0
         text: calendar.count ? "Nothing coming up" : "Tap to add your calendar"
         color: tile.theme.dim
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     Column {
@@ -56,7 +56,7 @@ Rectangle {
                     width: parent.width
                     text: tile.when(entry.modelData)
                     color: tile.theme.accent
-                    font.pixelSize: 18
+                    font.pixelSize: 18 * look.textScale
                 }
 
                 Label {
@@ -64,7 +64,7 @@ Rectangle {
                     y: 43 - baselineOffset
                     width: parent.width
                     text: entry.modelData.title
-                    font.pixelSize: 22
+                    font.pixelSize: 22 * look.textScale
                 }
             }
         }

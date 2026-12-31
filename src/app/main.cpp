@@ -24,7 +24,11 @@
 #include "extras/photos.h"
 #include "extras/sounds.h"
 #include "extras/sysupdates.h"
+#include "extras/pads.h"
 #include "extras/todos.h"
+#include "audio/miclevel.h"
+#include "games/downloads.h"
+#include "sensors/drives.h"
 #include "sensors/processes.h"
 #include "games/games.h"
 #include "media/cover.h"
@@ -92,6 +96,9 @@ int main(int argc, char *argv[]) {
     Volume volume;
     AppVolumes appVolumes(volume);
     Spectrum spectrum(volume);
+    MicLevel mic(volume);
+    Drives drives;
+    Downloads downloads(QDir::homePath() + "/.local/share/Steam");
     Processes processes;
     Calendar calendar;
     Clocks clocks;
@@ -117,6 +124,7 @@ int main(int argc, char *argv[]) {
     }
     const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/underdeck";
     Todos todos(data + "/todo.json");
+    Pads pads(data + "/shortcuts.json");
     Notes notes(data + "/notes.txt");
     Plugins plugins(data + "/plugins", data, python);
     Stage stage(plugins);
@@ -169,6 +177,10 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("sounds"), &sounds);
         context->setContextProperty(QStringLiteral("sysUpdates"), &sysUpdates);
         context->setContextProperty(QStringLiteral("todos"), &todos);
+        context->setContextProperty(QStringLiteral("pads"), &pads);
+        context->setContextProperty(QStringLiteral("mic"), &mic);
+        context->setContextProperty(QStringLiteral("drives"), &drives);
+        context->setContextProperty(QStringLiteral("downloads"), &downloads);
         context->setContextProperty(QStringLiteral("notes"), &notes);
         context->setContextProperty(QStringLiteral("friends"), &friends);
         context->setContextProperty(QStringLiteral("homeAssistant"), &homeAssistant);
@@ -245,6 +257,13 @@ int main(int argc, char *argv[]) {
 
     Placer placer([&] { return window ? window->screen() : nullptr; });
     QObject::connect(&apps, &Apps::launching, &placer, &Placer::prepare);
+    QObject::connect(&sysUpdates, &SystemUpdates::opening, &placer, &Placer::prepare);
+    QObject::connect(&pads, &Pads::openApp, &apps, &Apps::launch);
+    // What a shortcut starts opens on the main screen, like anything else started from here.
+    QObject::connect(&pads, &Pads::run, &placer, [&](const QString &program, const QStringList &arguments) {
+        placer.prepare();
+        QProcess::startDetached(program, arguments, QDir::homePath());
+    });
     QObject::connect(&games, &Games::launching, &placer, &Placer::prepare);
     QObject::connect(&calendar, &Calendar::opening, &placer, &Placer::prepare);
 

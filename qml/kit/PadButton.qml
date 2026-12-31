@@ -44,7 +44,7 @@ Rectangle {
         text: pad.label
         color: pad.active ? pad.theme.accentInk : pad.theme.ink
         font.family: pad.theme.font
-        font.pixelSize: 24
+        font.pixelSize: 24 * look.textScale
         font.weight: Font.DemiBold
     }
 

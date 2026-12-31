@@ -54,6 +54,7 @@ void Volume::onState(pa_context *context, void *self) {
     } else if (state == PA_CONTEXT_FAILED || state == PA_CONTEXT_TERMINATED) {
         volume->m_current.clear();
         volume->m_source.clear();
+        volume->m_inputs.clear();
         emit volume->changed();
         emit volume->serverChanged();
         volume->m_retry.start();
@@ -78,6 +79,8 @@ void Volume::onServer(pa_context *context, const pa_server_info *info, void *sel
     volume->m_current = QString::fromUtf8(info->default_sink_name);
     volume->m_found.clear();
     release(pa_context_get_sink_info_list(context, &Volume::onSink, self));
+    volume->m_foundInputs.clear();
+    release(pa_context_get_source_info_list(context, &Volume::onInput, self));
     // Without a microphone the default source is an output's monitor, which is not one.
     const QString source = QString::fromUtf8(info->default_source_name);
     if (source.isEmpty() || source.endsWith(QLatin1String(".monitor"))) {
@@ -113,7 +116,30 @@ void Volume::onSource(pa_context *, const pa_source_info *info, int end, void *s
     }
     volume->m_source = QString::fromUtf8(info->name);
     volume->m_micMuted = info->mute;
+    volume->m_micDescription = QString::fromUtf8(info->description);
     emit volume->changed();
+}
+
+void Volume::onInput(pa_context *, const pa_source_info *info, int end, void *self) {
+    auto *volume = static_cast<Volume *>(self);
+    if (end || !info) {
+        volume->m_inputs = volume->m_foundInputs;
+        emit volume->changed();
+        return;
+    }
+    if (info->monitor_of_sink != PA_INVALID_INDEX) {
+        return; // what an output plays, not a microphone
+    }
+    const QString name = QString::fromUtf8(info->name);
+    volume->m_foundInputs.append(QVariantMap{{QStringLiteral("name"), name},
+                                             {QStringLiteral("label"), QString::fromUtf8(info->description)},
+                                             {QStringLiteral("current"), name == volume->m_source}});
+}
+
+void Volume::setInput(const QString &name) {
+    if (m_context && name != m_source) {
+        release(pa_context_set_default_source(m_context, name.toUtf8(), nullptr, nullptr));
+    }
 }
 
 void Volume::toggleMic() {

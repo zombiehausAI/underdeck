@@ -20,7 +20,7 @@ Rectangle {
         visible: !friends.connected || friends.online.length === 0
         text: !friends.connected ? "Tap to add your Steam key" : friends.status
         color: tile.theme.dim
-        font.pixelSize: 22
+        font.pixelSize: 22 * look.textScale
     }
 
     Column {
@@ -44,7 +44,7 @@ Rectangle {
                     width: parent.width * 0.45
                     anchors.verticalCenter: parent.verticalCenter
                     text: line.modelData.name
-                    font.pixelSize: 22
+                    font.pixelSize: 22 * look.textScale
                 }
 
                 Label {
@@ -55,7 +55,7 @@ Rectangle {
                     horizontalAlignment: Text.AlignRight
                     text: line.modelData.game || "Online"
                     color: line.modelData.game ? tile.theme.accent : tile.theme.dim
-                    font.pixelSize: 20
+                    font.pixelSize: 20 * look.textScale
                 }
             }
         }

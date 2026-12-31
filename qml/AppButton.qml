@@ -39,7 +39,7 @@ Item {
                 elide: Text.ElideRight
                 horizontalAlignment: Text.AlignHCenter
                 color: "#f4f4f6"
-                font.pixelSize: 24
+                font.pixelSize: 24 * look.textScale
             }
         }
 

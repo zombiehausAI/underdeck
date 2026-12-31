@@ -33,7 +33,7 @@ Sheet {
             textFormat: Text.PlainText
             text: adding.wrong ? adding.complaint : adding.question
             color: adding.wrong ? "#ffb020" : "#f4f4f6"
-            font.pixelSize: 26
+            font.pixelSize: 26 * look.textScale
         }
 
         Field {

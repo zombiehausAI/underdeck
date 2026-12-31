@@ -61,7 +61,7 @@ Item {
                     elide: Text.ElideRight
                     color: row.modelData.current ? "#14130f" : "#f4f4f6"
                     font.family: picker.theme.font
-                    font.pixelSize: 34
+                    font.pixelSize: 34 * look.textScale
                 }
 
                 MouseArea {

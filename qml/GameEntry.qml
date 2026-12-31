@@ -44,7 +44,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             color: "white"
-            font.pixelSize: 30
+            font.pixelSize: 30 * look.textScale
         }
 
         MouseArea {

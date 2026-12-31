@@ -22,7 +22,7 @@ RowLayout {
         text: range.title
         color: "#a9abb6"
         opacity: 1
-        font.pixelSize: 26
+        font.pixelSize: 26 * look.textScale
     }
 
     Slide {
@@ -39,6 +39,6 @@ RowLayout {
         text: Math.round(range.value)
         color: "#f4f4f6"
         opacity: 1
-        font.pixelSize: 26
+        font.pixelSize: 26 * look.textScale
     }
 }

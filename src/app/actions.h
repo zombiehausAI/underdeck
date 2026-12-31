@@ -21,6 +21,11 @@ public:
     Q_INVOKABLE void toggleAwake();
     Q_INVOKABLE void toggleQuiet();
     Q_INVOKABLE void lock();
+    // Each ends or pauses the session at once: the caller makes sure it is meant.
+    Q_INVOKABLE void suspend();
+    Q_INVOKABLE void restart();
+    Q_INVOKABLE void shutDown();
+    Q_INVOKABLE void logOut();
     Q_INVOKABLE void screenshot(); // of every screen, saved to the Pictures folder
 
 signals:

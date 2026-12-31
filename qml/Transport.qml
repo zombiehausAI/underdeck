@@ -47,7 +47,7 @@ Row {
             width: parent.width
             text: transport.player ? transport.player.name + " volume" : ""
             color: transport.theme.dim
-            font.pixelSize: 20
+            font.pixelSize: 20 * look.textScale
         }
 
         Slide {
