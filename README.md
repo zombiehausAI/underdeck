@@ -30,6 +30,17 @@ controls, system stats, your Steam games, and plugins. Built with C++ and Qt 6.
 > - **Use at Your Own Risk**: Plugins are programs that run with your user's permissions, so read one before you add it. Underdeck can also start and end recordings and streams in OBS.
 > - **AI-Assisted Development**: This application and its documentation were created with AI assistance. In the spirit of complete transparency: if you prefer not to use AI-assisted code, please feel free to pass on this project.
 
+## First-party plugins
+Made by the same author, each in its own repository. More games, and applications, are planned.
+
+| Plugin | What it gives you | Repository |
+|---|---|---|
+| Star Citizen | A cockpit panel while the game runs: readouts, alarms and buttons | [underdeck-starcitizen](https://github.com/zombiehausAI/underdeck-starcitizen) |
+
+Add one under **Customise → Plugins**: tap **Get the Star Citizen screen**, or choose
+**Add from GitHub** and type `zombiehausAI/` and the repository's name. The Star Citizen plugin is
+unofficial: it is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
+
 ## Install
 
 Download `underdeck-<version>-x86_64.tar.gz` from

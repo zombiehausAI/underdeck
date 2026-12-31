@@ -27,8 +27,9 @@ Citizen plugin is in its own repository (`underdeck-starcitizen`, kept apart fro
 Imperium's licence keeps its telemetry definitions out of a general-purpose product; it has been
 tried only against a pretend game. Plugins as loaded libraries (C++) are
 put off until one needs to draw what QML cannot.
-Plugins can be added from a GitHub release on the Plugins page (2026-12-31). Not yet tried with a
-real download.
+Plugins can be added from a GitHub release on the Plugins page (2026-12-31). A real download of
+the Star Citizen plugin installed correctly; the taps on the page have not been tried by touch.
+First-party plugins are listed in the README, each in its own repository.
 
 Typing and pasting happen in panels on the dashboard itself (2026-12-31), since separate windows
 opened underneath it. The dashboard accepts the keyboard (layer-shell "on demand") only while
