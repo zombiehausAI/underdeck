@@ -35,6 +35,12 @@ Obs::Obs(QStringList configs, QObject *parent) : QObject(parent), m_configs(std:
     connectNow();
 }
 
+Obs::~Obs() {
+    // Closing the socket as it is destroyed reports "disconnected", by which time the members
+    // that handler writes to are already gone.
+    m_socket.disconnect(this);
+}
+
 void Obs::setHelp(const QString &help) {
     if (help != m_help) {
         m_help = help;

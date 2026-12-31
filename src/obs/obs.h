@@ -23,6 +23,7 @@ class Obs : public QObject {
 public:
     // configs are the places OBS may keep its WebSocket settings; the first that exists counts.
     explicit Obs(QStringList configs, QObject *parent = nullptr);
+    ~Obs() override;
 
     bool connected() const { return m_connected; }
     bool recording() const { return m_recording; }
