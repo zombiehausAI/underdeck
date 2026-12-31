@@ -11,6 +11,8 @@ Item {
         property real moved: 0
 
         target: null
+        // A mouse has the page dots. Watching it here would swallow its clicks on the cards.
+        acceptedDevices: PointerDevice.TouchScreen
         yAxis.enabled: false
         onActiveTranslationChanged: {
             if (active)

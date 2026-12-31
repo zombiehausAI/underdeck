@@ -26,7 +26,7 @@ Sheet {
 
     Column {
         width: parent.width
-        spacing: 20
+        spacing: 14
 
         Text {
             width: parent.width

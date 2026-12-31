@@ -36,7 +36,7 @@ Rectangle {
         textFormat: Text.PlainText
         color: key.lit ? "#14130f" : "#f4f4f6"
         font.family: key.theme.font
-        font.pixelSize: (key.label.length > 1 ? 22 : 34) * look.textScale
+        font.pixelSize: Math.min((key.label.length > 1 ? 22 : 34) * look.textScale, key.height * 0.42)
     }
 
     Text {
@@ -46,7 +46,7 @@ Rectangle {
         textFormat: Text.PlainText
         color: key.lit ? "#14130f" : "#8f93a3"
         font.family: key.theme.font
-        font.pixelSize: 18 * look.textScale
+        font.pixelSize: Math.min(18 * look.textScale, key.height * 0.22)
     }
 
     MultiPointTouchArea {

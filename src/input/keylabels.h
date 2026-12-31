@@ -19,7 +19,7 @@ public:
 
     QVariantMap all() const { return m_all; }
     // Asks the compositor for its keymap. Does nothing outside Wayland.
-    void listen();
+    Q_INVOKABLE void listen();
     void load(xkb_keymap *keymap);
 
 signals:

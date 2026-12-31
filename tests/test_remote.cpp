@@ -1,3 +1,4 @@
+#include "app/typing.h"
 #include "input/keylabels.h"
 #include "input/remote.h"
 
@@ -65,6 +66,8 @@ public:
     QString state = "ready";
     QStringList sent;
 
+    Q_INVOKABLE void open() { sent << "open"; }
+    Q_INVOKABLE void close() {}
     Q_INVOKABLE void key(int code, bool down) { sent << QStringLiteral("key %1 %2").arg(code).arg(down); }
     Q_INVOKABLE void button(int code, bool down) { sent << QStringLiteral("button %1 %2").arg(code).arg(down); }
     Q_INVOKABLE void move(double dx, double) { sent << (dx > 0 ? "move right" : "move"); }
@@ -117,6 +120,75 @@ private slots:
         QVERIFY(!labels.all().contains("1")); // Escape types nothing to show
         xkb_keymap_unref(keymap);
         xkb_context_unref(context);
+    }
+
+    // The view must be able to ask for the layout and then for permission.
+    void opensFromTheScreen() {
+        QTemporaryDir dir;
+        QFile scene(dir.filePath("Scene.qml"));
+        QVERIFY(scene.open(QIODevice::WriteOnly));
+        const QByteArray from = QByteArray("import \"file://") + QML_DIR + "\"\n";
+        scene.write("import QtQuick\n" + from +
+            "Item {\n width: 2560; height: 720\n Theme { id: skin }\n"
+            " RemoteView { id: view; theme: skin; anchors.fill: parent }\n"
+            " Component.onCompleted: view.open()\n}\n");
+        scene.close();
+        Recorder remote;
+        KeyLabels labels;
+        QQuickView view;
+        view.rootContext()->setContextProperty("remote", &remote);
+        view.rootContext()->setContextProperty("keyLabels", &labels);
+        view.rootContext()->setContextProperty("look", QVariantMap{{"values", QVariantMap()}, {"textScale", 1}});
+        view.rootContext()->setContextProperty("cover", QVariantMap{{"first", "#ff0000"}});
+        view.setSource(QUrl::fromLocalFile(scene.fileName()));
+        QCOMPARE(view.status(), QQuickView::Ready);
+        QVERIFY(remote.sent.contains("open"));
+    }
+
+    // A panel's own keyboard types into the box that has the cursor.
+    void typesIntoAPanel() {
+        QTemporaryDir dir;
+        QFile scene(dir.filePath("Scene.qml"));
+        QVERIFY(scene.open(QIODevice::WriteOnly));
+        const QByteArray from = QByteArray("import \"file://") + QML_DIR + "\"\n";
+        scene.write("import QtQuick\n" + from +
+            "Item {\n width: 2560; height: 720; objectName: \"sheets\"\n"
+            " property string typed: \"\"\n property int entered: 0\n"
+            " Theme { id: skin }\n"
+            " Sheet { id: sheet; theme: skin\n"
+            "  Field { width: parent.width; theme: skin; onTextChanged: sheet.parent.typed = text\n"
+            "   onAccepted: sheet.parent.entered++; Component.onCompleted: { sheet.show(); focusInput() } } }\n}\n");
+        scene.close();
+        Recorder remote;
+        Typing typing;
+        QQuickView view;
+        view.rootContext()->setContextProperty("remote", &remote);
+        view.rootContext()->setContextProperty("typing", &typing);
+        view.rootContext()->setContextProperty("keyLabels", QVariantMap{{"all", QVariantMap()}});
+        view.rootContext()->setContextProperty("look", QVariantMap{{"values", QVariantMap()}, {"textScale", 1}});
+        view.rootContext()->setContextProperty("cover", QVariantMap{{"first", "#ff0000"}});
+        view.setSource(QUrl::fromLocalFile(scene.fileName()));
+        QCOMPARE(view.status(), QQuickView::Ready);
+        view.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&view));
+        static QPointingDevice *finger = QTest::createTouchDevice();
+        // Five rows fill the keyboard's height, at the foot of the panel.
+        const double keys = 374 - 12, top = 720 - keys - 12, row = (keys - 32) / 5;
+        const auto tap = [&](double x, int line) {
+            const QPoint at(x, top + line * (row + 8) + row / 2);
+            QTest::touchEvent(&view, finger).press(0, at);
+            QTest::touchEvent(&view, finger).release(0, at);
+            QTest::qWait(20);
+        };
+        tap(60, 3);   // Shift
+        tap(320, 1);  // Q
+        tap(320, 1);  // q: Shift was for one key only
+        tap(2400, 0); // backspace
+        tap(1000, 4); // space
+        tap(2400, 2); // Enter
+        QCOMPARE(view.rootObject()->property("typed").toString(), "Q ");
+        QCOMPARE(view.rootObject()->property("entered").toInt(), 1);
+        QVERIFY(remote.sent.isEmpty()); // nothing went to the computer
     }
 
     void touches() {

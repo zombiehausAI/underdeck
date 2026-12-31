@@ -31,6 +31,10 @@ private slots:
         view.show();
         QVERIFY(QTest::qWaitForWindowExposed(&view));
         QObject *root = view.rootObject();
+        QTest::mouseClick(&view, Qt::LeftButton, {}, {200, 100});
+        QTRY_COMPARE(root->property("taps").toInt(), 1);
+        root->setProperty("taps", 0);
+
         static QPointingDevice *finger = QTest::createTouchDevice();
 
         QTest::touchEvent(&view, finger).press(0, {200, 100});

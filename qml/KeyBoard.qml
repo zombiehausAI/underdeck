@@ -7,9 +7,14 @@ Item {
     id: board
 
     required property Theme theme
+    property var target: remote // what the keys are pressed on
+    // Only what typing text needs, for where there is less height.
+    property bool compact: false
+    readonly property var rows: !compact ? Keys.rows : Keys.rows.slice(1).map(row =>
+        row.filter(one => [102, 107, 104, 109, 110, 99, 127, 125, 56, 100].indexOf(one[0]) < 0))
     property var held: ({}) // by code: "once" or "locked"
     readonly property bool shifted: Keys.shifts.some(code => held[code] !== undefined)
-    readonly property real rowHeight: (height - 8 * (Keys.rows.length - 1)) / Keys.rows.length
+    readonly property real rowHeight: (height - 8 * (rows.length - 1)) / rows.length
 
     function mark(code, how) {
         const next = Object.assign({}, held);
@@ -26,12 +31,12 @@ Item {
 
     function down(code) {
         if (Keys.modifiers.indexOf(code) < 0) {
-            remote.key(code, true);
+            board.target.key(code, true);
         } else if (held[code]) {
-            remote.key(code, false);
+            board.target.key(code, false);
             mark(code, null);
         } else {
-            remote.key(code, true);
+            board.target.key(code, true);
             mark(code, "once");
             lock.code = code;
             lock.restart();
@@ -44,10 +49,10 @@ Item {
                 lock.stop();
             return;
         }
-        remote.key(code, false);
+        board.target.key(code, false);
         for (const one of Object.keys(held)) {
             if (held[one] === "once") {
-                remote.key(Number(one), false);
+                board.target.key(Number(one), false);
                 mark(one, null);
             }
         }
@@ -66,7 +71,7 @@ Item {
         spacing: 8
 
         Repeater {
-            model: Keys.rows
+            model: board.rows
 
             Row {
                 id: line

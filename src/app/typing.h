@@ -7,6 +7,8 @@
 class Typing : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool wanted READ wanted NOTIFY wantedChanged)
+    // Whether the panels for typing show a keyboard of their own.
+    Q_PROPERTY(bool keys MEMBER m_keys NOTIFY keysChanged)
 
 public:
     using QObject::QObject;
@@ -25,7 +27,9 @@ public:
 
 signals:
     void wantedChanged();
+    void keysChanged();
 
 private:
     int m_holders = 0;
+    bool m_keys = true;
 };

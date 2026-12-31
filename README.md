@@ -87,6 +87,7 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   what Steam writes down, which lags the Steam window.
 - **Storage:** every drive's filesystems, how full each is and the drive's temperature. Tap
   one to put it on the Disk card instead of `/` (also under Customise, Sensors).
+- **Typing by touch:** a keyboard appears under any panel that asks you to type.
 - **Twitch:** your chat with moderation, follows, subs and raids as they happen, clips, stream
   markers, raids, polls, predictions, channel point rewards, AutoMod and bans, ads, chat rules,
   the schedule, and the stream's title, category and tags, with emotes and badges in chat. You can
