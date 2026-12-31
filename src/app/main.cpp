@@ -39,6 +39,7 @@
 #include "games/games.h"
 #include "media/cover.h"
 #include "media/players.h"
+#include "plugins/detector.h"
 #include "plugins/installer.h"
 #include "plugins/plugins.h"
 #include "plugins/stage.h"
@@ -135,6 +136,8 @@ int main(int argc, char *argv[]) {
     Notes notes(data + "/notes.txt");
     Plugins plugins(data + "/plugins", data, python);
     Stage stage(plugins);
+    Detector detector(plugins);
+    QObject::connect(&detector, &Detector::playing, &games, &Games::setOther);
     Installer installer(plugins, data);
 
     monitor.setFahrenheit(control.fahrenheit());
@@ -156,6 +159,17 @@ int main(int argc, char *argv[]) {
     QObject::connect(&games, &Games::runningChanged, &obsShortcuts,
                      [&] { obsShortcuts.gameRunning(games.running().value("name").toString()); });
     Apps apps;
+    const auto nameGames = [&] {
+        QStringList names;
+        for (const QVariant &app : apps.all()) {
+            if (app.toMap().value("game").toBool()) {
+                names << app.toMap().value("name").toString();
+            }
+        }
+        games.setKnown(names);
+    };
+    QObject::connect(&apps, &Apps::changed, &games, nameGames);
+    nameGames();
     Setup setup;
     Updater updater;
     QObject::connect(&updater, &Updater::installed, &control, [&](const QString &program) {

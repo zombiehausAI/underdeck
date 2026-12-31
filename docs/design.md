@@ -239,6 +239,19 @@ Arch Control or Discover when updates wait; and one text-size setting (85 to 145
 every size of text, held back where a tile has no more height. Large text has only been checked
 on the wide dashboard in screenshots.
 
+## Roadmap
+
+- **Game detection (built, 2026-12-31):** Windows games run by Wine or Proton are recognised
+  outside Steam too (`src/games/wine`): a program that is not Wine's own and no launcher or
+  helper, with a 3D library loaded and at least 200 MB in memory. A plugin's manifest can name
+  its game's programs, which comes first and works for any game. The
+  detection has been tried on a running Warframe (GE-Proton, no Steam), which it named correctly.
+- **Warframe plugin:** its own repository, `underdeck-warframe`, with its own styling and none
+  of the game's art. Not to be started until the owner is ready to play and test it. First,
+  public world data: cycle timers, fissures, sortie and archon hunt, Nightwave, Baro Ki'Teer,
+  alerts and invasions, and prices from warframe.market. Perhaps later, events from the game's
+  `EE.log`, which first needs a log from a session with missions in it.
+
 ## Later
 The aim is as many features as fit, without giving up polish: each is a widget that can be
 turned off, costs nothing while off, and ships only when it is finished.

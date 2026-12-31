@@ -45,6 +45,7 @@ Plugin *Plugin::read(const QString &directory, const QString &pythonPath, QObjec
         plugin->m_source = QString::fromUtf8(source.readLine(200)).trimmed();
         plugin->m_version = QString::fromUtf8(source.readLine(100)).trimmed();
     }
+    plugin->readGame(manifest.value("game").toObject());
     plugin->readPages(manifest.value("pages").toArray());
     plugin->readFields(manifest.value("settings").toArray());
     // What it suggests putting on its screen; the user's choice replaces this.
@@ -52,6 +53,28 @@ Plugin *Plugin::read(const QString &directory, const QString &pythonPath, QObjec
         plugin->m_widgets << widget.toString();
     }
     return plugin;
+}
+
+void Plugin::readGame(const QJsonObject &game) {
+    m_gameName = game.value("name").toString().left(60);
+    for (const QJsonValue &process : game.value("processes").toArray()) {
+        const QString name = process.toString().toLower().left(100);
+        if (!name.isEmpty() && m_processes.size() < 8) {
+            m_processes << name;
+        }
+    }
+}
+
+void Plugin::setDetected(bool detected) {
+    if (detected == m_detected) {
+        return;
+    }
+    const bool before = game();
+    m_detected = detected;
+    send({{"detected", detected}});
+    if (game() != before) {
+        emit gameChanged();
+    }
 }
 
 void Plugin::readFields(const QJsonArray &fields) {
@@ -107,8 +130,9 @@ void Plugin::setWidgets(const QStringList &widgets) {
 void Plugin::forget() {
     m_alerts->clear();
     m_page.clear();
-    if (m_game) {
-        m_game = false;
+    const bool was = game();
+    m_said = m_detected = false;
+    if (was) {
         emit gameChanged();
     }
 }
@@ -176,9 +200,12 @@ void Plugin::receive() {
     for (qsizetype end; (end = m_buffer.indexOf('\n')) >= 0;) {
         const QJsonObject message = QJsonDocument::fromJson(m_buffer.left(end)).object();
         m_buffer.remove(0, end + 1);
-        if (message.contains("game") && message.value("game").toBool() != m_game) {
-            m_game = !m_game;
-            emit gameChanged();
+        if (message.contains("game")) {
+            const bool before = game();
+            m_said = message.value("game").toBool();
+            if (game() != before) {
+                emit gameChanged();
+            }
         }
         if (message.contains("page") && message.value("page").toString() != m_page) {
             m_page = message.value("page").toString();

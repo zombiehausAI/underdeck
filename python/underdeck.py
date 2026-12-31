@@ -38,6 +38,8 @@ class Plugin:
         self._writing = threading.Lock()
         self.settings = {}  # what the pages have saved with plugin.save(key, value)
         self._on_settings = []
+        self.detected = False  # whether a program named in the manifest is running
+        self._on_detected = []
 
     def value(self, name, every=1.0):
         """Offer a value, worked out again every so many seconds."""
@@ -56,6 +58,11 @@ class Plugin:
     def on_settings(self, function):
         """Run this with self.settings at the start and whenever a page saves one."""
         self._on_settings.append(function)
+        return function
+
+    def on_detected(self, function):
+        """Run this with True or False when the manifest's game starts or stops running."""
+        self._on_detected.append(function)
         return function
 
     def send(self, **values):
@@ -111,6 +118,10 @@ class Plugin:
             self.settings = message["settings"]
             for function in self._on_settings:
                 function(self.settings)
+        if "detected" in message:
+            self.detected = message["detected"]
+            for function in self._on_detected:
+                function(self.detected)
         action = self._actions.get(message.get("action"))
         if action:
             action(*([message["value"]] if "value" in message else []))

@@ -1,5 +1,6 @@
 #include "games/downloads.h"
 #include "games/steam.h"
+#include "games/wine.h"
 
 #include <QDir>
 #include <QTemporaryDir>
@@ -18,6 +19,29 @@ class GamesTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void findsAGameRunByWineAmongLaunchersAndHelpers() {
+        QTemporaryDir proc;
+        const auto process = [&](int pid, const QByteArray &path, int megabytes, bool draws) {
+            const QString folder = proc.filePath(QString::number(pid));
+            write(folder + "/cmdline", path + '\0' + "-fullscreen" + '\0');
+            write(folder + "/status", "Name:\tx\nVmRSS:\t" + QByteArray::number(megabytes * 1024) + " kB\n");
+            write(folder + "/maps", draws ? "7f00 r-xp /ge/wine/dxvk/x86_64-windows/d3d11.dll\n"
+                                          : "7f00 r-xp /ge/wine/x86_64-windows/kernel32.dll\n");
+        };
+        process(1, "C:\\windows\\system32\\explorer.exe", 900, true);
+        process(2, "C:\\Program Files\\RSI Launcher\\RSI Launcher.exe", 700, true);
+        process(3, "Z:\\tools\\notes.exe", 300, false);  // draws nothing in 3D
+        process(4, "Z:\\tools\\viewer.exe", 80, true);   // too small to be a game
+        process(5, "/usr/bin/browser", 2000, true);      // not a Windows program
+        QCOMPARE(wineGame({}, proc.path()), QString());
+
+        process(6, "C:\\Games\\StarCitizen\\Bin64\\StarCitizen.exe", 8000, true);
+        QCOMPARE(wineGame({}, proc.path()), "StarCitizen");
+        QCOMPARE(wineGame({"Warframe", "Star Citizen"}, proc.path()), "Star Citizen");
+        process(7, "Z:\\g\\Deep-Win64-Shipping.exe", 9000, true);
+        QCOMPARE(wineGame({}, proc.path()), "Deep");
+    }
+
     void listsGamesByLastPlayedWithoutTools() {
         QTemporaryDir dir;
         const auto manifest = [&](const char *id, const char *name, const char *played) {

@@ -45,8 +45,12 @@ public:
     QVariantMap values() const { return m_values; }
     QVariantList pages() const { return m_pages; }
     bool hasPage(const QString &id) const;
-    // What the helper last said about its game, and the page that suits it.
-    bool game() const { return m_game; }
+    // Whether its game is there, by the helper's word or by its program running.
+    bool game() const { return m_said || m_detected; }
+    // From the manifest's "game": what it is called, and the programs that are it.
+    QString gameName() const { return m_gameName; }
+    QStringList processes() const { return m_processes; }
+    void setDetected(bool detected);
     QString page() const { return m_page; }
     bool takeover() const { return m_takeover; }
     void setTakeover(bool takeover);
@@ -80,6 +84,7 @@ private:
     void stop();
     void receive();
     void fail(const QString &why);
+    void readGame(const QJsonObject &game);
     void readPages(const QJsonArray &pages);
     void readFields(const QJsonArray &fields);
     void forget(); // what a helper said is void once it has gone
@@ -95,7 +100,9 @@ private:
     QVariantMap m_settings;
     QString m_store;
     Alerts *m_alerts = new Alerts(this);
-    bool m_game = false;
+    bool m_said = false, m_detected = false;
+    QString m_gameName;
+    QStringList m_processes;
     bool m_takeover = true;
     std::unique_ptr<QProcess> m_process;
     QProcess *m_install = nullptr;

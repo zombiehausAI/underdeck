@@ -162,6 +162,8 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   `examples/plugins/demo-ship` is a pretend one.
 - **Add plugins from GitHub:** type `owner/name` on the Plugins page, or tap for the
   [Star Citizen screen](https://github.com/zombiehausAI/underdeck-starcitizen) (its own project).
+- **Now playing:** games started by Steam, and Windows games run by Wine or Proton from anywhere
+  else. A plugin can name its own game's programs.
 - **Weather** beside the date, for a town you choose (Open-Meteo), and **night dimming**
   between hours you set.
 - **First run:** a window asks which screen to use, with a connected Edge marked.

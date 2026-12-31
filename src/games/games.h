@@ -15,7 +15,7 @@ class Games : public QObject {
     Q_PROPERTY(bool gameMode READ gameMode NOTIFY gameModeChanged)     // only asked while playing
 
 public:
-    explicit Games(QString steamDirectory, QObject *parent = nullptr);
+    explicit Games(QString steamDirectory, QObject *parent = nullptr, QString proc = QStringLiteral("/proc"));
 
     QVariantMap running() const { return m_running; }
     QVariantList recent() const { return m_recent; }
@@ -23,6 +23,10 @@ public:
     QString runningApp() const { return m_id; } // Steam's app id, or empty
     Q_INVOKABLE void refresh(); // reads the library again
     Q_INVOKABLE void launch(const QString &id);
+    // The games in the application menu, to name a Wine or Proton game by.
+    void setKnown(const QStringList &names) { m_known = names; }
+    // A game Steam did not start, found by a plugin; empty when it has gone.
+    void setOther(const QString &name);
 
 signals:
     void launching(); // just before a program is started
@@ -34,7 +38,8 @@ private:
     void look();
     void setGameMode(bool on);
 
-    QString m_steam, m_id;
+    QString m_steam, m_proc, m_id, m_other, m_playing; // m_playing: what the minutes count
+    QStringList m_known;
     QList<SteamGame> m_games;
     QVariantMap m_running;
     QVariantList m_recent;

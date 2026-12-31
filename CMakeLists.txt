@@ -63,6 +63,8 @@ add_library(underdeck_core STATIC
     src/audio/streams.cpp
     src/audio/volume.cpp
     src/games/games.cpp
+    src/games/programs.cpp
+    src/games/wine.cpp
     src/games/steam.cpp
     src/media/cover.cpp
     src/media/player.cpp
@@ -72,6 +74,7 @@ add_library(underdeck_core STATIC
     src/plugins/plugin.cpp
     src/plugins/plugins.cpp
     src/plugins/package.cpp
+    src/plugins/detector.cpp
     src/plugins/installer.cpp
     src/plugins/alerts.cpp
     src/plugins/stage.cpp

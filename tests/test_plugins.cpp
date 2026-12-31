@@ -1,3 +1,5 @@
+#include "games/games.h"
+#include "plugins/detector.h"
 #include "plugins/plugins.h"
 #include "plugins/stage.h"
 
@@ -98,6 +100,42 @@ private slots:
         stage.open("demo-ship");
         QCOMPARE(stage.plugin(), ship);
         plugins.setEnabled("demo-ship", false);
+    }
+
+    void aManifestSaysWhichProgramIsItsGame() {
+        QTemporaryDir dir;
+        const auto write = [&](const QString &name, const QByteArray &content) {
+            const QString path = dir.filePath(name);
+            QDir().mkpath(QFileInfo(path).path());
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(content);
+        };
+        write("plugins/frames/manifest.json", R"({"name": "Frames", "api": 1,
+            "game": {"name": "A Game", "processes": ["Game.x64.exe"]},
+            "pages": [{"id": "one", "name": "One", "file": "One.qml"}]})");
+        write("plugins/frames/One.qml", "import QtQuick\nItem {}\n");
+        // Proton's own wrapper is handed the path, but is not the game.
+        write("proc/10/cmdline", QByteArray("python3") + '\0' + "proton" + '\0' + "Z:\\Games\\Game.x64.exe" + '\0');
+        Plugins plugins(dir.filePath("plugins"), dir.filePath("state"), QStringLiteral(SOURCE_DIR "/python"));
+        Stage stage(plugins);
+        Detector detector(plugins, dir.filePath("proc"));
+        Games games(dir.filePath("steam"));
+        connect(&detector, &Detector::playing, &games, &Games::setOther);
+        auto *frames = static_cast<Plugin *>(plugins.find("frames"));
+        plugins.setEnabled("frames", true);
+        detector.look();
+        QVERIFY(!frames->game());
+
+        write("proc/11/cmdline", QByteArray("Z:\\Games\\GAME.x64.exe") + '\0' + "-fullscreen" + '\0');
+        detector.look();
+        QCOMPARE(stage.plugin(), frames);
+        QCOMPARE(games.running().value("name").toString(), "A Game");
+
+        QVERIFY(QFile::remove(dir.filePath("proc/11/cmdline")));
+        detector.look();
+        QVERIFY(!stage.plugin());
+        QVERIFY(games.running().value("name").toString() != "A Game");
     }
 
     void theUsersWidgetsAreRemembered() {

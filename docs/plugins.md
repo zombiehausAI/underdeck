@@ -52,6 +52,22 @@ The backend can't be tapped on, so give the user a way out and between pages:
 A page that does not set `ownExit` gets a small back button in its top left corner; leave
 that corner free.
 
+## Saying how your game is detected
+
+Name the game's programs in the manifest, and Underdeck watches for them while your plugin is
+on. Nothing else is needed: the pages take the screen while one is running.
+
+    "game": {"name": "My game", "processes": ["MyGame.x64.exe"]}
+
+A process is the program's file name, without its folder; case does not matter. A Windows game
+under Wine or Proton goes by its `.exe` name, whether Steam, another launcher or a script
+started it. Up to eight can be listed. With a `name`, the game also shows on the games card as
+being played, and can be given an OBS scene.
+
+The backend is told, too: `@plugin.on_detected` runs a function with `True` or `False`, and the
+JSON line is `{"detected": true}`. A game that cannot be told apart by its program can still be
+reported by the backend with `plugin.game(True)`.
+
 ## Widgets on your screen
 
 The user chooses, under Customise, Plugins, which of Underdeck's parts they want while your

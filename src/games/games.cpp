@@ -1,11 +1,13 @@
 #include "games/games.h"
 
 #include "games/gamemode.h"
+#include "games/wine.h"
 
 #include <QProcess>
 #include <QRegularExpression>
 
-Games::Games(QString steamDirectory, QObject *parent) : QObject(parent), m_steam(std::move(steamDirectory)) {
+Games::Games(QString steamDirectory, QObject *parent, QString proc)
+    : QObject(parent), m_steam(std::move(steamDirectory)), m_proc(std::move(proc)) {
     refresh();
     connect(&m_timer, &QTimer::timeout, this, &Games::look);
     m_timer.start(5000);
@@ -22,17 +24,27 @@ void Games::refresh() {
 }
 
 void Games::look() {
-    const QString id = runningId();
-    if (id != m_id) {
-        m_id = id;
-        m_since = QDateTime::currentDateTime();
-    }
+    m_id = runningId(m_proc);
     QVariantMap running;
     for (const SteamGame &game : std::as_const(m_games)) {
-        if (game.id == id) {
-            running = {{"name", game.name}, {"art", game.art},
-                       {"minutes", m_since.secsTo(QDateTime::currentDateTime()) / 60}};
+        if (game.id == m_id) {
+            running = {{"name", game.name}, {"art", game.art}};
         }
+    }
+    if (running.isEmpty()) {
+        // A plugin knows its game best; failing that, a Windows game is recognised by itself.
+        const QString other = m_other.isEmpty() ? wineGame(m_known, m_proc) : m_other;
+        if (!other.isEmpty()) {
+            running = {{"name", other}, {"art", QString()}};
+        }
+    }
+    const QString playing = running.value("name").toString();
+    if (playing != m_playing) {
+        m_playing = playing;
+        m_since = QDateTime::currentDateTime();
+    }
+    if (!running.isEmpty()) {
+        running.insert("minutes", m_since.secsTo(QDateTime::currentDateTime()) / 60);
     }
     if (running != m_running) {
         m_running = running;
@@ -42,6 +54,13 @@ void Games::look() {
         setGameMode(false);
     } else {
         askGameMode(QDBusConnection::sessionBus(), this, [this](int clients) { setGameMode(clients > 0); });
+    }
+}
+
+void Games::setOther(const QString &name) {
+    if (name != m_other) {
+        m_other = name;
+        look();
     }
 }
 
