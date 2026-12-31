@@ -1,0 +1,6 @@
+{
+  "name": "Uptime",
+  "api": 1,
+  "widget": "Widget.qml",
+  "backend": "backend.py"
+}

@@ -1,0 +1,75 @@
+#include "settings/look.h"
+
+#include <QQmlContext>
+#include <QQmlEngine>
+#include <QQmlExpression>
+#include <QTemporaryDir>
+#include <QTest>
+
+class LookTest : public QObject {
+    Q_OBJECT
+
+private slots:
+    void refusesWhatItDoesNotKnow() {
+        QVERIFY(!Look::clean("run.command", "rm").isValid());
+        QVERIFY(!Look::clean("bg.picture", "https://example.invalid/a.png").isValid());
+        QVERIFY(!Look::clean("accent", "not a colour").isValid());
+        QVERIFY(!Look::clean("style", "other").isValid());
+        QCOMPARE(Look::clean("alpha.cards", 500).toInt(), 100);
+    }
+
+    void remembersChoices() {
+        QTemporaryDir dir;
+        const auto before = [&] {
+            Look look(dir.path());
+            look.set("accent", "#ff0000");
+            look.set("alpha.text", 40);
+            look.set("place.paper.wide.clock", QVariantMap{{"x", 8}, {"size", 9}});
+        };
+        before();
+        Look again(dir.path());
+        QCOMPARE(again.values().value("accent").toString(), "#ff0000");
+        QCOMPARE(again.values().value("place.paper.wide.clock").toMap().value("size").toInt(), 3);
+        again.removePrefix("place.");
+        QVERIFY(!again.values().contains("place.paper.wide.clock"));
+    }
+
+    // What the dashboard does when a part is dragged.
+    void acceptsAPlaceSentFromQml() {
+        QTemporaryDir dir;
+        Look look(dir.path());
+        QQmlEngine engine;
+        engine.rootContext()->setContextProperty("look", &look);
+        QQmlExpression script(engine.rootContext(), nullptr,
+                              "look.set('place.aurora.wide.art', Object.assign({}, {}, { x: 8, size: 1.5, gone: true }))");
+        script.evaluate();
+        const QVariantMap place = look.values().value("place.aurora.wide.art").toMap();
+        QCOMPARE(place.value("x").toInt(), 8);
+        QCOMPARE(place.value("size").toDouble(), 1.5);
+        QVERIFY(place.value("gone").toBool());
+    }
+
+    void aSavedLookCarriesItsPicture() {
+        QTemporaryDir from, to;
+        QFile picture(from.path() + "/wall.png");
+        QVERIFY(picture.open(QIODevice::WriteOnly));
+        picture.write("pretend");
+        picture.close();
+        Look mine(from.path());
+        mine.set("bg.picture", picture.fileName());
+        mine.set("style", "paper");
+        const QString shared = mine.saveCopy();
+        QVERIFY(!shared.isEmpty());
+
+        Look theirs(to.path());
+        QVERIFY(theirs.load(shared));
+        const QString imported = theirs.values().value("bg.picture").toString();
+        QVERIFY(imported.startsWith(to.path()));
+        QVERIFY(QFile::exists(imported));
+        QCOMPARE(theirs.values().value("style").toString(), "paper");
+        QVERIFY(!theirs.load(picture.fileName()));
+    }
+};
+
+QTEST_GUILESS_MAIN(LookTest)
+#include "test_look.moc"

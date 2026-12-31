@@ -1,0 +1,53 @@
+#pragma once
+
+#include <QObject>
+#include <QTimer>
+#include <QVariantList>
+#include <pulse/glib-mainloop.h>
+#include <pulse/pulseaudio.h>
+
+// The system's volume, mute and output device, through PipeWire's PulseAudio interface.
+class Volume : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(bool ready READ ready NOTIFY changed)
+    Q_PROPERTY(double level READ level NOTIFY changed)
+    Q_PROPERTY(bool muted READ muted NOTIFY changed)
+    Q_PROPERTY(QString output READ output NOTIFY changed)
+    Q_PROPERTY(QVariantList outputs READ outputs NOTIFY changed)
+
+public:
+    explicit Volume(QObject *parent = nullptr);
+    ~Volume() override;
+
+    bool ready() const { return !m_current.isEmpty(); }
+    double level() const { return m_level; } // 0 to 1
+    bool muted() const { return m_muted; }
+    QString output() const { return m_description; }
+
+    QVariantList outputs() const { return m_outputs; } // each: name, label, current
+
+    Q_INVOKABLE void setLevel(double level);
+    Q_INVOKABLE void toggleMute();
+    Q_INVOKABLE void setOutput(const QString &name);
+
+signals:
+    void changed();
+
+private:
+    static void onState(pa_context *context, void *self);
+    static void onEvent(pa_context *context, pa_subscription_event_type_t, uint32_t, void *self);
+    static void onSink(pa_context *context, const pa_sink_info *info, int end, void *self);
+    static void onServer(pa_context *context, const pa_server_info *info, void *self);
+    void connectToServer();
+    void disconnectFromServer();
+    void refresh();
+
+    pa_glib_mainloop *m_loop = nullptr;
+    pa_context *m_context = nullptr;
+    QTimer m_retry;
+    QVariantList m_outputs, m_found;
+    QString m_current, m_description;
+    pa_cvolume m_channels{};
+    double m_level = 0;
+    bool m_muted = false;
+};

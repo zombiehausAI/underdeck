@@ -1,0 +1,230 @@
+import QtQuick
+import "layouts.js" as Layouts
+
+// Places every part for the style and orientation in use.
+Item {
+    id: dashboard
+
+    readonly property bool wide: width >= height
+    // Designed for the Edge; other sizes scale from these two layouts.
+    readonly property real zoom: wide ? Math.min(width / 2560, height / 720) : Math.min(width / 720, height / 2560)
+    readonly property var tiles: (games.running.name ? ["game"] : []).concat(monitor.ids, plugins.active.map(id => "plugin-" + id))
+        .filter(id => look.values["hide." + id] !== true)
+    readonly property var rects: Layouts.rects(skin.style, wide, stage.width, stage.height, tiles)
+    readonly property string prefix: "place." + skin.style + "." + (wide ? "wide" : "tall") + "."
+    property bool arranging: false
+    property string chosen: ""
+
+    Theme { id: skin }
+
+    Background {
+        theme: skin
+        anchors.fill: parent
+    }
+
+    Item {
+        id: stage
+
+        anchors.centerIn: parent
+        width: dashboard.width / dashboard.zoom
+        height: dashboard.height / dashboard.zoom
+        scale: dashboard.zoom
+
+        // Paper's dark column behind the clock.
+        Rectangle {
+            visible: skin.style === "paper" && dashboard.wide
+            width: 500
+            height: parent.height
+            color: skin.ink
+            opacity: skin.alpha("cards") * skin.alpha("background")
+        }
+
+        component Piece: Part {
+            rect: dashboard.rects[name]
+            prefix: dashboard.prefix
+            arranging: dashboard.arranging
+            chosen: dashboard.chosen
+            onPicked: name => dashboard.chosen = name
+        }
+
+        Piece {
+            name: "clock"
+            Clock {
+                anchors.fill: parent
+                theme: skin
+                ink: skin.style === "paper" && dashboard.wide ? skin.background : skin.ink
+            }
+        }
+        Piece {
+            name: "art"
+            CoverArt { anchors.fill: parent; theme: skin }
+        }
+        Piece {
+            name: "players"
+            PlayerList { anchors.fill: parent; theme: skin }
+        }
+        Piece {
+            name: "title"
+            TitleBlock { anchors.fill: parent; theme: skin }
+        }
+        Piece {
+            name: "seek"
+            SeekBar { anchors.fill: parent; theme: skin }
+        }
+        Piece {
+            name: "transport"
+            Transport { theme: skin }
+        }
+        Piece {
+            name: "sound"
+            SoundBar { anchors.fill: parent; theme: skin; onPickOutput: outputs.visible = true }
+        }
+
+        Repeater {
+            model: dashboard.tiles
+
+            Piece {
+                required property string modelData
+
+                name: modelData
+                Loader {
+                    anchors.fill: parent
+                    sourceComponent: modelData === "game" ? gameTile
+                        : modelData.startsWith("plugin-") ? pluginTile : statTile
+                }
+
+                Component {
+                    id: statTile
+
+                    Tile {
+                        theme: skin
+                        reading: monitor.readings[modelData]
+                        tone: skin.tone(modelData)
+                    }
+                }
+                Component {
+                    id: pluginTile
+
+                    PluginTile {
+                        theme: skin
+                        plugin: plugins.find(modelData.slice(7))
+                    }
+                }
+                Component {
+                    id: gameTile
+
+                    GameTile { theme: skin }
+                }
+            }
+        }
+
+        // The way into the settings cannot be moved, hidden or faded.
+        Row {
+            readonly property var rect: dashboard.rects.menu
+
+            x: rect[0] + rect[2] - width
+            y: rect[1]
+            spacing: 12
+            visible: !dashboard.arranging
+
+            Btn {
+                theme: skin
+                fixed: true
+                label: "Games"
+                onTapped: {
+                    games.refresh();
+                    gameList.visible = true;
+                }
+            }
+
+            Btn {
+                theme: skin
+                fixed: true
+                label: "Customise"
+                onTapped: panel.visible = true
+            }
+
+            Btn {
+                theme: skin
+                fixed: true
+                label: "Hide"
+                onTapped: app.hide()
+            }
+        }
+
+        Rectangle {
+            visible: dashboard.arranging
+            anchors.centerIn: arrangeBar
+            width: arrangeBar.width + 24
+            height: arrangeBar.height + 16
+            radius: height / 2
+            color: "#181a20"
+        }
+
+        Row {
+            id: arrangeBar
+
+            visible: dashboard.arranging
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 12
+            spacing: 12
+
+            Choice {
+                theme: skin
+                label: "Hide or show"
+                // The clock may move but not vanish; the other parts may do both.
+                enabled: dashboard.chosen !== "" && dashboard.chosen !== "clock"
+                onTapped: {
+                    const key = dashboard.prefix + dashboard.chosen, place = look.values[key] ?? {};
+                    look.set(key, Object.assign({}, place, { gone: !place.gone }));
+                }
+            }
+
+            Choice {
+                theme: skin
+                label: "Reset layout"
+                onTapped: look.removePrefix(dashboard.prefix)
+            }
+
+            Choice {
+                theme: skin
+                label: "Done"
+                color: "#4a6fd6"
+                onTapped: {
+                    dashboard.arranging = false;
+                    dashboard.chosen = "";
+                }
+            }
+        }
+
+        Panel {
+            id: panel
+
+            theme: skin
+            prefix: dashboard.prefix
+            width: dashboard.wide ? 1560 : parent.width
+            height: dashboard.wide ? parent.height : 1500
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            onArrange: {
+                visible = false;
+                dashboard.arranging = true;
+            }
+        }
+
+        GameList {
+            id: gameList
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        OutputList {
+            id: outputs
+
+            theme: skin
+            anchors.fill: parent
+        }
+    }
+}

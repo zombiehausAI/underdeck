@@ -1,0 +1,68 @@
+cmake_minimum_required(VERSION 3.22)
+project(underdeck VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS DBus Gui Network Qml Quick Test Widgets)
+find_package(LayerShellQt REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(PULSE REQUIRED IMPORTED_TARGET libpulse libpulse-mainloop-glib)
+find_library(SENSORS_LIBRARY sensors REQUIRED)
+
+add_library(underdeck_core STATIC
+    src/app/screens.cpp
+    src/audio/volume.cpp
+    src/games/games.cpp
+    src/games/steam.cpp
+    src/media/cover.cpp
+    src/media/player.cpp
+    src/media/players.cpp
+    src/media/selection.cpp
+    src/plugins/plugin.cpp
+    src/plugins/plugins.cpp
+    src/sensors/chips.cpp
+    src/sensors/gpu.cpp
+    src/sensors/monitor.cpp
+    src/sensors/nvidia.cpp
+    src/sensors/system.cpp
+    src/settings/look.cpp)
+target_include_directories(underdeck_core PUBLIC src)
+target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6::Quick PkgConfig::PULSE ${SENSORS_LIBRARY})
+
+add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp)
+file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js)
+qt_add_resources(underdeck qml PREFIX / FILES ${qml_files})
+target_compile_definitions(underdeck PRIVATE SOURCE_PYTHON="${CMAKE_CURRENT_SOURCE_DIR}/python")
+target_link_libraries(underdeck PRIVATE underdeck_core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Widgets LayerShellQt::Interface)
+
+enable_testing()
+add_executable(test_screens tests/test_screens.cpp)
+target_link_libraries(test_screens PRIVATE underdeck_core Qt6::Test)
+add_test(NAME screens COMMAND test_screens)
+add_executable(test_media tests/test_media.cpp)
+target_link_libraries(test_media PRIVATE underdeck_core Qt6::Test)
+add_test(NAME media COMMAND test_media)
+add_executable(test_sensors tests/test_sensors.cpp)
+target_link_libraries(test_sensors PRIVATE underdeck_core Qt6::Test)
+add_test(NAME sensors COMMAND test_sensors)
+add_executable(test_look tests/test_look.cpp)
+target_link_libraries(test_look PRIVATE underdeck_core Qt6::Test)
+add_test(NAME look COMMAND test_look)
+add_executable(test_games tests/test_games.cpp)
+target_link_libraries(test_games PRIVATE underdeck_core Qt6::Test)
+add_test(NAME games COMMAND test_games)
+add_executable(test_plugins tests/test_plugins.cpp)
+target_compile_definitions(test_plugins PRIVATE SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(test_plugins PRIVATE underdeck_core Qt6::Test)
+add_test(NAME plugins COMMAND test_plugins)
+add_executable(test_players tests/test_players.cpp)
+target_link_libraries(test_players PRIVATE underdeck_core Qt6::Test)
+find_program(DBUS_RUN_SESSION dbus-run-session REQUIRED)
+add_test(NAME players COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:test_players>)
+
+include(GNUInstallDirs)
+install(TARGETS underdeck RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES python/underdeck.py DESTINATION ${CMAKE_INSTALL_DATADIR}/underdeck/python)

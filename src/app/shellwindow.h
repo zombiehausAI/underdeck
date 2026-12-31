@@ -1,0 +1,33 @@
+#pragma once
+
+#include <QObject>
+#include <QPointer>
+#include <QQuickView>
+#include <functional>
+#include <memory>
+
+// The dashboard's window: a layer-shell surface that owns one screen and never takes
+// keyboard focus. It goes away with the screen and comes back when the screen does.
+class ShellWindow : public QObject {
+    Q_OBJECT
+
+public:
+    // prepare is given each new view before its content loads.
+    ShellWindow(QString wantedConnector, std::function<void(QQuickView *)> prepare, QObject *parent = nullptr);
+
+    QQuickView *view() const { return m_view.get(); }
+    // Hidden means no window at all, so the screen is free for other programs.
+    void setHidden(bool hidden);
+    bool hidden() const { return m_hidden; }
+
+private:
+    void refresh();
+    void open(QScreen *screen);
+    void fit();
+
+    QString m_wanted;
+    std::function<void(QQuickView *)> m_prepare;
+    QPointer<QScreen> m_screen;
+    std::unique_ptr<QQuickView> m_view;
+    bool m_hidden = false;
+};

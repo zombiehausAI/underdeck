@@ -1,0 +1,271 @@
+# Underdeck: design
+
+A touch dashboard for Linux that sits on a second screen: media controls, system monitor and,
+later, more. It is built for fun, for its owner and friends. The Corsair Xeneon Edge is the
+screen it is designed and tested for first. Other screens work too.
+
+Status: approved by the owner and largely built; see "Built so far".
+
+## Built so far (2026-12-30)
+
+Built: the focus-free window, media and volume, the system monitor, the three styles, the
+Customise panel with move and resize, saved looks, tray and autostart, install from source,
+Steam recognition and launching, plugins with Python backends.
+
+Not built yet:
+- The tar package that carries Qt, and updates from GitHub (there is no repository yet).
+- First-run setup: choosing a screen when there is no Edge, and offering to assign touch.
+- Per-player volume, renaming fans, choosing the GPU, units.
+- GameMode and hand-added games, Steam friends and achievements.
+- Video backgrounds do not yet pause for games.
+- A Python environment for a plugin has to be made by hand.
+- Everything under "Later" other than the above.
+
+## Choices
+
+| Item | Choice |
+|---|---|
+| Platform | Linux only, Wayland. KDE Plasma first, then other desktops with layer-shell. Not GNOME. |
+| Hardware | AMD CPU and GPU supported; NVIDIA GPU experimental |
+| Language and UI | C++ and Qt 6 with Qt Quick (QML) |
+| Build | CMake |
+| Window | LayerShellQt |
+| Runs as | the logged-in user, never root |
+| Network | assumed to be online; network features are on by default and can be turned off |
+| Licence | MIT |
+
+## Who it is for
+
+Mostly AMD machines with MSI or Asus boards, and one MSI board with an NVIDIA card. Not everyone
+is technical: installing and first-run setup work by clicking, with no terminal.
+
+## Polish
+
+UI polish is extremely important. A feature is not done until it looks and feels finished.
+
+The aim is to be clearly better than the other Linux dashboards for the Edge, through finish and
+media controls rather than the number of widgets.
+
+- One visual language: colours, type, spacing, corners and icons are defined in one place and
+  used everywhere.
+- Every touch shows a response at once, even when the action takes longer.
+- Animations are smooth at the screen's refresh rate and never delay input.
+- Every state is designed: loading, nothing playing, no cover, long titles, a missing reading.
+  Hiding a reading leaves no hole in the layout.
+- Both orientations are laid out on purpose, and each is checked on the real screen.
+- Text and graphs are sharp at any scaling and readable from a normal sitting distance.
+- The look is agreed from mock-ups before the widgets are built.
+- Polish must not cost the games: CPU and GPU use stay low, and are measured.
+
+## Customisation
+
+The user can choose anything and everything about how it looks. A style (Aurora, Cockpit,
+Paper) is only a saved set of these settings: all three ship, and any part of one can be
+changed or mixed.
+
+- Background: a colour, a gradient, the cover art, or their own picture, animation, video or
+  slideshow, with fit, position, blur and darkening; one for each orientation. Video pauses
+  while a full-screen game runs.
+- Colours: accent, text, cards and graphs. Text stays readable unless the user chooses
+  otherwise, and one button restores the defaults.
+- Fonts and corner shape.
+- Transparency of everything, each part set on its own: background, panels, cards, buttons,
+  sliders, cover art, text, graphs. A see-through background shows the desktop wallpaper.
+  The way into the settings always stays visible.
+- Layout: every part can be moved, resized or hidden, separately for each orientation.
+- Clock format, units, and what each panel shows.
+- Looks can be saved, and shared with friends as a file. A look is data only: it cannot run
+  anything or fetch from the network.
+- Changes show at once, with no typing needed. Settings survive updates.
+
+## Distributions and install
+
+- Arch, Fedora and openSUSE Tumbleweed are the targets. Another mainstream distribution is
+  fine if the package runs on it.
+- A tar package that installs for the current user, under `~/.local`. Extract it and run the
+  installer by clicking; it adds the menu entry and, if wanted, autostart. It can also remove
+  everything it added.
+- One shell script, `underdeck.sh`, installs, updates and uninstalls, and builds, runs and
+  tests from a source checkout. The in-app update uses the same script.
+- No sudo unless a step really needs it. The app needs none. The installer asks only to add
+  a missing system package; the optional
+  motherboard fan driver does.
+- One package for all distributions (proposed): it carries its own Qt and LayerShellQt, and is
+  built on the oldest system it has to run on.
+- Updates come from GitHub releases and are offered in the app; see below.
+- Every release is tested on all three targets.
+
+## Desktops
+
+- Nothing outside one small part of `src/app/` depends on the desktop.
+- KDE Plasma is developed and tested first. Hyprland, Sway, niri and COSMIC use the same
+  layer-shell window and are untested until someone tries them.
+- Where the desktop has no way for us to assign touch to the screen, the app shows how.
+- Without a system tray, the hidden dashboard is brought back by starting it again.
+- GNOME has no layer-shell and is not supported. X11 is not supported.
+
+## Updates
+
+- The app checks GitHub releases at start and once a day. The check can be turned off.
+- A newer version is shown on the dashboard with what changed. Nothing is downloaded or
+  installed until it is accepted; "later" is always an option. It takes no focus.
+- Accepting downloads it, installs it under `~/.local` and restarts the dashboard. No sudo.
+  Settings are kept.
+- Releases are signed, and the app installs only a package whose signature matches the key it
+  was built with (proposed).
+- The previous version is kept, and comes back if the new one does not start.
+- With no network, the app works as usual and checks again later.
+
+## Screen and window
+
+- 2560x720 horizontal and 720x2560 vertical, with a layout for each. It switches when the
+  screen's rotation changes in the desktop's settings.
+- On other screens, the panels reflow to fit instead of being stretched.
+- Touch targets are at least 10 mm, worked out from the screen's physical size and scaling
+  (about 72 px on the Edge at 100%).
+- A tap must not take keyboard focus from the program in use (layer-shell keyboard
+  interactivity "none").
+- The dashboard owns its screen: other windows stay off it. It can be hidden from a button on
+  the dashboard and brought back from a tray icon.
+- If the screen goes away (monitor sleep, unplugging, a KVM switch), the app waits for it and
+  returns there. It does not move to another screen.
+
+## First version
+
+### Finding the screen
+1. Pick the Edge by its display identity (EDID), not by connector name. If there is no Edge,
+   ask which screen to use and remember it.
+2. Check where touch is assigned. The Edge's controller (USB `27c0:0859`) is not matched to
+   its display on its own. Offer to assign it.
+
+### Media
+Media controls are a priority: they stay on screen in both layouts.
+
+- Players through MPRIS over D-Bus: cover, title, artist, play, pause, next, previous, seek
+  and player volume.
+- It follows whichever player is playing. Tap to choose another.
+- System volume and mute through PipeWire.
+- Some players give the cover as a web address. Fetching it and checking for updates are the only
+  network uses so far. When turned off or unavailable, a placeholder is shown.
+
+### System monitor
+
+| Reading | Source | Note |
+|---|---|---|
+| CPU load per core, clock | `/proc/stat`, cpufreq | |
+| CPU temperature | hwmon (`k10temp`, `coretemp`) | |
+| AMD GPU load, VRAM, temperature, power, fan, clock | DRM sysfs, hwmon `amdgpu` | |
+| NVIDIA GPU | NVML, loaded at run time if present | experimental: tested by a friend |
+| RAM and swap | `/proc/meminfo` | |
+| Disk space and throughput | `QStorageInfo`, `/proc/diskstats` | |
+| Drive temperature | hwmon `nvme` | |
+| Network throughput | `/sys/class/net` | |
+| Motherboard fans | hwmon | only what the system exposes; can be renamed |
+
+- One sample a second, with a few minutes of history graphs. Nothing is written to disk.
+- A reading that is not available is hidden, never shown as zero.
+- With more than one GPU, the discrete card is shown by default. It can be changed.
+- CPU power is left out. Reading it needs root by default, and that was restricted on purpose
+  (it can leak information between programs).
+- Underdeck never installs or loads drivers. Motherboard fans need one for the board's sensor
+  chip; how to get it on MSI boards is documented as an optional step.
+
+### Clock
+Time and date.
+
+## Later
+The aim is as many features as fit, without giving up polish: each is a widget that can be
+turned off, costs nothing while off, and ships only when it is finished.
+
+- **Sound:** per-app volume, output switching, microphone mute, audio visualiser, sound board.
+- **Friends:** Discord voice panel, text chat.
+- **Actions:** app launcher that works on any desktop (from the standard `.desktop` files),
+  lock, do not disturb, keep awake, screenshot, OBS controls (through its WebSocket server).
+- **Information:** notifications, calendar, weather, world clocks, pending updates, top
+  processes, controller and mouse batteries, frame rate of the running game.
+- **Tools:** timers, stopwatch, Pomodoro, notes, to-do list.
+- **Devices:** brightness of the Edge, RGB lights (OpenRGB), Home Assistant.
+- **Screen:** swipeable pages, photo frame, dimming by schedule.
+- **More hardware:** Intel GPUs.
+
+The Discord voice panel is limited by Discord to approved apps or a tester list of up to 50, so
+a small test of the sign-in comes first. Still to check: whether friends can share one app
+without its secret being handed out. What text chat connects to is not defined. Features that
+need an account or key wait until the user adds it.
+
+## Games and Steam
+
+A panel shows what is being played: name, artwork and how long it has been running.
+
+- **Recognising a game** (proposed): Steam's running games first, then games registered with
+  GameMode, which covers some launched by Heroic or Lutris. The user can add any other program
+  by hand. Whatever is not recognised is left out, never guessed.
+- **Steam, without the network:** names and artwork from the local library, recently played
+  games, and a tap to launch one.
+- **Steam, with the network:** friends who are online and what they play, and achievements.
+  On once the user adds their own Steam Web API key.
+- Knowing that a game is running is also used to pause video backgrounds.
+
+## Plugins
+
+Users can write their own widgets and integrations.
+
+- A plugin is a folder under the user's data directory, with a manifest (name, version, the
+  plugin API it needs, its settings) and either or both of:
+  - a QML widget, for what it shows
+  - a helper program in any language, exchanging JSON lines with the app, for what it connects to
+- **Python is supported first-class for helpers.** Underdeck ships a small Python module that
+  handles the messages, so a backend only declares the values it offers and the actions it
+  takes. It uses the system's `python3`, in its own process.
+- A Python plugin that needs packages lists them in `requirements.txt`. They are installed into
+  a private environment for that plugin, after asking. No sudo.
+- Settings a plugin declares appear in Customise, and its widgets follow the user's look and
+  can be moved and resized like built-in ones.
+- A plugin is off until the user turns it on. **It runs with the user's full rights**: there is
+  no sandbox, and the app says so before turning it on. A shared look cannot install or enable
+  one.
+- A helper that fails or hangs is stopped and reported, and the dashboard carries on. A faulty
+  QML widget can still take the app down, so after a crash it starts with plugins off.
+- The API is versioned and documented, with an example plugin.
+- Built-in widgets use the same boundary from the start. The API is published once media and
+  the system monitor have proved it.
+
+## Dependencies
+
+- `lm_sensors` (libsensors) for temperatures and fans, including the user's own sensor names
+  and settings.
+- FFmpeg, through Qt Multimedia, for video backgrounds.
+- Others as features need them.
+- The package carries what it can. The installer names anything missing from the system and
+  offers to install it; that is one of the few steps that asks for sudo.
+
+## Layout of the source
+
+```
+src/app/        start-up, window, screen choice, settings
+src/sensors/    one reader per source
+src/media/      MPRIS and volume
+qml/            layouts and widgets
+tests/          readers tested against copies of sysfs and proc files
+docs/
+```
+
+Temperatures and fans are read through libsensors, behind an interface that tests can fake.
+Other readers take the filesystem root as a parameter. Tests run without the hardware.
+
+## Order of work
+1. A window on the Edge that takes taps without taking focus. This is the riskiest part, so
+   it is proven first, on the development machine and early on the NVIDIA machine.
+2. Mock-ups of both layouts and the visual language, for review.
+3. Media.
+4. System monitor.
+5. Clock, settings, install and updates.
+6. Discord sign-in test, then the voice panel.
+
+Step 1 passes when, with touch assigned to the Edge, tapping the dashboard:
+
+- does not interrupt typing in an editor
+- does not minimise a full-screen game or take its input
+- leaves an open menu on the main screen open
+- does not move the mouse pointer
+- does not make newly started programs open on the Edge

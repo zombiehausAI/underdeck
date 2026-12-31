@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Underdeck mock-ups</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="customise.css">
+</head>
+<body>
+<main class="stage" data-theme="aurora">
+  <div class="wash"></div>
+
+  <header class="clock">
+    <button class="time" title="Next style"></button>
+    <div class="date"></div>
+    <div class="style-name"></div>
+    <button class="open-custom">Customise</button>
+  </header>
+
+  <section class="media">
+    <div class="art"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+    <nav class="players"></nav>
+    <div class="meta"><h1></h1><p></p></div>
+    <div class="progress">
+      <span class="elapsed"></span>
+      <div class="track slider" data-kind="seek"><div class="rail"><i></i></div><b></b></div>
+      <span class="length"></span>
+    </div>
+    <div class="transport">
+      <button class="round prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="round play" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path class="pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/><path class="go" d="M8 5l12 7-12 7z"/></svg></button>
+      <button class="round next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+    </div>
+    <div class="sound">
+      <button class="round mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="waves" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/><path class="cross" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+      <div class="volume slider" data-kind="volume"><div class="rail"><i></i></div><b></b></div>
+      <button class="output"></button>
+    </div>
+  </section>
+
+  <section class="stats"></section>
+  <aside class="custom" hidden></aside>
+  <div class="arrange-bar" hidden></div>
+</main>
+<script src="mock.js"></script>
+<script src="customise.js"></script>
+<script src="extras.js"></script>
+<script src="arrange.js"></script>
+<script>apply();</script>
+</body>
+</html>
