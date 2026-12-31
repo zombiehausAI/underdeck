@@ -13,7 +13,8 @@ GPU. NVIDIA readings are untested, and so are other desktops and distributions.
 Download `underdeck-<version>-x86_64.tar.gz` from
 [Releases](https://github.com/zombiehausAI/underdeck/releases), unpack it, and run
 `underdeck/underdeck.sh`. It installs for your user, with no sudo, and carries its own Qt.
-It is built on Debian 13 and started on Arch, Fedora and Tumbleweed before it is released.
+It is built on Debian 13 and started on Arch, Fedora, Tumbleweed, Debian 13 and Ubuntu 24.04 before it is
+released. It needs glibc 2.38 or newer.
 
 The app looks for a new version at start and once a day (turn it off under Customise, App)
 and asks before installing one. `~/.local/lib/underdeck/current/underdeck.sh rollback` goes
