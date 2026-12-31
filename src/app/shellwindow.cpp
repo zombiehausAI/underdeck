@@ -19,6 +19,9 @@ void chooseOutput(Layer *layer, QScreen *screen) {
     if constexpr (requires { layer->setScreen(screen); }) {
         layer->setScreen(screen);
     }
+    if constexpr (requires { layer->setActivateOnShow(false); }) {
+        layer->setActivateOnShow(false);
+    }
     if constexpr (requires { layer->setCloseOnDismissed(false); }) {
         layer->setCloseOnDismissed(false);
     }
@@ -90,7 +93,6 @@ void ShellWindow::open(QScreen *screen) {
     // so the height is set by hand instead of anchoring to the bottom too.
     layer->setAnchors(Window::Anchors(Window::AnchorTop | Window::AnchorLeft | Window::AnchorRight));
     layer->setKeyboardInteractivity(Window::KeyboardInteractivityNone);
-    layer->setActivateOnShow(false);
 
     connect(screen, &QScreen::geometryChanged, m_view.get(), [this] { fit(); });
     connect(m_view->engine(), &QQmlEngine::quit, qGuiApp, &QGuiApplication::quit);
