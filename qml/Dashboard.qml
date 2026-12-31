@@ -58,6 +58,7 @@ Item {
             switch (what) {
             case "audio": audioView.visible = true; break;
             case "remote": remoteView.open(); break;
+            case "twitch": twitchView.open(); break;
             case "downloads": rowsView.open(downloads, "Steam downloads", "Nothing is downloading"); break;
             case "drives": rowsView.open(drives, "Storage", "No drives"); break;
             case "scenes": scenes.visible = true; break;
@@ -334,6 +335,13 @@ Item {
 
         RemoteView {
             id: remoteView
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        TwitchView {
+            id: twitchView
 
             theme: skin
             anchors.fill: parent

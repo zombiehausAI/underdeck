@@ -7,6 +7,7 @@ Sheet {
     property bool wrong: false
     property string question: ""
     property string complaint: ""
+    property string acceptLabel: "Add"
     required property var accept // takes the text; false when it will not do
 
     function add() {
@@ -57,7 +58,7 @@ Sheet {
 
             Choice {
                 theme: adding.theme
-                label: "Add"
+                label: adding.acceptLabel
                 on: true
                 onTapped: adding.add()
             }

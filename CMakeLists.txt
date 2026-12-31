@@ -40,6 +40,14 @@ add_library(underdeck_core STATIC
     src/app/brightness.cpp
     src/input/keylabels.cpp
     src/input/remote.cpp
+    src/twitch/api.cpp
+    src/twitch/channel.cpp
+    src/twitch/engage.cpp
+    src/twitch/moderation.cpp
+    src/twitch/chat.cpp
+    src/twitch/controls.cpp
+    src/twitch/events.cpp
+    src/twitch/twitch.cpp
     src/audio/miclevel.cpp
     src/games/downloads.cpp
     src/sensors/drives.cpp
@@ -124,7 +132,7 @@ target_link_libraries(test_remote PRIVATE underdeck_core Qt6::Test)
 add_test(NAME remote COMMAND dbus-run-session -- $<TARGET_FILE:test_remote>)
 set_tests_properties(remote PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
-foreach(name connected extras notifications obs obsstudio package pads streams tools weather)
+foreach(name connected extras notifications obs obsstudio package pads streams tools twitch weather)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
     add_test(NAME ${name} COMMAND test_${name})

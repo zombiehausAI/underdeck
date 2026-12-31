@@ -20,7 +20,7 @@ Item {
                 updates: updatesTile, sounds: soundTile, shortcuts: padTile, shortcuts2: padTile,
                 shortcuts3: padTile, audio: audioTile, downloads: downloadTile, power: powerTile,
                 drives: driveTile, brightness: brightnessTile,
-                remote: remoteTile })[host.kind]
+                remote: remoteTile, twitch: twitchTile })[host.kind]
             ?? statTile
     }
 
@@ -154,6 +154,14 @@ Item {
         id: brightnessTile
 
         BrightnessTile { theme: host.theme }
+    }
+    Component {
+        id: twitchTile
+
+        TwitchTile {
+            theme: host.theme
+            onOpen: pluginScreen.ask("twitch")
+        }
     }
     Component {
         id: remoteTile

@@ -36,5 +36,7 @@
  "hide.brightness": false,
  "page.brightness": 1,
  "hide.remote": false,
- "page.remote": 1
+ "page.remote": 1,
+ "hide.twitch": false,
+ "page.twitch": 1
 }

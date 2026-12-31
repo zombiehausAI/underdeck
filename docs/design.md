@@ -206,6 +206,14 @@ and the power buttons have not been pressed. Three shortcut pads rather than any
 each is an ordinary tile. No key presses into other programs, which Wayland does not allow
 in one way that works everywhere.
 
+Twitch is built in (2026-12-31, `src/twitch`), beside OBS, at the owner's choice over a plugin.
+Sign-in is the device code flow with a public client id and no secret; the refresh token is kept
+in the accounts file. EventSub over a WebSocket brings chat and alerts. The view has four tabs: Live, Engage,
+Moderate and Channel. Twitch lets an app change only the channel point rewards it made. Chat shows
+emotes and badges, only from Twitch's own address and with everything typed escaped. A channel
+the user moderates can be picked, which offers only what a moderator may do. The stream key is
+never asked for.
+
 The keyboard and touchpad are a tile (2026-12-31). They go through the desktop's remote control
 portal (`src/input`), so no root is needed, the user is asked once, and the session is closed
 with the view. Key labels come from the user's own layout, and the first layout only. Not yet

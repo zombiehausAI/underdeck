@@ -87,6 +87,10 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   what Steam writes down, which lags the Steam window.
 - **Storage:** every drive's filesystems, how full each is and the drive's temperature. Tap
   one to put it on the Disk card instead of `/` (also under Customise, Sensors).
+- **Twitch:** your chat with moderation, follows, subs and raids as they happen, clips, stream
+  markers, raids, polls, predictions, channel point rewards, AutoMod and bans, ads, chat rules,
+  the schedule, and the stream's title, category and tags, with emotes and badges in chat. You can
+  also moderate channels where you are a moderator. You sign in with a code on Twitch's own site.
 - **Keyboard and touchpad:** type and point on your computer from the dashboard. Your desktop
   asks you to allow it, and it needs a desktop that offers remote control to apps, as KDE does.
 - **Screen brightness:** the backlight of the screen the dashboard is on, never below 10 %.

@@ -2,6 +2,7 @@
 #include "app/brightness.h"
 #include "input/keylabels.h"
 #include "input/remote.h"
+#include "twitch/twitch.h"
 #include "app/control.h"
 #include "app/placer.h"
 #include "app/setup.h"
@@ -42,6 +43,7 @@
 #include "sensors/monitor.h"
 #include "settings/look.h"
 
+#include <QSettings>
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QQmlContext>
@@ -165,6 +167,10 @@ int main(int argc, char *argv[]) {
 
     Remote remote;
     KeyLabels keyLabels;
+    // Underdeck's own registration with Twitch; public by design. Another can be set instead.
+    const QSettings chosen(QStringLiteral("underdeck"), QStringLiteral("underdeck"));
+    Twitch twitch(chosen.value("twitch/client_id", QStringLiteral("g8asqsz62ax0vmqpu49tc4uucwpp16")).toString());
+    twitch.resume();
 
     const auto prepare = [&](QQuickView *view) {
         view->engine()->addImageProvider(QStringLiteral("cover"), new CoverProvider(&cover));
@@ -195,6 +201,7 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("mic"), &mic);
         context->setContextProperty(QStringLiteral("brightness"), &brightness);
         context->setContextProperty(QStringLiteral("remote"), &remote);
+        context->setContextProperty(QStringLiteral("twitch"), &twitch);
         context->setContextProperty(QStringLiteral("keyLabels"), &keyLabels);
         context->setContextProperty(QStringLiteral("drives"), &drives);
         context->setContextProperty(QStringLiteral("downloads"), &downloads);
