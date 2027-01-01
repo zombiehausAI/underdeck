@@ -165,6 +165,8 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   page by swiping across the tiles or tapping the dots. Cover art and the media controls are
   not tiles; they are set separately. **Media player** there turns them all off at once, and the
   tiles take their room; the volume bar stays.
+- **Locking the player:** the padlock beside the player names keeps that one shown, so a video
+  starting in the browser does not take over from your music. Tap it again to let go.
 - **Game screens:** a plugin can bring full-screen pages with dials, warnings and buttons,
   which take over the screen when its game starts. You pick the widgets you want there too
   (media, OBS, stats, any tile), and the plugin lays them out.

@@ -170,7 +170,8 @@ media player off (Customise, Panels). The volume bar stays and the tiles take th
 
 - Players through MPRIS over D-Bus: cover, title, artist, play, pause, next, previous, seek
   and player volume.
-- It follows whichever player is playing. Tap to choose another.
+- It follows whichever player is playing. Tap to choose another. A padlock beside the players
+  keeps one shown, whatever else starts; while that program is closed the others are followed.
 - System volume and mute through PipeWire.
 - Some players give the cover as a web address. Fetching it and checking for updates are the only
   network uses so far. When turned off or unavailable, a placeholder is shown.

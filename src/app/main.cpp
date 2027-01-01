@@ -104,6 +104,12 @@ int main(int argc, char *argv[]) {
     Cover cover(control.covers());
     QObject::connect(&control, &Control::coversChanged, &cover, [&] { cover.setAllowNetwork(control.covers()); });
     Players players;
+    QSettings kept(QStringLiteral("underdeck"), QStringLiteral("underdeck"));
+    players.setLock(kept.value("media/lock").toString(), kept.value("media/lockName").toString());
+    QObject::connect(&players, &Players::lockChanged, &players, [&] {
+        kept.setValue("media/lock", players.lockKey());
+        kept.setValue("media/lockName", players.lockedName());
+    });
     Volume volume;
     AppVolumes appVolumes(volume);
     Spectrum spectrum(volume);

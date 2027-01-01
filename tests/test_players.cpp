@@ -64,6 +64,42 @@ private slots:
         QVERIFY(bus.unregisterService("org.mpris.MediaPlayer2.fake"));
         QTRY_VERIFY(!players.current());
     }
+
+    void aLockedPlayerStaysAndIsFoundAgain() {
+        QDBusConnection music = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "music");
+        QDBusConnection video = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "video");
+        QObject first, second;
+        new FakePlayer(&first);
+        auto *other = new FakePlayer(&second);
+        other->metadata.insert("xesam:title", "Video");
+        QVERIFY(music.registerObject("/org/mpris/MediaPlayer2", &first));
+        QVERIFY(video.registerObject("/org/mpris/MediaPlayer2", &second));
+
+        Players players;
+        const QString name = "org.mpris.MediaPlayer2.music";
+        QVERIFY(music.registerService(name + ".instance1"));
+        QTRY_VERIFY(players.current() && players.current()->title() == "Song");
+        players.toggleLock();
+        QCOMPARE(players.lockKey(), name);
+
+        QVERIFY(video.registerService("org.mpris.MediaPlayer2.video"));
+        QTRY_COMPARE(players.names().size(), 2);
+        QTest::qWait(200); // its own "started playing" arrives
+        QCOMPARE(players.current()->title(), "Song");
+
+        QVERIFY(music.unregisterService(name + ".instance1"));
+        QTRY_VERIFY(players.waiting() && players.current()->title() == "Video");
+        QVERIFY(music.registerService(name + ".instance2"));
+        QTRY_COMPARE(players.current()->title(), "Song");
+        QVERIFY(!players.waiting());
+
+        // Picking another while locked moves the lock.
+        players.pick(0);
+        QCOMPARE(players.lockKey(), "org.mpris.MediaPlayer2.video");
+        players.toggleLock();
+        QVERIFY(!players.locked());
+        QCOMPARE(players.current()->title(), "Video");
+    }
 };
 
 QTEST_GUILESS_MAIN(PlayersTest)
