@@ -41,12 +41,14 @@ Made by the same author, each in its own repository. More games, and application
 | gasp | Run a gasp broadcast: on air, microphone, music, chat, sound and stations | [underdeck-gasp](https://github.com/zombiehausAI/underdeck-gasp) |
 | Elite Dangerous (early) | Flight status, route, cargo, missions, session takings and alarms | [underdeck-elite](https://github.com/zombiehausAI/underdeck-elite) |
 | Driving dashboard (early) | Gear, revs, speed and lap times for Forza; a cluster for BeamNG | [underdeck-drive](https://github.com/zombiehausAI/underdeck-drive) |
+| Guild Wars 2 (early) | Fight numbers from arcdps, dailies, wiki lookup and trading post prices | [underdeck-gw2](https://github.com/zombiehausAI/underdeck-gw2) |
 
 Add one under **Customise → Plugins**: tap **Get the Star Citizen screen**, or choose
 **Add from GitHub** and type `zombiehausAI/` and the repository's name. The Star Citizen plugin is
 unofficial: it is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
-The Elite Dangerous plugin is likewise not endorsed or supported by Frontier Developments. Plugins
-marked early have not yet been tried against a real game.
+The Elite Dangerous plugin is likewise not endorsed or supported by Frontier Developments, nor the
+Guild Wars 2 plugin by ArenaNet. Plugins marked early have had little or no testing against a real
+game.
 
 ## Install
 
