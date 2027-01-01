@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.14 LANGUAGES CXX)
+project(underdeck VERSION 0.1.15 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -78,6 +78,7 @@ add_library(underdeck_core STATIC
     src/plugins/installer.cpp
     src/plugins/alerts.cpp
     src/plugins/stage.cpp
+    src/plugins/sidestage.cpp
     src/sensors/chips.cpp
     src/sensors/gpu.cpp
     src/sensors/monitor.cpp
@@ -87,7 +88,7 @@ add_library(underdeck_core STATIC
 target_include_directories(underdeck_core PUBLIC src)
 target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6::Quick Qt6::WebSockets PkgConfig::PULSE PkgConfig::XKB ${SENSORS_LIBRARY})
 
-add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp src/app/updater.cpp src/apps/apps.cpp src/app/placer.cpp src/app/actions.cpp)
+add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/layerwindow.cpp src/app/extrascreens.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp src/app/updater.cpp src/apps/apps.cpp src/app/placer.cpp src/app/actions.cpp)
 target_compile_definitions(underdeck PRIVATE UNDERDECK_VERSION="${PROJECT_VERSION}")
 file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js qml/kit/*)
 qt_add_resources(underdeck qml PREFIX / FILES ${qml_files})
@@ -187,6 +188,10 @@ file(COPY examples/plugins/demo-ship DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/che
 file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/check-pages/data/underdeck/plugins.conf "[General]\nenabled=demo-ship\n[widgets]\ndemo-ship=media, clock, obs, actions, cpu, todo, notes\n")
 add_test(NAME pages COMMAND underdeck --preview 2560x720 --grab ${CMAKE_CURRENT_BINARY_DIR}/check-pages/pages.png)
 set_tests_properties(pages PROPERTIES FAIL_REGULAR_EXPRESSION "qrc:/qml/;demo-ship/[A-Za-z]+\\.qml"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-pages/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-pages/data")
+# And as an extra screen shows them.
+add_test(NAME side COMMAND underdeck --preview 1920x1080 --side --grab ${CMAKE_CURRENT_BINARY_DIR}/check-pages/side.png)
+set_tests_properties(side PROPERTIES FAIL_REGULAR_EXPRESSION "qrc:/qml/;demo-ship/[A-Za-z]+\\.qml"
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-pages/config;XDG_DATA_HOME=${CMAKE_CURRENT_BINARY_DIR}/check-pages/data")
 # Every part of the plugin kit, on one page.
 file(COPY tests/kit DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/check-kit/data/underdeck/plugins)

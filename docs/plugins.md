@@ -52,6 +52,11 @@ The backend can't be tapped on, so give the user a way out and between pages:
 A page that does not set `ownExit` gets a small back button in its top left corner; leave
 that corner free.
 
+A user can give other screens to game pages. Each shows its own copy of one of your pages and keeps
+the tab tapped on it; `plugin.page()` and `plugin.game()` still speak for all of them, but `page()`
+turns only the dashboard's screen. There is one backend, so nothing is connected twice. Don't act
+from a page just because it was created, as several may be.
+
 ## Saying how your game is detected
 
 Name the game's programs in the manifest, and Underdeck watches for them while your plugin is

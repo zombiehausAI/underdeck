@@ -1,6 +1,7 @@
 #include "games/games.h"
 #include "plugins/detector.h"
 #include "plugins/plugins.h"
+#include "plugins/sidestage.h"
 #include "plugins/stage.h"
 
 #include <QDir>
@@ -43,6 +44,39 @@ private slots:
                         QStringLiteral(SOURCE_DIR "/python"));
         QVERIFY(plugins.safeMode());
         QVERIFY(plugins.active().isEmpty());
+    }
+
+    void anExtraScreenHasItsOwnPage() {
+        QTemporaryDir state;
+        Plugins plugins(QStringLiteral(SOURCE_DIR "/examples/plugins"), state.path(),
+                        QStringLiteral(SOURCE_DIR "/python"));
+        Stage stage(plugins);
+        SideStage side(stage, 1, {});
+        QVERIFY(!side.plugin());
+        QCOMPARE(side.page(), QString());
+
+        plugins.setEnabled("demo-ship", true);
+        QTRY_VERIFY(side.plugin());
+        QCOMPARE(stage.page(), "flight");
+        QCOMPARE(side.page(), "foot"); // it starts on another page
+
+        // What is tapped here stays here, and is reported to be remembered.
+        QStringList remembered;
+        connect(&side, &SideStage::chosen, this,
+                [&](const QString &plugin, const QString &page) { remembered = {plugin, page}; });
+        side.select("flight");
+        stage.select("foot");
+        QCOMPARE(side.page(), "flight");
+        QCOMPARE(stage.page(), "foot");
+        QCOMPARE(remembered, (QStringList{"demo-ship", "flight"}));
+        side.select("nowhere");
+        QCOMPARE(side.page(), "flight");
+        QCOMPARE(SideStage(stage, 1, {{"demo-ship", "flight"}}).page(), "flight");
+
+        side.close(); // the way out is the way out of every screen
+        QVERIFY(!stage.plugin());
+        QVERIFY(!side.plugin());
+        plugins.setEnabled("demo-ship", false);
     }
 
     void aGameTakesTheScreenUntilItIsSentBack() {

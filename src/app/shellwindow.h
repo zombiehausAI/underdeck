@@ -29,7 +29,6 @@ public:
 
 private:
     void open(QScreen *screen);
-    void fit();
     void focus();
 
     QString m_wanted;

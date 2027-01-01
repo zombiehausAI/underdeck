@@ -6,6 +6,7 @@
 #include "obs/tools.h"
 #include "twitch/twitch.h"
 #include "app/control.h"
+#include "app/extrascreens.h"
 #include "app/placer.h"
 #include "app/setup.h"
 #include "app/typing.h"
@@ -42,6 +43,7 @@
 #include "plugins/detector.h"
 #include "plugins/installer.h"
 #include "plugins/plugins.h"
+#include "plugins/sidestage.h"
 #include "plugins/stage.h"
 #include "sensors/monitor.h"
 #include "settings/look.h"
@@ -74,10 +76,11 @@ int main(int argc, char *argv[]) {
     // For checking layouts without the screen they are for.
     const QCommandLineOption preview(QStringLiteral("preview"), QStringLiteral("Draw in a plain window of this size."),
                                      QStringLiteral("WxH"));
+    const QCommandLineOption side(QStringLiteral("side"), QStringLiteral("With --preview, draw an extra screen."));
     const QCommandLineOption setTouch(QStringLiteral("setup-touch"), QStringLiteral("Match the Edge's touchscreen to it and quit."));
     const QCommandLineOption resetTouch(QStringLiteral("reset-touch"), QStringLiteral("Undo --setup-touch and quit."));
     const QCommandLineOption selfCheck(QStringLiteral("self-check"), QStringLiteral("Load everything, then quit."));
-    parser.addOptions({screen, grab, preview, setTouch, resetTouch, selfCheck});
+    parser.addOptions({screen, grab, preview, side, setTouch, resetTouch, selfCheck});
     parser.process(app);
 
     const bool offscreen = parser.isSet(preview) || parser.isSet(selfCheck);
@@ -171,6 +174,7 @@ int main(int argc, char *argv[]) {
     QObject::connect(&apps, &Apps::changed, &games, nameGames);
     nameGames();
     Setup setup;
+    ExtraScreens extraScreens(stage, setup);
     Updater updater;
     QObject::connect(&updater, &Updater::installed, &control, [&](const QString &program) {
         control.release();
@@ -238,6 +242,7 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("typing"), &typing);
         context->setContextProperty(QStringLiteral("pluginScreen"), &stage);
         context->setContextProperty(QStringLiteral("installer"), &installer);
+        context->setContextProperty(QStringLiteral("extraScreens"), &extraScreens);
         context->setContextProperty(QStringLiteral("setup"), &setup);
         context->setContextProperty(QStringLiteral("updater"), &updater);
         context->setContextProperty(QStringLiteral("home"), QDir::homePath());
@@ -252,7 +257,12 @@ int main(int argc, char *argv[]) {
         plain->setResizeMode(QQuickView::SizeRootObjectToView);
         plain->resize(size.value(0, "2560").toInt(), size.value(1, "720").toInt());
         prepare(plain.get());
-        plain->setSource(QUrl(QStringLiteral("qrc:/qml/Dashboard.qml")));
+        if (parser.isSet(side)) {
+            plain->rootContext()->setContextProperty(QStringLiteral("pluginScreen"),
+                                                     new SideStage(stage, 1, {}, plain.get()));
+        }
+        plain->setSource(QUrl(parser.isSet(side) ? QStringLiteral("qrc:/qml/SideScreen.qml")
+                                                 : QStringLiteral("qrc:/qml/Dashboard.qml")));
         if (parser.isSet(selfCheck)) {
             // A missing library or QML module shows up here.
             if (QFile::exists(QCoreApplication::applicationDirPath() + "/../qml/QtMultimedia/qmldir")) {
@@ -277,7 +287,12 @@ int main(int argc, char *argv[]) {
         QObject::connect(&typing, &Typing::wantedChanged, window.get(),
                          [&] { window->setTyping(typing.wanted()); });
         if (single) {
-            control.manage([&](bool hidden) { window->setHidden(hidden); });
+            control.manage([&](bool hidden) {
+                window->setHidden(hidden);
+                extraScreens.setHidden(hidden);
+            });
+            extraScreens.start(*window, prepare);
+            QObject::connect(&app, &QCoreApplication::aboutToQuit, &extraScreens, &ExtraScreens::stop);
         }
         // An Edge's touch is set up without asking, now or when one is plugged in later.
         if (single) {

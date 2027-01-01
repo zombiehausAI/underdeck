@@ -39,10 +39,14 @@ Made by the same author, each in its own repository. More games, and application
 |---|---|---|
 | Star Citizen | A cockpit panel while the game runs: readouts, alarms and buttons | [underdeck-starcitizen](https://github.com/zombiehausAI/underdeck-starcitizen) |
 | gasp | Run a gasp broadcast: on air, microphone, music, chat, sound and stations | [underdeck-gasp](https://github.com/zombiehausAI/underdeck-gasp) |
+| Elite Dangerous (early) | Flight status, route, cargo, missions, session takings and alarms | [underdeck-elite](https://github.com/zombiehausAI/underdeck-elite) |
+| Driving dashboard (early) | Gear, revs, speed and lap times for Forza; a cluster for BeamNG | [underdeck-drive](https://github.com/zombiehausAI/underdeck-drive) |
 
 Add one under **Customise → Plugins**: tap **Get the Star Citizen screen**, or choose
 **Add from GitHub** and type `zombiehausAI/` and the repository's name. The Star Citizen plugin is
 unofficial: it is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
+The Elite Dangerous plugin is likewise not endorsed or supported by Frontier Developments. Plugins
+marked early have not yet been tried against a real game.
 
 ## Install
 
@@ -162,6 +166,10 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   which take over the screen when its game starts. You pick the widgets you want there too
   (media, OBS, stats, any tile), and the plugin lays them out.
   `examples/plugins/demo-ship` is a pretend one.
+- **More than one screen:** under **Customise**, pick extra **Game screens**. While a game has the
+  dashboard they show its other pages, each tapped to the one you want there, and the rest of the
+  time they are your desktop's. A second touchscreen is matched to its screen in your desktop's
+  own settings.
 - **Add plugins from GitHub:** type `owner/name` on the Plugins page, or tap for the
   [Star Citizen screen](https://github.com/zombiehausAI/underdeck-starcitizen) (its own project).
 - **Now playing:** games started by Steam, and Windows games run by Wine or Proton from anywhere

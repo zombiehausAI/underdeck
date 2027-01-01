@@ -64,6 +64,26 @@ ColumnLayout {
     }
 
     Setting {
+        visible: extraScreens.screens.length > 0 && pluginScreen.offered.length > 0
+        theme: page.theme
+        title: "Game screens"
+
+        Repeater {
+            model: extraScreens.screens
+
+            Choice {
+                required property var modelData
+
+                theme: page.theme
+                Layout.maximumWidth: 300
+                label: modelData.label
+                on: modelData.chosen
+                onTapped: extraScreens.toggle(modelData.connector)
+            }
+        }
+    }
+
+    Setting {
         visible: setup.needsTouch
         theme: page.theme
         title: "Touch"
