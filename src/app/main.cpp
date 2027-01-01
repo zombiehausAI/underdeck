@@ -18,6 +18,7 @@
 #include "obs/studio.h"
 #include "power/batteries.h"
 #include "weather/weather.h"
+#include "web/engine.h"
 #include "app/shellwindow.h"
 #include "audio/appvolumes.h"
 #include "audio/spectrum.h"
@@ -56,12 +57,15 @@
 #include <QStandardPaths>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QProcess>
 #include <QQmlComponent>
 #include <QSslSocket>
 #include <QTimer>
 
 int main(int argc, char *argv[]) {
+    // The engine for the video player has to be in before the application is made.
+    WebEngine::load(QFile::exists(QFileInfo(QStringLiteral("/proc/self/exe")).canonicalPath() + "/../VERSION"));
     QApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("underdeck"));
     // The window is destroyed while its screen is away; that must not end the program.
@@ -200,9 +204,20 @@ int main(int argc, char *argv[]) {
     // Underdeck's own registration with Twitch; public by design. Another can be set instead.
     const QSettings chosen(QStringLiteral("underdeck"), QStringLiteral("underdeck"));
     Twitch twitch(chosen.value("twitch/client_id", QStringLiteral("g8asqsz62ax0vmqpu49tc4uucwpp16")).toString());
+    QObject::connect(twitch.watch(), &TwitchWatch::chosen, &app, [](const QString &login) {
+        QSettings(QStringLiteral("underdeck"), QStringLiteral("underdeck")).setValue("twitch/watching", login);
+    });
+    const QString watched = chosen.value("twitch/watching").toString();
+    if (!watched.isEmpty()) {
+        twitch.watch()->restore(watched);
+    }
     twitch.resume();
+    WebEngine webEngine(QStringLiteral(UNDERDECK_VERSION));
 
     const auto prepare = [&](QQuickView *view) {
+        if (!WebEngine::imports().isEmpty()) {
+            view->engine()->addImportPath(WebEngine::imports());
+        }
         view->engine()->addImageProvider(QStringLiteral("cover"), new CoverProvider(&cover));
         view->engine()->addImageProvider(QStringLiteral("icon"), new IconProvider);
         view->rootContext()->setContextProperty(QStringLiteral("apps"), &apps);
@@ -234,6 +249,7 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("brightness"), &brightness);
         context->setContextProperty(QStringLiteral("remote"), &remote);
         context->setContextProperty(QStringLiteral("twitch"), &twitch);
+        context->setContextProperty(QStringLiteral("webEngine"), &webEngine);
         context->setContextProperty(QStringLiteral("keyLabels"), &keyLabels);
         context->setContextProperty(QStringLiteral("drives"), &drives);
         context->setContextProperty(QStringLiteral("downloads"), &downloads);

@@ -6,6 +6,7 @@
 #include "twitch/engage.h"
 #include "twitch/events.h"
 #include "twitch/moderation.h"
+#include "twitch/watch.h"
 
 #include <QVariantList>
 #include <QVariantMap>
@@ -42,6 +43,7 @@ class Twitch : public QObject {
     Q_PROPERTY(TwitchEngage *engage READ engage CONSTANT)
     Q_PROPERTY(TwitchModeration *mods READ moderation CONSTANT)
     Q_PROPERTY(TwitchChannel *extras READ extras CONSTANT)
+    Q_PROPERTY(TwitchWatch *watch READ watch CONSTANT)
 
 public:
     explicit Twitch(const QString &clientId, const TwitchEndpoints &endpoints = {}, QObject *parent = nullptr);
@@ -68,6 +70,7 @@ public:
     TwitchEngage *engage() { return &m_engage; }
     TwitchModeration *moderation() { return &m_moderation; }
     TwitchChannel *extras() { return &m_extras; }
+    TwitchWatch *watch() { return &m_watch; }
 
     void resume() { m_api.resume(); }
     Q_INVOKABLE void signIn() { m_api.signIn(); }
@@ -122,6 +125,7 @@ private:
     TwitchEngage m_engage{*this};
     TwitchModeration m_moderation{*this};
     TwitchChannel m_extras{*this};
+    TwitchWatch m_watch;
     QTimer m_poll, m_note;
     QVariantList m_alerts, m_categories;
     QVariantMap m_modes;

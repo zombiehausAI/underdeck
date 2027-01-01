@@ -16,7 +16,7 @@ const QString kScopes = QStringLiteral(
     "channel:edit:commercial channel:manage:vips channel:manage:moderators channel:read:goals "
     "channel:read:hype_train moderator:manage:automod moderator:manage:blocked_terms "
     "moderator:manage:unban_requests moderator:manage:warnings moderator:read:chatters "
-    "channel:manage:schedule user:read:moderated_channels");
+    "channel:manage:schedule user:read:moderated_channels user:read:follows");
 const QString kRefresh = QStringLiteral("twitch/refresh");
 }
 

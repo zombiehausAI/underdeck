@@ -103,6 +103,10 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   markers, raids, polls, predictions, channel point rewards, AutoMod and bans, ads, chat rules,
   the schedule, and the stream's title, category and tags, with emotes and badges in chat. You can
   also moderate channels where you are a moderator. You sign in with a code on Twitch's own site.
+- **Twitch viewer:** watch a live channel in Twitch's own player, on the whole screen with its chat
+  beside it, or in a card that is big enough. Pick from who you follow or type a name. The player
+  is an extra download of about 110 MB that you add from the card, and it can be removed again. Turn
+  the card on under Customise, Panels.
 - **Keyboard and touchpad:** type and point on your computer from the dashboard. Your desktop
   asks you to allow it, and it needs a desktop that offers remote control to apps, as KDE does.
 - **Screen brightness:** the backlight of the screen the dashboard is on, never below 10 %.

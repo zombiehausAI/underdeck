@@ -24,7 +24,8 @@ jobs:
             qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-effects \
             qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtquick-templates \
             qml6-module-qtquick-window qml6-module-qtqml-workerscript qml6-module-qtmultimedia \
-            qml6-module-qt-labs-folderlistmodel qt6-svg-plugins qt6-image-formats-plugins
+            qml6-module-qt-labs-folderlistmodel qt6-svg-plugins qt6-image-formats-plugins \
+            qml6-module-qtwebengine qml6-module-qtwebchannel libqt6webengine6-data libqt6webenginecore6-bin
       - uses: actions/checkout@v4
       - name: Build and test
         run: |
@@ -33,6 +34,8 @@ jobs:
           QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
       - name: Package
         run: packaging/package.sh
+      - name: Package the video player
+        run: packaging/webengine.sh
       - name: A tag must match the version
         if: startsWith(github.ref, 'refs/tags/v')
         run: test -f "dist/underdeck-${GITHUB_REF_NAME#v}-x86_64.tar.gz"

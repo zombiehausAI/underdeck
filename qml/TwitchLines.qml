@@ -6,6 +6,7 @@ Rectangle {
 
     required property Theme theme
     property bool follow: true
+    property var model: twitch.chat
     signal picked(string messageId, string userId, string name, string words)
 
     radius: 18
@@ -34,7 +35,7 @@ Rectangle {
         anchors.margins: 14
         spacing: 4
         boundsBehavior: Flickable.StopAtBounds
-        model: twitch.chat
+        model: chat.model
         onCountChanged: {
             if (chat.follow)
                 Qt.callLater(list.positionViewAtEnd);

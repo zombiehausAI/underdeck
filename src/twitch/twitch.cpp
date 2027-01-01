@@ -13,7 +13,8 @@ QString who(const QJsonObject &event, const char *key = "user_name") {
 }
 
 Twitch::Twitch(const QString &clientId, const TwitchEndpoints &endpoints, QObject *parent)
-    : QObject(parent), m_api(clientId, endpoints.api), m_events(QUrl(endpoints.events)) {
+    : QObject(parent), m_api(clientId, endpoints.api), m_events(QUrl(endpoints.events)),
+      m_watch(m_api, QUrl(endpoints.events)) {
     connect(&m_api, &TwitchApi::changed, this, &Twitch::accountChanged);
     connect(&m_api, &TwitchApi::signedIn, this, &Twitch::begin);
     connect(&m_api, &TwitchApi::signedOut, this, &Twitch::end);

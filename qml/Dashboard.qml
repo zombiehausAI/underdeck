@@ -66,6 +66,7 @@ Item {
             case "audio": audioView.visible = true; break;
             case "remote": remoteView.open(); break;
             case "twitch": twitchView.open(); break;
+            case "watch": watchView.open(); break;
             case "downloads": rowsView.open(downloads, "Steam downloads", "Nothing is downloading"); break;
             case "drives": rowsView.open(drives, "Storage", "No drives"); break;
             case "scenes": scenes.visible = true; break;
@@ -344,6 +345,13 @@ Item {
 
         RemoteView {
             id: remoteView
+
+            theme: skin
+            anchors.fill: parent
+        }
+
+        WatchView {
+            id: watchView
 
             theme: skin
             anchors.fill: parent

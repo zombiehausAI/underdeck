@@ -5,6 +5,7 @@ Column {
     id: signIn
 
     required property Theme theme
+    property string why: "Sign in to see your chat and run your stream from here."
 
     spacing: 24
 
@@ -21,7 +22,7 @@ Column {
     Words {
         text: twitch.state === "unset" ? "Twitch is not set up in this build yet."
             : twitch.state === "code" ? "On any device, open " + twitch.url + " and enter this code:"
-            : "Sign in to see your chat and run your stream from here."
+            : signIn.why
     }
 
     Words {

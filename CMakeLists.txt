@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.17 LANGUAGES CXX)
+project(underdeck VERSION 0.1.18 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -42,6 +42,8 @@ add_library(underdeck_core STATIC
     src/app/brightness.cpp
     src/input/keylabels.cpp
     src/input/remote.cpp
+    src/twitch/watch.cpp
+    src/web/engine.cpp
     src/twitch/api.cpp
     src/twitch/channel.cpp
     src/twitch/engage.cpp
@@ -90,7 +92,7 @@ target_link_libraries(underdeck_core PUBLIC Qt6::DBus Qt6::Gui Qt6::Network Qt6:
 
 add_executable(underdeck src/app/main.cpp src/app/shellwindow.cpp src/app/layerwindow.cpp src/app/extrascreens.cpp src/app/control.cpp src/app/setup.cpp src/app/touch.cpp src/app/updater.cpp src/apps/apps.cpp src/app/placer.cpp src/app/actions.cpp)
 target_compile_definitions(underdeck PRIVATE UNDERDECK_VERSION="${PROJECT_VERSION}")
-file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js qml/kit/*)
+file(GLOB qml_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml qml/*.js qml/kit/* qml/web/*)
 qt_add_resources(underdeck qml PREFIX / FILES ${qml_files})
 file(GLOB theme_files CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} themes/*.underdeck.json)
 qt_add_resources(underdeck themes PREFIX / FILES ${theme_files})
@@ -142,7 +144,7 @@ target_link_libraries(test_remote PRIVATE underdeck_core Qt6::Test)
 add_test(NAME remote COMMAND dbus-run-session -- $<TARGET_FILE:test_remote>)
 set_tests_properties(remote PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)
 add_test(NAME actions COMMAND dbus-run-session -- $<TARGET_FILE:test_actions>)
-foreach(name connected extras notifications obs obsstudio obstools package pads streams tools twitch weather)
+foreach(name connected extras notifications obs obsstudio obstools package pads streams tools twitch watch weather)
     add_executable(test_${name} tests/test_${name}.cpp)
     target_link_libraries(test_${name} PRIVATE underdeck_core Qt6::Test)
     add_test(NAME ${name} COMMAND test_${name})

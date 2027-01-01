@@ -228,6 +228,14 @@ emotes and badges, only from Twitch's own address and with everything typed esca
 the user moderates can be picked, which offers only what a moderator may do. The stream key is
 never asked for.
 
+The Twitch viewer (2027-01-01) plays Twitch's own player, the only one its developer agreement
+allows, in Qt WebEngine. The engine is too large for the package, so each release carries it as a
+separate download (`packaging/webengine.sh`), tied to the Qt version, checked against SHA256SUMS,
+and loaded from the user's data folder at the next start. A start that crashes with it leaves it
+out. The player's sign-in is Twitch's own page in a kept profile; chat uses the native chat. A new
+scope, `user:read:follows`, means signing in once more. YouTube was left out (the owner's choice):
+Google often refuses sign-in from embedded browsers.
+
 The keyboard and touchpad are a tile (2026-12-31). They go through the desktop's remote control
 portal (`src/input`), so no root is needed, the user is asked once, and the session is closed
 with the view. Key labels come from the user's own layout, and the first layout only. Not yet
