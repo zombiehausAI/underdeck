@@ -57,6 +57,15 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 12
 
+        Choice {
+            id: player
+
+            theme: page.theme
+            label: "Media player"
+            on: look.values["hide.media"] !== true
+            onTapped: look.set("hide.media", on)
+        }
+
         Repeater {
             model: [["Cover art", "art"], ["Players", "players"], ["Title", "title"], ["Seek bar", "seek"],
                     ["Play buttons", "transport"], ["Volume", "sound"]]
@@ -67,6 +76,8 @@ ColumnLayout {
 
                 theme: page.theme
                 label: modelData[0]
+                // The volume is the computer's, so it stays without the player.
+                visible: player.on || modelData[1] === "sound"
                 on: !place.gone
                 onTapped: look.set(page.prefix + modelData[1], Object.assign({}, place, { gone: on }))
             }

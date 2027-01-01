@@ -163,7 +163,8 @@ On KDE, installing assigns a connected Edge's touchscreen to the Edge;
   Panels, each tap on a tile's name (stats, plugins, OBS, quick actions) moves it from page 1
   to 2, to 3, to hidden and back to 1. A page exists only while something is on it. Change
   page by swiping across the tiles or tapping the dots. Cover art and the media controls are
-  not tiles; they are set separately.
+  not tiles; they are set separately. **Media player** there turns them all off at once, and the
+  tiles take their room; the volume bar stays.
 - **Game screens:** a plugin can bring full-screen pages with dials, warnings and buttons,
   which take over the screen when its game starts. You pick the widgets you want there too
   (media, OBS, stats, any tile), and the plugin lays them out.
@@ -201,4 +202,4 @@ in the package's `licences` folder.
 ## Releasing
 
 Raise the version in `CMakeLists.txt`, commit, tag `v<version>` and push the tag. CI builds
-the package, tries it and publishes the release, and installed copies offer it. Ten releases, builds and installed versions are kept.
+the package, tries it and publishes the release, and installed copies offer it. Five releases and ten builds and installed versions are kept.

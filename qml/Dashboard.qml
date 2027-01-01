@@ -36,8 +36,10 @@ Item {
     readonly property bool quiet: skin.style === "ambient"
     readonly property var tiles: tileKey && !quiet ? tileKey.split(" ") : []
     readonly property var rects: Layouts.rects(skin.style, shape, stage.width,
-        stage.height, tiles, pages.length > 1)
-    readonly property string prefix: "place." + skin.style + "." + shape + "."
+        stage.height, tiles, pages.length > 1, music)
+    // Off under Customise, Panels. The layout without it keeps its own moves and sizes.
+    readonly property bool music: look.values["hide.media"] !== true
+    readonly property string prefix: "place." + skin.style + "." + shape + "." + (music ? "" : "nomedia-")
     property bool arranging: false
     property string chosen: ""
 

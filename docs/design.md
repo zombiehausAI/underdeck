@@ -165,7 +165,8 @@ changed or mixed.
    user is left alone.
 
 ### Media
-Media controls are a priority: they stay on screen in both layouts.
+Media controls are a priority: they stay on screen in both layouts, unless the user turns the
+media player off (Customise, Panels). The volume bar stays and the tiles take the room.
 
 - Players through MPRIS over D-Bus: cover, title, artist, play, pause, next, previous, seek
   and player volume.

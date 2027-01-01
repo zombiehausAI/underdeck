@@ -93,6 +93,49 @@ function deck(W, H, ids, paged) {
     return out;
 }
 
+// With the media player turned off, the tiles and the volume bar take its room.
+function quiet(style, shape, W, H, ids, paged) {
+    // Wider than a column beside the music, so there are up to `most` columns, in two rows.
+    const count = ids.filter(id => id !== "actions" && id !== "obs").length;
+    const columns = most => count < 4 ? Math.max(1, count) : Math.min(most, Math.ceil(count / 2));
+    if (style === "ambient") {
+        if (shape === "tall")
+            return { menu: [180, 60, 500, 72], clock: [40, 600, 640, 500], sound: [40, 1240, 640, 90] };
+        if (shape === "deck")
+            return { menu: [W - 832, 32, 800, 72], clock: [60, 300, W - 120, 380] };
+        return { menu: [W - 832, 24, 800, 72], clock: [80, 110, W - 160, 440], sound: [(W - 1080) / 2, 590, 1080, 90] };
+    }
+    if (shape === "tall") {
+        const out = { clock: [40, 30, 640, 100], menu: [180, 142, 500, 72], sound: [40, 232, 640, 90] };
+        column(out, ids, 40, 340, 640, H - 380, style === "paper" ? 1 : 2, 16, paged);
+        return out;
+    }
+    if (shape === "deck") {
+        const out = { clock: [32, 24, 420, 96], menu: [W - 832, 32, 800, 72], sound: [32, H - 142, W - 64, 110] };
+        column(out, ids, 32, 140, W - 64, H - 304, columns(3), 16, paged);
+        return out;
+    }
+    if (style === "cockpit") {
+        const x = 588, w = W - x - 24;
+        const out = { clock: [x, 20, w - 500, 110], menu: [W - 504, 36, 480, 72], sound: [x, H - 112, w, 90] };
+        column(out, ids.filter(id => id === "cpu" || id === "gpu"), 24, 24, 540, H - 48, 1, 16);
+        const others = ids.filter(id => id !== "cpu" && id !== "gpu");
+        // The two dials stand apart, so they are not counted.
+        const fewer = count - (ids.length - others.length);
+        column(out, others, x, 150, w, H - 282, fewer < 4 ? Math.max(1, fewer) : Math.min(4, Math.ceil(fewer / 2)), 16, paged);
+        return out;
+    }
+    if (style === "paper") {
+        const x = 556, w = W - x - 48;
+        const out = { clock: [48, 56, 420, 320], menu: [20, H - 112, 450, 72], sound: [x, H - 130, w, 90] };
+        column(out, ids, x, 20, w, H - 170, columns(4), 16, paged);
+        return out;
+    }
+    const out = { clock: [40, 30, 340, 100], menu: [W - 520, 42, 480, 72], sound: [420, 33, W - 980, 90] };
+    column(out, ids, 40, 150, W - 80, H - 190, columns(5), 16, paged);
+    return out;
+}
+
 // Nothing but a big clock and the music, for when nothing else is going on. No tiles.
 function ambient(shape, W, H) {
     if (shape === "tall")
@@ -108,7 +151,9 @@ function ambient(shape, W, H) {
              transport: [1800, 400, W - 1880, 132], seek: [1300, 600, W - 1380, 80] };
 }
 
-function rects(style, shape, W, H, ids, paged) {
+function rects(style, shape, W, H, ids, paged, music) {
+    if (!music)
+        return quiet(style, shape, W, H, ids, paged);
     if (style === "ambient")
         return ambient(shape, W, H);
     if (shape === "tall")
