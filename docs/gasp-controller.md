@@ -1,8 +1,8 @@
 # gasp controller for the Edge (plan)
 
-On the back burner: nothing is built, and it is not to be started until asked for. The owner
-is rewriting gasp in C++ and Qt, and the API will live entirely in the daemon. What follows
-was based on reading the old gasp at `fa59b10` (1.1.1), so check it against the rewrite first.
+Superseded (2026-12-31). gasp 2.0 moved the studio and a control API into `gaspd`, and the
+plugin is built against that, in its own repository (`underdeck-gasp`). What follows was the
+plan for the old gasp (1.1.1), kept for its reasoning.
 
 ## Goal
 

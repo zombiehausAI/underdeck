@@ -42,7 +42,7 @@ Not built yet:
 - No update has been installed from GitHub yet: `v0.1.0` is released, so the next release is
   the first that can be offered to an installed copy.
 - Installing by clicking, and its offer to add packages, have not been tried by hand.
-- The gasp plugin, on the back burner while gasp is rewritten; see [its plan](gasp-controller.md).
+- Trying the gasp plugin (`underdeck-gasp`) by touch and against a real show, and publishing it.
 - Everything under "Later" other than the above.
 
 ## Choices

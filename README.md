@@ -38,6 +38,7 @@ Made by the same author, each in its own repository. More games, and application
 | Plugin | What it gives you | Repository |
 |---|---|---|
 | Star Citizen | A cockpit panel while the game runs: readouts, alarms and buttons | [underdeck-starcitizen](https://github.com/zombiehausAI/underdeck-starcitizen) |
+| gasp | Run a gasp broadcast: on air, microphone, music, chat, sound and stations | [underdeck-gasp](https://github.com/zombiehausAI/underdeck-gasp) |
 
 Add one under **Customise → Plugins**: tap **Get the Star Citizen screen**, or choose
 **Add from GitHub** and type `zombiehausAI/` and the repository's name. The Star Citizen plugin is
