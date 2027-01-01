@@ -49,6 +49,8 @@ Made by the same author, each in its own repository. More games, and application
 Add one under **Customise → Plugins**: tap **Get the Star Citizen screen**, or choose
 **Add from GitHub** and type `zombiehausAI/` and the repository's name. The Star Citizen plugin is
 unofficial: it is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
+The Tobii plugin is a touch screen for [tobii-faithful](https://github.com/SciFi-Bob/tobii-faithful),
+SciFi-Bob's superb Linux runtime for the Eye Tracker 5, which does the real work.
 The Elite Dangerous plugin is likewise not endorsed or supported by Frontier Developments, nor the
 Guild Wars 2 plugin by ArenaNet, nor the Tobii plugin by Tobii. Plugins marked early have had little or no testing against a real
 game.
