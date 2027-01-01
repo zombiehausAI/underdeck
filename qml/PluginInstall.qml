@@ -82,7 +82,8 @@ Sheet {
             Choice {
                 visible: panel.found
                 theme: panel.theme
-                label: panel.had ? "Install again" : "Install and turn on"
+                label: !panel.had ? "Install and turn on"
+                    : panel.had.version === panel.offer.version ? "Install again" : "Update"
                 on: true
                 enabled: !installer.busy
                 onTapped: installer.install()

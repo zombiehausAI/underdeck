@@ -25,6 +25,10 @@ struct Unpacked {
 // A download holding a link of any kind is refused.
 Unpacked pluginIn(const QString &unpacked, const QString &repo);
 
+// Whether a release is newer than what is here. Tags that are not numbers count as newer
+// when they merely differ. No release is never newer.
+bool newerVersion(const QString &offered, const QString &have);
+
 // Moves a plugin into the plugins folder, over an earlier one of the same name. The Python
 // packages installed for the earlier one are kept. spare is an empty folder for the old files.
 bool place(const Unpacked &plugin, const QString &plugins, const QString &spare);

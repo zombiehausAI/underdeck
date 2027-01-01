@@ -1,6 +1,7 @@
 #include "plugins/plugins.h"
 
 #include <QDir>
+#include <QFileInfo>
 #include <QSettings>
 
 Plugins::Plugins(QString folder, QString state, QString pythonPath, QObject *parent)
@@ -65,6 +66,19 @@ void Plugins::unload(const QString &id) {
         emit changed(); // before it goes, so that nothing is left showing it
         plugin->deleteLater();
     }
+}
+
+void Plugins::remove(const QString &id) {
+    if (!find(id)) {
+        return; // only ever a folder this app read as a plugin
+    }
+    unload(id);
+    // A link to a folder being worked on is removed, not what it points to.
+    const QString path = m_folder + "/" + id;
+    QFileInfo(path).isSymLink() ? QFile::remove(path) : QDir(path).removeRecursively();
+    save();
+    QSettings(m_state + "/plugins.conf", QSettings::IniFormat).remove("widgets/" + id);
+    emit changed();
 }
 
 QObject *Plugins::load(const QString &id, const QString &repo, const QString &version) {

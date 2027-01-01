@@ -35,6 +35,16 @@ Rectangle {
                     label: modelData
                     on: panel.page === modelData
                     onTapped: panel.page = modelData
+
+                    // A dot when a plugin has an update waiting; it takes no room in the row.
+                    Rectangle {
+                        anchors.right: parent.right
+                        width: 16
+                        height: 16
+                        radius: 8
+                        color: "#4a6fd6"
+                        visible: parent.modelData === "Plugins" && Object.keys(pluginChecker.available).length > 0
+                    }
                 }
             }
 

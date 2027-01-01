@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(underdeck VERSION 0.1.18 LANGUAGES CXX)
+project(underdeck VERSION 0.1.19 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -78,6 +78,7 @@ add_library(underdeck_core STATIC
     src/plugins/package.cpp
     src/plugins/detector.cpp
     src/plugins/installer.cpp
+    src/plugins/checker.cpp
     src/plugins/alerts.cpp
     src/plugins/stage.cpp
     src/plugins/sidestage.cpp

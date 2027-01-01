@@ -29,6 +29,10 @@ public:
     // Adds a widget to a plugin's screen, or takes it off.
     Q_INVOKABLE void toggleWidget(const QString &id, const QString &widget);
 
+    // Deletes a plugin's folder. What the user typed into its settings is kept, and so is
+    // anything it set up elsewhere.
+    Q_INVOKABLE void remove(const QString &id);
+
     // Stops and forgets a plugin, so that its files can be replaced.
     void unload(const QString &id);
     // Reads it from the plugins folder, noting the repository and version it came from if any.

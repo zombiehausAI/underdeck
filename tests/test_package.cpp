@@ -38,6 +38,15 @@ class PackageTest : public QObject {
     Q_OBJECT
 
 private slots:
+    void comparesPluginVersions() {
+        QVERIFY(newerVersion("v0.1.10", "v0.1.9"));
+        QVERIFY(newerVersion("0.2.0", "v0.1.0"));
+        QVERIFY(!newerVersion("v0.1.0", "0.1.0"));
+        QVERIFY(!newerVersion("v0.1.0", "v0.2.0"));
+        QVERIFY(newerVersion("spring", "winter"));
+        QVERIFY(!newerVersion("", "v0.1.0"));
+    }
+
     void readsWhatPeoplePaste() {
         for (const char *text : {"me/underdeck-game", " https://github.com/me/underdeck-game/ ",
                                  "github.com/me/underdeck-game.git", "https://github.com/me/underdeck-game/releases/latest"}) {

@@ -55,6 +55,10 @@ The Elite Dangerous plugin is likewise not endorsed or supported by Frontier Dev
 Guild Wars 2 plugin by ArenaNet, nor the Tobii plugin by Tobii. Plugins marked early have had little or no testing against a real
 game.
 
+Each plugin has its own row there: on or off, its settings, and apart from those its update and
+**Remove**. Plugins added from GitHub are checked for updates once a day, along with the app, and
+nothing is installed without asking.
+
 ## Install
 
 Download `underdeck-<version>-x86_64.tar.gz` from

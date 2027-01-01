@@ -29,7 +29,9 @@ tried only against a pretend game. Plugins as loaded libraries (C++) are
 put off until one needs to draw what QML cannot.
 Plugins can be added from a GitHub release on the Plugins page (2026-12-31). A real download of
 the Star Citizen plugin installed correctly; the taps on the page have not been tried by touch.
-First-party plugins are listed in the README, each in its own repository.
+First-party plugins are listed in the README, each in its own repository. The page has one row
+per plugin (2027-01-01); plugins from GitHub are looked at daily when the app checks for its own
+updates, and can be removed from the row. The new page has not been tried by touch.
 Packages up to 0.1.5 put the dashboard on the screen at position 0,0: the LayerShellQt they are
 built with takes the screen from the window, which had no position yet. Fixed in 0.1.6
 (2026-12-31). First run now asks which screen to use, with the Edge marked.

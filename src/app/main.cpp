@@ -42,6 +42,7 @@
 #include "media/cover.h"
 #include "media/players.h"
 #include "plugins/detector.h"
+#include "plugins/checker.h"
 #include "plugins/installer.h"
 #include "plugins/plugins.h"
 #include "plugins/sidestage.h"
@@ -152,6 +153,7 @@ int main(int argc, char *argv[]) {
     Detector detector(plugins);
     QObject::connect(&detector, &Detector::playing, &games, &Games::setOther);
     Installer installer(plugins, data);
+    PluginChecker pluginChecker(plugins);
 
     monitor.setFahrenheit(control.fahrenheit());
     QObject::connect(&control, &Control::fahrenheitChanged, &monitor,
@@ -264,6 +266,7 @@ int main(int argc, char *argv[]) {
         context->setContextProperty(QStringLiteral("typing"), &typing);
         context->setContextProperty(QStringLiteral("pluginScreen"), &stage);
         context->setContextProperty(QStringLiteral("installer"), &installer);
+        context->setContextProperty(QStringLiteral("pluginChecker"), &pluginChecker);
         context->setContextProperty(QStringLiteral("extraScreens"), &extraScreens);
         context->setContextProperty(QStringLiteral("setup"), &setup);
         context->setContextProperty(QStringLiteral("updater"), &updater);
@@ -354,6 +357,10 @@ int main(int argc, char *argv[]) {
 
     if (single) {
         updater.start();
+        // Plugins follow the same choice as the app: looked for daily, or not at all.
+        pluginChecker.setAutomatic(updater.automatic());
+        QObject::connect(&updater, &Updater::changed, &pluginChecker,
+                         [&] { pluginChecker.setAutomatic(updater.automatic()); });
         weather.refresh();
     }
 

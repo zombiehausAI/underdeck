@@ -46,6 +46,29 @@ private slots:
         QVERIFY(plugins.active().isEmpty());
     }
 
+    void removingDeletesTheFolderOnly() {
+        QTemporaryDir folder, state;
+        QDir(folder.path()).mkpath("mine");
+        QDir(state.path()).mkpath("elsewhere");
+        const auto write = [](const QString &path) {
+            QFile file(path);
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write(R"({"name": "Mine", "api": 1})");
+        };
+        write(folder.path() + "/mine/manifest.json");
+        write(state.path() + "/elsewhere/manifest.json");
+        QVERIFY(QFile::link(state.path() + "/elsewhere", folder.path() + "/linked"));
+        Plugins plugins(folder.path(), state.path(), QStringLiteral(SOURCE_DIR "/python"));
+        plugins.setEnabled("mine", true);
+        plugins.remove("mine");
+        plugins.remove("linked");
+        plugins.remove("..");
+        QVERIFY(plugins.all().isEmpty());
+        QVERIFY(!QFile::exists(folder.path() + "/mine"));
+        QVERIFY(!QFileInfo::exists(folder.path() + "/linked"));
+        QVERIFY(QFile::exists(state.path() + "/elsewhere/manifest.json"));
+    }
+
     void anExtraScreenHasItsOwnPage() {
         QTemporaryDir state;
         Plugins plugins(QStringLiteral(SOURCE_DIR "/examples/plugins"), state.path(),

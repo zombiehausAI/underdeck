@@ -1,5 +1,6 @@
 #include "plugins/package.h"
 
+#include <QVersionNumber>
 #include <QDir>
 #include <QDirIterator>
 #include <QJsonArray>
@@ -97,4 +98,15 @@ bool place(const Unpacked &plugin, const QString &plugins, const QString &spare)
         QFile::remove(target + "/.venv/.ready"); // it asks for other packages now
     }
     return true;
+}
+
+bool newerVersion(const QString &offered, const QString &have) {
+    const auto number = [](const QString &version) {
+        return QVersionNumber::fromString(version.startsWith('v') ? version.mid(1) : version);
+    };
+    const QVersionNumber there = number(offered), here = number(have);
+    if (there.isNull() || here.isNull()) {
+        return !offered.isEmpty() && offered != have;
+    }
+    return there > here;
 }
