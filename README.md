@@ -44,12 +44,13 @@ Made by the same author, each in its own repository. More games, and application
 | Elite Dangerous (early) | Flight status, route, cargo, missions, session takings and alarms | [underdeck-elite](https://github.com/zombiehausAI/underdeck-elite) |
 | Driving dashboard (early) | Gear, revs, speed and lap times for Forza; a cluster for BeamNG | [underdeck-drive](https://github.com/zombiehausAI/underdeck-drive) |
 | Guild Wars 2 (early) | Fight numbers from arcdps, dailies, wiki lookup and trading post prices | [underdeck-gw2](https://github.com/zombiehausAI/underdeck-gw2) |
+| Tobii eye tracker (early) | Set up and calibrate a Tobii Eye Tracker 5 for games, from the deck | [underdeck-tobii](https://github.com/zombiehausAI/underdeck-tobii) |
 
 Add one under **Customise → Plugins**: tap **Get the Star Citizen screen**, or choose
 **Add from GitHub** and type `zombiehausAI/` and the repository's name. The Star Citizen plugin is
 unofficial: it is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
 The Elite Dangerous plugin is likewise not endorsed or supported by Frontier Developments, nor the
-Guild Wars 2 plugin by ArenaNet. Plugins marked early have had little or no testing against a real
+Guild Wars 2 plugin by ArenaNet, nor the Tobii plugin by Tobii. Plugins marked early have had little or no testing against a real
 game.
 
 ## Install
