@@ -32,7 +32,7 @@ controls, system stats, your Steam games, and plugins. Built with C++ and Qt 6.
 > - **Not an official product**: Underdeck is not made or endorsed by Corsair, Elgato, the OBS Project or Valve. All product names and trademarks belong to their owners.
 > - **Solo Developer Side Project**: Underdeck is an independent side project created and maintained by a single developer. Due to full-time work and outside commitments, I'm unable to dedicate full-time hours to it. Updates, bug fixes, and maintenance happen as personal time permits. Your patience and understanding are greatly appreciated!
 > - **Use at Your Own Risk**: Plugins are programs that run with your user's permissions, so read one before you add it. Underdeck can also start and end recordings and streams in OBS.
-> - **AI-Assisted Development**: This application and its documentation were created with AI assistance. In the spirit of complete transparency: if you prefer not to use AI-assisted code, please feel free to pass on this project.
+> - **AI-Assisted Development**: This application, all first-party plugins, and their documentation were created with AI assistance. In the spirit of complete transparency: if you prefer not to use AI-assisted code, please feel free to pass on this project.
 
 ## First-party plugins
 Made by the same author, each in its own repository. More games, and applications, are planned.
@@ -45,14 +45,18 @@ Made by the same author, each in its own repository. More games, and application
 | Driving dashboard (early) | Gear, revs, speed and lap times for Forza; a cluster for BeamNG | [underdeck-drive](https://github.com/zombiehausAI/underdeck-drive) |
 | Guild Wars 2 (early) | Fight numbers from arcdps, dailies, wiki lookup and trading post prices | [underdeck-gw2](https://github.com/zombiehausAI/underdeck-gw2) |
 | Tobii eye tracker (early) | Set up and calibrate a Tobii Eye Tracker 5 for games, from the deck | [underdeck-tobii](https://github.com/zombiehausAI/underdeck-tobii) |
+| Dreamlight Valley (early, no release yet) | Backups, pictures, a daily checklist, critters and the community wiki | [underdeck-valley](https://github.com/zombiehausAI/underdeck-valley) |
 
 Add one under **Customise → Plugins**: tap **Get the Star Citizen screen**, or choose
-**Add from GitHub** and type `zombiehausAI/` and the repository's name. The Star Citizen plugin is
+**Add from GitHub** and type `zombiehausAI/` and the repository's name. The Dreamlight Valley plugin
+has no release to add yet: download its repository, run `./install.sh` in it and restart Underdeck.
+The Star Citizen plugin is
 unofficial: it is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games.
 The Tobii plugin is a touch screen for [tobii-faithful](https://github.com/SciFi-Bob/tobii-faithful),
 SciFi-Bob's superb Linux runtime for the Eye Tracker 5, which does the real work.
 The Elite Dangerous plugin is likewise not endorsed or supported by Frontier Developments, nor the
-Guild Wars 2 plugin by ArenaNet, nor the Tobii plugin by Tobii. Plugins marked early have had little or no testing against a real
+Guild Wars 2 plugin by ArenaNet, the Tobii plugin by Tobii, or the Dreamlight Valley plugin by
+Disney or Gameloft. Plugins marked early have had little or no testing against a real
 game.
 
 Each plugin has its own row there: on or off, its settings, and apart from those its update and
